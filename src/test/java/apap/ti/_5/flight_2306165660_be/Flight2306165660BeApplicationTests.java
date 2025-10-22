@@ -1,10 +1,10 @@
-package io.theo.travelapap_flight_be;
+package apap.ti._5.flight_2306165660_be;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class TravelapapFlightBeApplicationTests {
+class Flight2306165660BeApplicationTests {
 
 	@Test
 	void contextLoads() {

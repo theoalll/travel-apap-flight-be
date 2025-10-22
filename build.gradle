@@ -4,9 +4,9 @@ plugins {
 	id 'io.spring.dependency-management' version '1.1.7'
 }
 
-group = 'io.theo'
+group = 'apap.ti.2025'
 version = '0.0.1-SNAPSHOT'
-description = 'Tugas Individu APAP - APP - Backend'
+description = 'Tugas Individu APAP 2306165660 - Flight Back End'
 
 java {
 	toolchain {

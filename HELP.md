@@ -1,7 +1,7 @@
 # Read Me First
 The following was discovered as part of building this project:
 
-* The original package name 'io.theo.travelapap-flight-be' is invalid and this project uses 'io.theo.travelapap_flight_be' instead.
+* The original package name 'apap.ti.2025.flight-2306165660-be' is invalid and this project uses 'apap.ti._5.flight_2306165660_be' instead.
 
 # Getting Started
 
