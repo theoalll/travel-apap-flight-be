@@ -110,7 +110,7 @@ public class AirlineController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
-    @DeleteMapping("/delete")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> deleteAirline(
         @PathVariable String id) {
         
@@ -121,7 +121,7 @@ public class AirlineController {
 
             if (airline == null) {
                 baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
-                baseResponseDTO.setMessage("Airline not found");
+                baseResponseDTO.setMessage("Failed to delete airline. Airline with ID " + id + " does not exists.");
                 baseResponseDTO.setTimestamp(new Date());
                 return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
             }
