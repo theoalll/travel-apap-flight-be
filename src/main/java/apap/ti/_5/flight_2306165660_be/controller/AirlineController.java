@@ -74,7 +74,7 @@ public class AirlineController {
     }
 
 
-    @PostMapping("/update")
+    @PutMapping("/update")
     public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> updateAirline(
         @Valid @RequestBody AddUpdateAirlineDTO updateAirlineDTO,
         BindingResult bindingResult) {
