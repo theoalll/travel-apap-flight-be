@@ -80,26 +80,19 @@ public class FlightServiceImplementation implements FlightService {
     @Override
     public FlightResponseDTO updateFlight(UpdateFlightDTO updateFlightDTO){
         Flight flight = flightRepository.findById(updateFlightDTO.getId()).orElse(null);
-        Airline airline = airlineRepository.findById(updateFlightDTO.getAirlineId()).orElse(null);
-        Airplane airplane = airplaneRepository.findById(updateFlightDTO.getAirplaneId()).orElse(null);
 
-        if (flight == null || airline == null || airplane == null) {
+        if (flight == null) {
             return null;
         }
 
         flight = flight.toBuilder()
             .id(updateFlightDTO.getId())
-            .airline(airline)
-            .airplane(airplane)
-            .originAirportCode(updateFlightDTO.getOriginAirportCode())
-            .destinationAirportCode(updateFlightDTO.getDestinationAirportCode())
             .departureTime(updateFlightDTO.getDepartureTime())
             .arrivalTime(updateFlightDTO.getArrivalTime())
             .terminal(updateFlightDTO.getTerminal())
             .gate(updateFlightDTO.getGate())
             .baggageAllowance(updateFlightDTO.getBaggageAllowance())
             .facilities(updateFlightDTO.getFacilities())
-            .status(updateFlightDTO.getStatus())
             .build();
         
         return convertToFlightResponseDTO(flightRepository.save(flight));

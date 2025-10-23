@@ -18,18 +18,6 @@ public class UpdateFlightDTO {
     @NotBlank(message = "Flight id is required")
     private String id;
 
-    @NotBlank(message = "Airline id is required")
-    private String airlineId;
-
-    @NotBlank(message = "Airplane id is required")
-    private String airplaneId;
-
-    @NotBlank(message = "Origin airport code id is required")
-    private String originAirportCode;
-
-    @NotBlank(message = "Destination airport code id is required")
-    private String destinationAirportCode;
-
     @NotNull(message = "Departure time is required")
     private LocalDateTime departureTime;
 
@@ -47,7 +35,4 @@ public class UpdateFlightDTO {
 
     @NotBlank(message = "Flight facilities is required")
     private String facilities;
-
-    @NotNull(message = "Flight status is required")
-    private int status;
 }
