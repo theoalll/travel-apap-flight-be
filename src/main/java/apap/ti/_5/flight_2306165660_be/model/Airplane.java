@@ -35,8 +35,6 @@ public class Airplane {
     @JoinColumn(name = "id_airline", referencedColumnName = "id")
     private Airline airline;
 
-    private String airlineId;
-
     @Column(name = "model", nullable = false)
     private String model;
 
@@ -60,12 +58,10 @@ public class Airplane {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
         this.isDeleted = false;
-        this.airlineId = this.airline.getId();
     }
 
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
-        this.airlineId = this.airline.getId();
     }
 }

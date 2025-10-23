@@ -39,14 +39,10 @@ public class Flight {
     @JoinColumn(name = "id_airline", referencedColumnName = "id")
     private Airline airline;
 
-    private String airlineId;
-
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_airplane", referencedColumnName = "id")
     private Airplane airplane;
-
-    private String airplaneId;
 
     @Column(name = "origin_airport_code", nullable = false)
     private String originAirportCode;
@@ -95,14 +91,10 @@ public class Flight {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
         this.isDeleted = false;
-        this.airlineId = this.airline.getId();
-        this.airplaneId = this.airplane.getId();
     }
 
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
-        this.airlineId = this.airline.getId();
-        this.airplaneId = this.airplane.getId();
     }
 }

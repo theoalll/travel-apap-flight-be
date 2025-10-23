@@ -26,8 +26,6 @@ public class ClassFlight {
     @JoinColumn(name = "id_flight", referencedColumnName = "id")
     private Flight flight;
 
-    private String flightId;
-
     @Column(name = "class_type", nullable = false)
     @Pattern(
         regexp = "^(Economy|Business|First)$",
@@ -47,14 +45,4 @@ public class ClassFlight {
 
     @Column(name = "price", nullable = false)
     private float price;
-
-    @PrePersist
-    protected void onCreate() {
-        this.flightId = this.flight.getId();
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.flightId = this.flight.getId();
-    }
 }

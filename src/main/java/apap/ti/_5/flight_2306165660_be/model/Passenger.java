@@ -29,8 +29,6 @@ public class Passenger {
     @JoinColumn(name = "id_booking", referencedColumnName = "id")
     private Booking booking;
 
-    private String bookingId;
-
     @Column(name = "full_name", nullable = false)
     private String fullName;
 
@@ -62,12 +60,10 @@ public class Passenger {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
-        this.bookingId = this.booking.getId();
     }
 
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
-        this.bookingId = this.booking.getId();
     }
 }

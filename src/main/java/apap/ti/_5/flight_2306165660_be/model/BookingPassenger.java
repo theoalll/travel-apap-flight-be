@@ -26,14 +26,10 @@ public class BookingPassenger {
     @JoinColumn(name = "id_booking", referencedColumnName = "id")
     private Booking booking;
 
-    private String bookingId;
-
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_passenger", referencedColumnName = "id")
     private Passenger passenger;
-
-    private UUID passengerId;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -41,13 +37,9 @@ public class BookingPassenger {
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
-        this.bookingId = this.booking.getId();
-        this.passengerId = this.passenger.getId();
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.bookingId = this.booking.getId();
-        this.passengerId = this.passenger.getId();
     }
 }

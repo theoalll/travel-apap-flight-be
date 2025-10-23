@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
@@ -27,14 +26,10 @@ public class Seat {
     @JoinColumn(name = "id_class_flight", referencedColumnName = "id")
     private ClassFlight classFlight;
 
-    private int classFlightId;
-
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_passenger", referencedColumnName = "id")
     private Passenger passenger;
-
-    private UUID passengerId;
 
     @Column(name = "seat_code", nullable = false)
     @Pattern(
@@ -59,8 +54,6 @@ public class Seat {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
-        this.classFlightId = this.classFlight.getId();
-        this.passengerId = this.passenger.getId();
     }
 
     @PreUpdate

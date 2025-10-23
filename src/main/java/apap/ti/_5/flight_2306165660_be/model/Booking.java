@@ -36,14 +36,12 @@ public class Booking {
     @JoinColumn(name = "id_flight", referencedColumnName = "id")
     private Flight flight;
 
-    private String flightId;
 
     @ToString.Exclude
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_class_flight", referencedColumnName = "id")
     private ClassFlight classFlight;
 
-    private int classFlightId;
 
     @Column(name = "contact_email", nullable = false)
     @Pattern(
@@ -87,14 +85,10 @@ public class Booking {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
-        this.flightId = this.flight.getId();
-        this.classFlightId = this.classFlight.getId();
     }
 
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
-        this.flightId = this.flight.getId();
-        this.classFlightId = this.classFlight.getId();
     }
 }
