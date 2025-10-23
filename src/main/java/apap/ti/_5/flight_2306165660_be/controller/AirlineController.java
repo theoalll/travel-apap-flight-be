@@ -1,0 +1,143 @@
+package apap.ti._5.flight_2306165660_be.controller;
+
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.*;
+
+import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.AirlineResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.service.AirlineService;
+
+import java.util.Date;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/airline")
+public class AirlineController {
+    private AirlineService airlineService;
+
+    public AirlineController(AirlineService airlineService) {
+        this.airlineService = airlineService;
+    }
+
+    @GetMapping("")
+    public ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> getAllAirlines() {
+        var baseResponseDTO = new BaseResponseDTO<List<AirlineResponseDTO>>();
+
+        List<AirlineResponseDTO> airlines = airlineService.getAllAirlines();
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(airlines);
+        baseResponseDTO.setMessage("Airlines data retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+    
+    @PostMapping("/create")
+    public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> createAirline(
+        @Valid @RequestBody AddUpdateAirlineDTO addAirlineDTO,
+        BindingResult bindingResult) {
+        
+        var baseResponseDTO = new BaseResponseDTO<AirlineResponseDTO>();
+
+        if (bindingResult.hasFieldErrors()) {
+            StringBuilder errorMessages = new StringBuilder();
+            List<FieldError> errors = bindingResult.getFieldErrors();
+            for (FieldError error : errors) {
+                errorMessages.append(error.getDefaultMessage()).append("; ");
+            }
+
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessages.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        AirlineResponseDTO airline = airlineService.createAirline(addAirlineDTO);
+
+        if (airline == null) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage("Failed to create airline. Airline with id " + addAirlineDTO.getId() + " already exists.");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setData(airline);
+        baseResponseDTO.setMessage("Airline created successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+    }
+
+
+    @PostMapping("/update")
+    public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> updateAirline(
+        @Valid @RequestBody AddUpdateAirlineDTO updateAirlineDTO,
+        BindingResult bindingResult) {
+        
+        var baseResponseDTO = new BaseResponseDTO<AirlineResponseDTO>();
+
+        if (bindingResult.hasFieldErrors()) {
+            StringBuilder errorMessages = new StringBuilder();
+            List<FieldError> errors = bindingResult.getFieldErrors();
+            for (FieldError error : errors) {
+                errorMessages.append(error.getDefaultMessage()).append("; ");
+            }
+
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessages.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        AirlineResponseDTO airline = airlineService.updateAirline(updateAirlineDTO);
+
+        if (airline == null) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage("Failed to update airline. Airline with ID " + updateAirlineDTO.getId() + " does not exists.");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setData(airline);
+        baseResponseDTO.setMessage("Airline updated successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+    }
+
+    @DeleteMapping("/delete")
+    public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> deleteAirline(
+        @PathVariable String id) {
+        
+        var baseResponseDTO = new BaseResponseDTO<AirlineResponseDTO>();
+
+        try {
+            AirlineResponseDTO airline = airlineService.deleteAirline(id);
+
+            if (airline == null) {
+                baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+                baseResponseDTO.setMessage("Airline not found");
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+            }
+
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setData(airline);
+            baseResponseDTO.setMessage("Airline deleted successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+
+        } catch (Exception ex) {
+            baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+            baseResponseDTO.setMessage("Error in server: " + ex.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+}
