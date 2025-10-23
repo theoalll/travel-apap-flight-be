@@ -29,7 +29,7 @@ public class Flight {
     @Id
     @Pattern(
         regexp = "^[A-Z]{2,3}-[A-Z]{3}-\\d{3}$",
-        message = "ID airplane harus memiliki format 2-3 huruf, tanda '-', 3 huruf, tanda '-', lalu 3 angka (contoh: GA-XYZ-001)"
+        message = "ID flight harus memiliki format 2-3 huruf, tanda '-', 3 huruf, tanda '-', lalu 3 angka (contoh: GA-XYZ-001)"
     )
     private String id;
 

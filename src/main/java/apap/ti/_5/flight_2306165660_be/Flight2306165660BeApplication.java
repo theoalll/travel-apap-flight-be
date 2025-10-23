@@ -16,7 +16,7 @@ import com.github.javafaker.*;
 
 import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddUpdateAirplaneDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.flight.AddUpdateFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 import apap.ti._5.flight_2306165660_be.service.FlightService;
@@ -126,10 +126,7 @@ public class Flight2306165660BeApplication {
 					destinationAirport.append(randomChar);
 				}
 
-				String id = airplaneId.get(i%airlineId.size()) + "-00" + Integer.toString(i%9+1);
-
-				AddUpdateFlightDTO dto = AddUpdateFlightDTO.builder()
-					.id(id)
+				AddFlightDTO dto = AddFlightDTO.builder()
 					.airlineId(airlineId.get(i%airlineId.size()))
 					.airplaneId(airplaneId.get(i%airlineId.size()))
 					.originAirportCode(originAirport.toString())

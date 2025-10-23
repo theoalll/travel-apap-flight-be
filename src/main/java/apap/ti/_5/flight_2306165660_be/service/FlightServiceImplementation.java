@@ -5,7 +5,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import apap.ti._5.flight_2306165660_be.dto.request.flight.AddUpdateFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.flight.UpdateFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Airline;
 import apap.ti._5.flight_2306165660_be.model.Airplane;
@@ -27,7 +28,7 @@ public class FlightServiceImplementation implements FlightService {
     }
 
     @Override
-    public FlightResponseDTO createFlight(AddUpdateFlightDTO addFlightDTO){
+    public FlightResponseDTO createFlight(AddFlightDTO addFlightDTO){
         Airline airline = airlineRepository.findById(addFlightDTO.getAirlineId()).orElse(null);
         Airplane airplane = airplaneRepository.findById(addFlightDTO.getAirplaneId()).orElse(null);
 
@@ -35,8 +36,17 @@ public class FlightServiceImplementation implements FlightService {
             return null;
         }
 
+        List<Flight> flights = flightRepository.findByIdStartingWith(addFlightDTO.getAirplaneId());
+
+        int maxNumber = flights.stream()
+            .mapToInt(flight -> Integer.parseInt(flight.getId().split("-")[2]))
+            .max()
+            .orElse(0);
+
+        String newFlightCode = String.format(addFlightDTO.getAirplaneId()+"-%03d", maxNumber + 1);
+
         Flight flight = Flight.builder()
-            .id(addFlightDTO.getId())
+            .id(newFlightCode)
             .airline(airline)
             .airplane(airplane)
             .originAirportCode(addFlightDTO.getOriginAirportCode())
@@ -68,7 +78,7 @@ public class FlightServiceImplementation implements FlightService {
     }
 
     @Override
-    public FlightResponseDTO updateFlight(AddUpdateFlightDTO updateFlightDTO){
+    public FlightResponseDTO updateFlight(UpdateFlightDTO updateFlightDTO){
         Flight flight = flightRepository.findById(updateFlightDTO.getId()).orElse(null);
         Airline airline = airlineRepository.findById(updateFlightDTO.getAirlineId()).orElse(null);
         Airplane airplane = airplaneRepository.findById(updateFlightDTO.getAirplaneId()).orElse(null);

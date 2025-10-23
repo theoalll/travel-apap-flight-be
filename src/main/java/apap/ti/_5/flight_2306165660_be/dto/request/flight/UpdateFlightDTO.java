@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotNull;
 @NoArgsConstructor
 @Builder
 @Data
-public class AddUpdateFlightDTO {
+public class UpdateFlightDTO {
     @NotBlank(message = "Flight id is required")
     private String id;
 
