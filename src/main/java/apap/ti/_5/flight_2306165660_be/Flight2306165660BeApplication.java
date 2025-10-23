@@ -15,7 +15,7 @@ import org.springframework.core.annotation.Order;
 import com.github.javafaker.*;
 
 import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddUpdateAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
@@ -82,8 +82,7 @@ public class Flight2306165660BeApplication {
 				String id = airlineId.get(i%airlineId.size()) + "-" + idBuilder.toString();
 				airplaneId.add(id);
 
-				AddUpdateAirplaneDTO dto = AddUpdateAirplaneDTO.builder()
-					.id(id)
+				AddAirplaneDTO dto = AddAirplaneDTO.builder()
 					.airlineId(airlineId.get(i%airlineId.size()))
 					.model(faker.aviation().aircraft())
 					.seatCapacity(random.nextInt(400)+100)

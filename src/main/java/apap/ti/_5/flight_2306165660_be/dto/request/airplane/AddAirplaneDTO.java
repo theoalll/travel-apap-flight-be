@@ -12,10 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 @Builder
-public class AddUpdateAirplaneDTO {
-    @NotBlank(message = "Airplane id is required")
-    private String id;
-
+public class AddAirplaneDTO {
     @NotBlank(message = "Airline id is required")
     private String airlineId;
 

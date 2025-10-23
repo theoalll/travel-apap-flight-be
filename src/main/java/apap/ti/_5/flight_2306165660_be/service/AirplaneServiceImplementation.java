@@ -1,11 +1,13 @@
 package apap.ti._5.flight_2306165660_be.service;
 
 import java.util.List;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddUpdateAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.airplane.UpdateAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Airline;
 import apap.ti._5.flight_2306165660_be.model.Airplane;
@@ -23,14 +25,18 @@ public class AirplaneServiceImplementation implements AirplaneService {
     }
 
     @Override
-    public AirplaneResponseDTO createAirplane(AddUpdateAirplaneDTO addAirplaneDTO){
-        if(airplaneRepository.existsById(addAirplaneDTO.getId())) return null;
+    public AirplaneResponseDTO createAirplane(AddAirplaneDTO addAirplaneDTO){
+        String airplaneId = airplaneIdGenerator(addAirplaneDTO.getAirlineId());
+
+        if(airplaneRepository.existsById(airplaneId)){
+            airplaneId = airplaneIdGenerator(addAirplaneDTO.getAirlineId());
+        };
 
         Airline airline = airlineRepository.findById(addAirplaneDTO.getAirlineId()).orElse(null);
         if (airline == null) return null;
         
         Airplane airplane = Airplane.builder()
-            .id(addAirplaneDTO.getId())
+            .id(airplaneId)
             .airline(airline)
             .model(addAirplaneDTO.getModel())
             .seatCapacity(addAirplaneDTO.getSeatCapacity())
@@ -55,7 +61,7 @@ public class AirplaneServiceImplementation implements AirplaneService {
     }
 
     @Override
-    public AirplaneResponseDTO updateAirplane(AddUpdateAirplaneDTO updateAirplaneDTO){
+    public AirplaneResponseDTO updateAirplane(UpdateAirplaneDTO updateAirplaneDTO){
         Airplane airplane = airplaneRepository.findById(updateAirplaneDTO.getId()).orElse(null);
         Airline airline = airlineRepository.findById(updateAirplaneDTO.getAirlineId()).orElse(null);
 
@@ -85,6 +91,18 @@ public class AirplaneServiceImplementation implements AirplaneService {
         airplaneRepository.delete(airplane);
 
         return convertToAirplaneResponseDTO(airplane);
+    }
+
+    private String airplaneIdGenerator(String airlineId) {
+        Random random = new Random();
+        StringBuilder idBuilder = new StringBuilder();
+
+        for (int j = 0; j < 3; j++) {
+            char randomChar = (char) ('A' + random.nextInt(26));
+            idBuilder.append(randomChar);
+        }
+
+        return airlineId + "-" + idBuilder.toString();
     }
 
     private AirplaneResponseDTO convertToAirplaneResponseDTO(Airplane airplane) {

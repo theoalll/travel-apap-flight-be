@@ -7,7 +7,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 
-import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddUpdateAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.airplane.UpdateAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
@@ -39,7 +40,7 @@ public class AirplaneController {
     
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> createAirplane(
-        @Valid @RequestBody AddUpdateAirplaneDTO addAirplaneDTO,
+        @Valid @RequestBody AddAirplaneDTO addAirplaneDTO,
         BindingResult bindingResult) {
         
         var baseResponseDTO = new BaseResponseDTO<AirplaneResponseDTO>();
@@ -76,7 +77,7 @@ public class AirplaneController {
 
     @PutMapping("/update")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> updateAirplane(
-        @Valid @RequestBody AddUpdateAirplaneDTO updateAirplaneDTO,
+        @Valid @RequestBody UpdateAirplaneDTO updateAirplaneDTO,
         BindingResult bindingResult) {
         
         var baseResponseDTO = new BaseResponseDTO<AirplaneResponseDTO>();

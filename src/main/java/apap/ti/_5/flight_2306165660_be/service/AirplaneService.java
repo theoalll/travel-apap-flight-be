@@ -2,17 +2,18 @@ package apap.ti._5.flight_2306165660_be.service;
 
 import java.util.List;
 
-import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddUpdateAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.airplane.UpdateAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 
 public interface AirplaneService {
-    AirplaneResponseDTO createAirplane(AddUpdateAirplaneDTO addAirplaneDTO);
+    AirplaneResponseDTO createAirplane(AddAirplaneDTO addAirplaneDTO);
 
     List<AirplaneResponseDTO> getAllAirplanes();
 
     AirplaneResponseDTO getAirplane(String id);
 
-    AirplaneResponseDTO updateAirplane(AddUpdateAirplaneDTO updateAirplaneDTO);
+    AirplaneResponseDTO updateAirplane(UpdateAirplaneDTO updateAirplaneDTO);
 
     AirplaneResponseDTO deleteAirplane(String id);
 }
