@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/airplane")
+@RequestMapping("/api/airplanes")
 public class AirplaneController {
     private AirplaneService airplaneService;
 
@@ -26,7 +26,7 @@ public class AirplaneController {
         this.airplaneService = airplaneService;
     }
 
-    @GetMapping("")
+    @GetMapping("/all")
     public ResponseEntity<BaseResponseDTO<List<AirplaneResponseDTO>>> getAllAirplanes(
         @RequestParam(required = false) String isActive,
         @RequestParam(required = false) String keyword,
