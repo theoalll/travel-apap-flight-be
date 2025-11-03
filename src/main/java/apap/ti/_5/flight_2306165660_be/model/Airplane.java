@@ -21,7 +21,6 @@ import jakarta.validation.constraints.Pattern;
 @Entity
 @Table(name="airplane")
 @SQLDelete(sql = "UPDATE airplane SET is_deleted = true WHERE id = ?")
-@SQLRestriction("is_deleted = false")
 public class Airplane {
     @Id
     @Pattern(

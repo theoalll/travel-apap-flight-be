@@ -15,6 +15,7 @@ import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/airplane")
@@ -26,13 +27,36 @@ public class AirplaneController {
     }
 
     @GetMapping("")
-    public ResponseEntity<BaseResponseDTO<List<AirplaneResponseDTO>>> getAllAirplanes() {
+    public ResponseEntity<BaseResponseDTO<List<AirplaneResponseDTO>>> getAllAirplanes(
+        @RequestParam(required = false) String isActive,
+        @RequestParam(required = false) String keyword,
+        @RequestParam(required = false) String airline,
+        @RequestParam(required = false) String model,
+        @RequestParam(required = false) String year
+    ) {
         var baseResponseDTO = new BaseResponseDTO<List<AirplaneResponseDTO>>();
 
         List<AirplaneResponseDTO> airplanes = airplaneService.getAllAirplanes();
 
+        List<AirplaneResponseDTO> filtered = airplanes.stream()
+        .filter(a -> {
+            if (isActive == null) return true;
+            if (isActive.equalsIgnoreCase("y")) return a.getStatus().equalsIgnoreCase("Active");
+            if (isActive.equalsIgnoreCase("n")) return a.getStatus().equalsIgnoreCase("Inactive");
+            return true;
+        })
+        .filter(a -> keyword == null ||
+            a.getId().toLowerCase().contains(keyword.toLowerCase()) ||
+            a.getAirlineId().toLowerCase().contains(keyword.toLowerCase()) ||
+            a.getModel().toLowerCase().contains(keyword.toLowerCase())
+        )
+        .filter(a -> airline == null || a.getAirlineId().equalsIgnoreCase(airline))
+        .filter(a -> model == null || a.getModel().equalsIgnoreCase(model))
+        .filter(a -> year == null || a.getManufactureYear().equals(Integer.parseInt(year)))
+        .collect(Collectors.toList());
+
         baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setData(airplanes);
+        baseResponseDTO.setData(filtered);
         baseResponseDTO.setMessage("Airplanes data retrieved successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);

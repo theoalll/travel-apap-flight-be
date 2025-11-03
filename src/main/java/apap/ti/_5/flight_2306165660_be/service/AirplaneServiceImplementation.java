@@ -110,6 +110,14 @@ public class AirplaneServiceImplementation implements AirplaneService {
             return null;
         }
 
+        String status;
+
+        if (airplane.isDeleted()) {
+            status = "Inactive";
+        } else {
+            status = "Active";
+        };
+
         return AirplaneResponseDTO.builder()
             .id(airplane.getId())
             .airlineId(airplane.getAirline().getId())
@@ -118,6 +126,7 @@ public class AirplaneServiceImplementation implements AirplaneService {
             .manufactureYear(airplane.getManufactureYear())
             .createdAt(airplane.getCreatedAt())
             .updatedAt(airplane.getUpdatedAt())
+            .status(status)
             .build();
     }
 }
