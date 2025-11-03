@@ -84,7 +84,7 @@ public class AirplaneServiceImplementation implements AirplaneService {
     public AirplaneResponseDTO deleteAirplane(String id){
         Airplane airplane = airplaneRepository.findById(id).orElse(null);
 
-        if (airplane == null) {
+        if (airplane == null || airplane.isDeleted()) {
             return null;
         }
 

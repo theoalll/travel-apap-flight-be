@@ -154,7 +154,7 @@ public class AirplaneController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}/delete")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> deleteAirplane(
         @PathVariable String id) {
         
