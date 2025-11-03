@@ -25,7 +25,7 @@ public class FlightController {
         this.flightService = flightService;
     }
 
-    @GetMapping("")
+    @GetMapping("/all")
     public ResponseEntity<BaseResponseDTO<List<FlightResponseDTO>>> getAllFlights() {
         var baseResponseDTO = new BaseResponseDTO<List<FlightResponseDTO>>();
 

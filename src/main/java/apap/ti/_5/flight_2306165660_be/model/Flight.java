@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
@@ -24,7 +23,6 @@ import jakarta.validation.constraints.Pattern;
 @Entity
 @Table(name="flight")
 @SQLDelete(sql = "UPDATE flight SET is_deleted = true WHERE id = ?")
-@SQLRestriction("is_deleted = false")
 public class Flight {
     @Id
     @Pattern(
@@ -69,6 +67,13 @@ public class Flight {
     private String facilities;
 
     @Column(name = "status", nullable = false)
+    /**
+     * 1: scheduled
+     * 2: in flight
+     * 3: finished
+     * 4: delayed
+     * 5: cancelled
+     */
     @Min(1)
     @Max(5)
     private int status;

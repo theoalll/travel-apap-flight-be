@@ -16,4 +16,6 @@ public interface FlightService {
     FlightResponseDTO updateFlight(UpdateFlightDTO updateFlightDTO);
 
     FlightResponseDTO deleteFlight(String id);
+
+    List<FlightResponseDTO> getByAirplane(String airplaneId);
 }

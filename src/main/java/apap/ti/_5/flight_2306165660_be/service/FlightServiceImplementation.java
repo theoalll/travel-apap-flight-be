@@ -111,6 +111,15 @@ public class FlightServiceImplementation implements FlightService {
         return convertToFlightResponseDTO(flight);
     }
 
+    
+    public List<FlightResponseDTO> getByAirplane(String airplaneId){
+        List<Flight> flights = flightRepository.findByAirplane_Id(airplaneId);
+
+        return flights.stream()
+                .map(flight -> convertToFlightResponseDTO(flight))
+                .collect(Collectors.toList());
+    }
+
     private FlightResponseDTO convertToFlightResponseDTO(Flight flight) {
         if (flight == null) {
             return null;
@@ -156,6 +165,8 @@ public class FlightServiceImplementation implements FlightService {
             .classes(flight.getClasses())
             .createdAt(flight.getCreatedAt())
             .updatedAt(flight.getUpdatedAt())
+            .isDeleted(flight.isDeleted())
             .build();
     }
+
 }

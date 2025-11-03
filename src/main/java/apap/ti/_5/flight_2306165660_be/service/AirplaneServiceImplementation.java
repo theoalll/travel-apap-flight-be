@@ -11,17 +11,25 @@ import apap.ti._5.flight_2306165660_be.dto.request.airplane.UpdateAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Airline;
 import apap.ti._5.flight_2306165660_be.model.Airplane;
+import apap.ti._5.flight_2306165660_be.model.Flight;
 import apap.ti._5.flight_2306165660_be.repository.AirlineRepository;
 import apap.ti._5.flight_2306165660_be.repository.AirplaneRepository;
+import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
 
 @Service
 public class AirplaneServiceImplementation implements AirplaneService {
     private AirplaneRepository airplaneRepository;
     private AirlineRepository airlineRepository;
+    private FlightRepository flightRepository;
 
-    public AirplaneServiceImplementation(AirplaneRepository airplaneRepository, AirlineRepository airlineRepository) {
+    public AirplaneServiceImplementation(
+            AirplaneRepository airplaneRepository, 
+            AirlineRepository airlineRepository,
+            FlightRepository flightRepository
+        ) {
         this.airplaneRepository = airplaneRepository;
         this.airlineRepository = airlineRepository;
+        this.flightRepository = flightRepository;
     }
 
     @Override
@@ -49,7 +57,7 @@ public class AirplaneServiceImplementation implements AirplaneService {
     @Override
     public List<AirplaneResponseDTO> getAllAirplanes(){
         List<Airplane> allAirplanes = airplaneRepository.findAll();
-
+        
         return allAirplanes.stream()
                 .map(airplane -> convertToAirplaneResponseDTO(airplane))
                 .collect(Collectors.toList());
@@ -83,11 +91,20 @@ public class AirplaneServiceImplementation implements AirplaneService {
     @Override
     public AirplaneResponseDTO deleteAirplane(String id){
         Airplane airplane = airplaneRepository.findById(id).orElse(null);
+        List<Flight> flights = flightRepository.findByAirplane_Id(airplane.getId());
 
         if (airplane == null || airplane.isDeleted()) {
             return null;
         }
 
+        boolean inUse = flights.stream()
+            .anyMatch(f -> f.getStatus() == 1 || f.getStatus() == 2 || f.getStatus() == 4);
+
+        if (inUse) {
+            return null;
+        }
+
+        flightRepository.deleteAll(flights);
         airplaneRepository.delete(airplane);
 
         return convertToAirplaneResponseDTO(airplane);

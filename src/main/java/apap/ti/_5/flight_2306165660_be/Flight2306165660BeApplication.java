@@ -17,6 +17,7 @@ import com.github.javafaker.*;
 import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 import apap.ti._5.flight_2306165660_be.service.FlightService;
@@ -72,16 +73,6 @@ public class Flight2306165660BeApplication {
 			System.out.println("Generating dummy airplanes...");
 
 			for (int i = 0; i < 10; i++) {
-				StringBuilder idBuilder = new StringBuilder();
-
-				for (int j = 0; j < 3; j++) {
-					char randomChar = (char) ('A' + random.nextInt(26));
-					idBuilder.append(randomChar);
-				}
-
-				String id = airlineId.get(i%airlineId.size()) + "-" + idBuilder.toString();
-				airplaneId.add(id);
-
 				AddAirplaneDTO dto = AddAirplaneDTO.builder()
 					.airlineId(airlineId.get(i%airlineId.size()))
 					.model(faker.aviation().aircraft())
@@ -89,7 +80,8 @@ public class Flight2306165660BeApplication {
 					.manufactureYear(random.nextInt(25)+2000)
 					.build();
 
-				airplaneService.createAirplane(dto);
+				AirplaneResponseDTO created = airplaneService.createAirplane(dto);
+				airplaneId.add(created.getId());
 			}
 
 			System.out.println("Dummy airplanes generation complete.");
@@ -127,7 +119,7 @@ public class Flight2306165660BeApplication {
 
 				AddFlightDTO dto = AddFlightDTO.builder()
 					.airlineId(airlineId.get(i%airlineId.size()))
-					.airplaneId(airplaneId.get(i%airlineId.size()))
+					.airplaneId(airplaneId.get(i%airplaneId.size()))
 					.originAirportCode(originAirport.toString())
 					.destinationAirportCode(destinationAirport.toString())
 					.departureTime(time)

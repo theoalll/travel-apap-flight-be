@@ -12,8 +12,10 @@ import apap.ti._5.flight_2306165660_be.dto.request.airplane.UpdateAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirlineResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
+import apap.ti._5.flight_2306165660_be.service.FlightService;
 
 import java.util.Date;
 import java.util.List;
@@ -25,10 +27,16 @@ public class AirplaneController {
 
     private AirlineService airlineService;
     private AirplaneService airplaneService;
+    private FlightService flightService;
 
-    public AirplaneController(AirplaneService airplaneService, AirlineService airlineService) {
+    public AirplaneController(
+            AirplaneService airplaneService, 
+            AirlineService airlineService,
+            FlightService flightService
+        ) {
         this.airplaneService = airplaneService;
         this.airlineService = airlineService;
+        this.flightService = flightService;
     }
 
     @GetMapping("/all")
@@ -161,21 +169,44 @@ public class AirplaneController {
         var baseResponseDTO = new BaseResponseDTO<AirplaneResponseDTO>();
 
         try {
-            AirplaneResponseDTO airplane = airplaneService.deleteAirplane(id);
+            int status = 0;
+            String message = "Failed to delete airplane.\n";
 
-            if (airplane == null) {
-                baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
-                baseResponseDTO.setMessage("Failed to delete airplane. Airplane with ID " + id + " does not exists.");
-                baseResponseDTO.setTimestamp(new Date());
-                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+            AirplaneResponseDTO airplane = airplaneService.getAirplane(id);
+            if (airplane == null || airplane.getStatus().equals("Inactive")) {
+                status = HttpStatus.NOT_FOUND.value();
+                message += "Airplane with ID " + id + " does not exists.";
+            } else {
+                List<FlightResponseDTO> flights = flightService.getByAirplane(id);
+                boolean inUse = false;
+                for (FlightResponseDTO flight:flights) {
+                    // System.out.println(flight);
+                    // System.out.println("=================");
+                    if (flight.getStatus().equals("Scheduled")) {
+                        message += "Airplane is still in use for flight " + flight.getId() + " (" + flight.getOriginAirportCode() + " - " + flight.getDestinationAirportCode() + "). Status: Scheduled\n";
+                        status = HttpStatus.BAD_REQUEST.value();
+                        inUse = true;
+                    } else if (flight.getStatus().equals("In Flight")) {
+                        message += "Airplane is still in use for flight " + flight.getId() + " (" + flight.getOriginAirportCode() + " - " + flight.getDestinationAirportCode() + "). Status: In flight\n";
+                        status = HttpStatus.BAD_REQUEST.value();
+                        inUse = true;
+                    } else if (flight.getStatus().equals("Delayed")) {
+                        message += "Airplane is still in use for flight " + flight.getId() + " (" + flight.getOriginAirportCode() + " - " + flight.getDestinationAirportCode() + "). Status: Delayed\n";
+                        status = HttpStatus.BAD_REQUEST.value();
+                        inUse = true;
+                    }
+                }
+                if (!inUse){
+                    status = HttpStatus.OK.value();
+                    message = "Airplane deleted successfully";
+                    baseResponseDTO.setData(airplaneService.deleteAirplane(id));
+                }
             }
 
-            baseResponseDTO.setStatus(HttpStatus.OK.value());
-            baseResponseDTO.setData(airplane);
-            baseResponseDTO.setMessage("Airplane deleted successfully");
+            baseResponseDTO.setStatus(status);
+            baseResponseDTO.setMessage(message);
             baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
-
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
         } catch (Exception ex) {
             baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
             baseResponseDTO.setMessage("Error in server: " + ex.getMessage());
