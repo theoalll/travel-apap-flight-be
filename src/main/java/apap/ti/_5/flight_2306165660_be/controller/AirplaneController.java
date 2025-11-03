@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.*;
 
 import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.airplane.UpdateAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.AirlineResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 
 import java.util.Date;
@@ -20,10 +22,13 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/airplanes")
 public class AirplaneController {
+
+    private AirlineService airlineService;
     private AirplaneService airplaneService;
 
-    public AirplaneController(AirplaneService airplaneService) {
+    public AirplaneController(AirplaneService airplaneService, AirlineService airlineService) {
         this.airplaneService = airplaneService;
+        this.airlineService = airlineService;
     }
 
     @GetMapping("/all")
@@ -61,7 +66,21 @@ public class AirplaneController {
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
-    
+
+    @GetMapping("/create")
+    public ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> showCreateAirplane(){
+        var baseResponseDTO = new BaseResponseDTO<List<AirlineResponseDTO>>();
+
+        List<AirlineResponseDTO> airlines = airlineService.getAllAirlines();
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(airlines);
+        baseResponseDTO.setMessage("Airlines data retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> createAirplane(
         @Valid @RequestBody AddAirplaneDTO addAirplaneDTO,
