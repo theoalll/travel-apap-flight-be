@@ -3,7 +3,6 @@ package apap.ti._5.flight_2306165660_be.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.apache.el.stream.Stream;
 import org.springframework.stereotype.Service;
 
 import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO;
@@ -87,9 +86,8 @@ public class FlightServiceImplementation implements FlightService {
             String isInactive,
             String keyword
     ) {
-        List<Flight> flights = flightRepository.findAll(); // ambil semua dulu
+        List<Flight> flights = flightRepository.findAll(); 
 
-        // filter step by step
         var flightStream = flights.stream();
 
         if (originAirport != null && !originAirport.isEmpty()) {

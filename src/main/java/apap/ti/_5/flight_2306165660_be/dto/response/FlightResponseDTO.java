@@ -1,10 +1,13 @@
 package apap.ti._5.flight_2306165660_be.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -71,12 +74,27 @@ public class FlightResponseDTO {
 
     private boolean inactive;
 
+    @JsonProperty("duration")
+    public String getDuration() {
+        if (departureTime == null || arrivalTime == null) return null;
+        Duration duration = Duration.between(departureTime, arrivalTime);
+        long hours = duration.toHours();
+        long minutes = duration.toMinutesPart();
+
+        StringBuilder sb = new StringBuilder();
+        if (hours > 0) sb.append(hours).append(" hours");
+        if (hours > 0 && minutes > 0) sb.append(" ");
+        if (minutes > 0) sb.append(minutes).append(" minutes");
+
+        return sb.toString().isEmpty() ? "0 minutes" : sb.toString();
+    }
+
     public static List<ClassesDTO> convertToClassDTO(List<ClassFlight> classFlights) {
         if (classFlights == null) {
             return null;
         }
         return classFlights.stream()
-                .map(classFlight -> new ClassesDTO(classFlight))
+                .map(ClassesDTO::new)
                 .collect(Collectors.toList());
     }
 }
@@ -88,7 +106,7 @@ class ClassesDTO {
     private int availableSeat;
     private float price;
 
-    public ClassesDTO (ClassFlight classFlight) {
+    public ClassesDTO(ClassFlight classFlight) {
         this.classType = classFlight.getClassType();
         this.seatCapacity = classFlight.getSeatCapacity();
         this.availableSeat = classFlight.getAvailableSeats();

@@ -47,6 +47,19 @@ public class FlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> getFlightsById(@PathVariable String id) {
+        var baseResponseDTO = new BaseResponseDTO<FlightResponseDTO>();
+
+        FlightResponseDTO flights = flightService.getFlight(id);
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(flights);
+        baseResponseDTO.setMessage("Flights data retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
     
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> createFlight(
