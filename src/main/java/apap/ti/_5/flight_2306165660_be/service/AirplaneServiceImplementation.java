@@ -92,22 +92,43 @@ public class AirplaneServiceImplementation implements AirplaneService {
     public AirplaneResponseDTO deleteAirplane(String id){
         Airplane airplane = airplaneRepository.findById(id).orElse(null);
         List<Flight> flights = flightRepository.findByAirplane_Id(airplane.getId());
+        
+        String message = "Failed to delete airplane.\n";
+        boolean inUse = false;
 
         if (airplane == null || airplane.isDeleted()) {
-            return null;
+            message = "Airplane with ID " + id + " does not exists.";
+            return AirplaneResponseDTO.builder().message(message).build();
         }
 
-        boolean inUse = flights.stream()
-            .anyMatch(f -> f.getStatus() == 1 || f.getStatus() == 2 || f.getStatus() == 4);
+        for (Flight flight : flights) {
+            String statusText = null;
 
+            if (flight.getStatus() == 1) {
+                statusText = "Scheduled";
+            } else if (flight.getStatus() == 2) {
+                statusText = "In Flight";
+            } else if (flight.getStatus() == 4) {
+                statusText = "Delayed";
+            }
+
+            if (statusText != null) {
+                message += "Airplane is still in use for flight "
+                        + flight.getId()
+                        + " (" + flight.getOriginAirportCode()
+                        + " - " + flight.getDestinationAirportCode()
+                        + "). Status: " + statusText + "\n";
+                inUse = true;
+            }
+        }
         if (inUse) {
-            return null;
+            return convertToAirplaneResponseDTO(airplane, message);
         }
 
         flightRepository.deleteAll(flights);
         airplaneRepository.delete(airplane);
 
-        return convertToAirplaneResponseDTO(airplane);
+        return convertToAirplaneResponseDTO(airplane, "Airplane deleted successfully");
     }
 
     private String airplaneIdGenerator(String airlineId) {
@@ -123,6 +144,10 @@ public class AirplaneServiceImplementation implements AirplaneService {
     }
 
     private AirplaneResponseDTO convertToAirplaneResponseDTO(Airplane airplane) {
+        return convertToAirplaneResponseDTO(airplane, "");
+    }
+
+    private AirplaneResponseDTO convertToAirplaneResponseDTO(Airplane airplane, String message) {
         if (airplane == null) {
             return null;
         }
@@ -144,6 +169,7 @@ public class AirplaneServiceImplementation implements AirplaneService {
             .createdAt(airplane.getCreatedAt())
             .updatedAt(airplane.getUpdatedAt())
             .status(status)
+            .message(message)
             .build();
     }
 }

@@ -170,41 +170,18 @@ public class AirplaneController {
 
         try {
             int status = 0;
-            String message = "Failed to delete airplane.\n";
 
-            AirplaneResponseDTO airplane = airplaneService.getAirplane(id);
-            if (airplane == null || airplane.getStatus().equals("Inactive")) {
+            AirplaneResponseDTO airplane = airplaneService.deleteAirplane(id);
+            if (airplane.getId() == null || airplane.getStatus().equals("Inactive")) {
                 status = HttpStatus.NOT_FOUND.value();
-                message += "Airplane with ID " + id + " does not exists.";
+            } else if (airplane.getMessage().equals("Airplane deleted successfully")) {
+                status = HttpStatus.OK.value();
             } else {
-                List<FlightResponseDTO> flights = flightService.getByAirplane(id);
-                boolean inUse = false;
-                for (FlightResponseDTO flight:flights) {
-                    // System.out.println(flight);
-                    // System.out.println("=================");
-                    if (flight.getStatus().equals("Scheduled")) {
-                        message += "Airplane is still in use for flight " + flight.getId() + " (" + flight.getOriginAirportCode() + " - " + flight.getDestinationAirportCode() + "). Status: Scheduled\n";
-                        status = HttpStatus.BAD_REQUEST.value();
-                        inUse = true;
-                    } else if (flight.getStatus().equals("In Flight")) {
-                        message += "Airplane is still in use for flight " + flight.getId() + " (" + flight.getOriginAirportCode() + " - " + flight.getDestinationAirportCode() + "). Status: In flight\n";
-                        status = HttpStatus.BAD_REQUEST.value();
-                        inUse = true;
-                    } else if (flight.getStatus().equals("Delayed")) {
-                        message += "Airplane is still in use for flight " + flight.getId() + " (" + flight.getOriginAirportCode() + " - " + flight.getDestinationAirportCode() + "). Status: Delayed\n";
-                        status = HttpStatus.BAD_REQUEST.value();
-                        inUse = true;
-                    }
-                }
-                if (!inUse){
-                    status = HttpStatus.OK.value();
-                    message = "Airplane deleted successfully";
-                    baseResponseDTO.setData(airplaneService.deleteAirplane(id));
-                }
+                status = HttpStatus.BAD_REQUEST.value();
             }
 
             baseResponseDTO.setStatus(status);
-            baseResponseDTO.setMessage(message);
+            baseResponseDTO.setMessage(airplane.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
         } catch (Exception ex) {

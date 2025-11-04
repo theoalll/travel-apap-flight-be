@@ -27,4 +27,6 @@ public class AirplaneResponseDTO {
     private LocalDateTime updatedAt;
 
     private String status;
+
+    private String message;
 }
