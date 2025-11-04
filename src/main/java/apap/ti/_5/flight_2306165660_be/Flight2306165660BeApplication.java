@@ -19,10 +19,14 @@ import com.github.javafaker.*;
 
 import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.classFlight.AddClassFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
+import apap.ti._5.flight_2306165660_be.model.Flight;
+import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
+import apap.ti._5.flight_2306165660_be.service.ClassFlightService;
 import apap.ti._5.flight_2306165660_be.service.FlightService;
 
 @SpringBootApplication
@@ -164,6 +168,40 @@ public class Flight2306165660BeApplication {
 			}
 
 			System.out.println("Dummy flights generation complete.");
+		};
+	}
+
+	@Bean
+	@Order(4)
+	public CommandLineRunner createDummyClassFlight(FlightRepository flightRepository, ClassFlightService classFlightService) {
+		return args -> {
+			System.out.println("Generating dummy class flights...");
+
+			List<Flight> flights = flightRepository.findAll();
+			String[] classTypes = {"Economy", "Business", "First"};
+			Random random = new Random();
+
+			for (Flight flight : flights) {
+				int numClasses = random.nextInt(3) + 2;
+				for (int i = 0; i < numClasses; i++) {
+					String classType = classTypes[i % classTypes.length];
+					int seatCapacity = random.nextInt(100) + 20;
+					int availableSeats = random.nextInt(seatCapacity + 1);
+					float price = (i + 1) * ((1+random.nextFloat()) * 500000);
+
+					AddClassFlightDTO dto = AddClassFlightDTO.builder()
+							.flightId(flight.getId())
+							.classType(classType)
+							.seatCapacity(seatCapacity)
+							.availableSeats(availableSeats)
+							.price(price)
+							.build();
+
+					classFlightService.createClassFlight(dto);
+				}
+			}
+
+			System.out.println("Dummy class flights generation complete.");
 		};
 	}
 
