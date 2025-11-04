@@ -1,5 +1,6 @@
 package apap.ti._5.flight_2306165660_be;
 
+import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.javafaker.*;
 
 import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
@@ -94,47 +97,75 @@ public class Flight2306165660BeApplication {
 		return args -> {
 			System.out.println("Generating dummy flights...");
 
+			ObjectMapper mapper = new ObjectMapper();
+			Random random = new Random();
+
+			// fetcj data bandara
+			URI uri = URI.create("https://api.flightstats.com/flex/airports/docs/v1/lts/samples/Airports_response.json");
+			JsonNode root = mapper.readTree(uri.toURL());
+			JsonNode airportsNode = root.get("airports");
+
+			// filter hanya airport yang aktif
+			List<JsonNode> activeAirports = new ArrayList<>();
+			airportsNode.forEach(a -> {
+				if (a.get("active").asBoolean()) activeAirports.add(a);
+			});
+
 			String[] facilities = {
 				"Wi-Fi", "In-flight Entertainment", "Priority Boarding",
 				"Extra Legroom", "Lounge Access", "Onboard Meals",
 				"USB Charging Port", "Window Seat"
 			};
 
-
 			for (int i = 0; i < 15; i++) {
-				StringBuilder originAirport = new StringBuilder();
-				StringBuilder destinationAirport = new StringBuilder();
-				LocalDateTime time = LocalDateTime.of(2025, random.nextInt(11)+1, random.nextInt(29)+1, random.nextInt(11)+1, random.nextInt(60), random.nextInt(60));
+				// random origin & destination (beda)
+				JsonNode originNode = activeAirports.get(random.nextInt(activeAirports.size()));
+				JsonNode destNode;
+
+				String originCode;
+				String destCode;
+				do {
+					destNode = activeAirports.get(random.nextInt(activeAirports.size()));
+
+					originCode = originNode.hasNonNull("iata")
+						? originNode.get("iata").asText()
+						: originNode.get("fs").asText();
+
+					destCode = destNode.hasNonNull("iata")
+						? destNode.get("iata").asText()
+						: destNode.get("fs").asText();
+				} while (destCode.equals(originCode));
+
+				LocalDateTime time = LocalDateTime.of(
+					2025,
+					random.nextInt(11) + 1,
+					random.nextInt(28) + 1,
+					random.nextInt(12),
+					random.nextInt(60),
+					random.nextInt(60)
+				);
 				char gate = (char) ('A' + random.nextInt(26));
 
-				for (int j = 0; j < 3; j++) {
-					char randomChar = (char) ('A' + random.nextInt(26));
-					originAirport.append(randomChar);
-				}
-
-				for (int j = 0; j < 3; j++) {
-					char randomChar = (char) ('A' + random.nextInt(26));
-					destinationAirport.append(randomChar);
-				}
-
 				AddFlightDTO dto = AddFlightDTO.builder()
-					.airlineId(airlineId.get(i%airlineId.size()))
-					.airplaneId(airplaneId.get(i%airplaneId.size()))
-					.originAirportCode(originAirport.toString())
-					.destinationAirportCode(destinationAirport.toString())
+					.airlineId(airlineId.get(i % airlineId.size()))
+					.airplaneId(airplaneId.get(i % airplaneId.size()))
+					.originAirportCode(originCode)
+					.destinationAirportCode(destCode)
 					.departureTime(time)
-					.arrivalTime(time.plusHours(i+1))
-					.terminal("Terminal "+Integer.toString(i%5+1) + Character.toString(gate))
-					.gate("Gate "+Character.toString(gate)+Integer.toString(i%5+1))
-					.baggageAllowance(random.nextInt(9)+1)
-					.facilities(facilities[faker.number().numberBetween(0, facilities.length)])
-					.status(i%5+1)
+					.arrivalTime(time.plusHours(random.nextInt(6) + 1))
+					.terminal("Terminal " + (i % 5 + 1) + gate)
+					.gate("Gate " + gate + (i % 5 + 1))
+					.baggageAllowance(random.nextInt(10) + 1)
+					.facilities(facilities[random.nextInt(facilities.length)])
+					.status(i % 5 + 1)
 					.build();
+
 				flightService.createFlight(dto);
 			}
 
 			System.out.println("Dummy flights generation complete.");
 		};
 	}
+
 
 }
