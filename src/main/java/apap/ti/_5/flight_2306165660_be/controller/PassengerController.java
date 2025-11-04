@@ -1,0 +1,152 @@
+package apap.ti._5.flight_2306165660_be.controller;
+
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.*;
+
+import apap.ti._5.flight_2306165660_be.dto.request.passenger.AddPassangerDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.passenger.UpdatePassengerDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.PassengerResponseDTO;
+import apap.ti._5.flight_2306165660_be.service.PassengerService;
+
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/passenger")
+public class PassengerController {
+
+    private PassengerService passengerService;
+
+    public PassengerController(
+            PassengerService passengerService
+        ) {
+        this.passengerService = passengerService;
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<BaseResponseDTO<List<PassengerResponseDTO>>> getAllPassengers() {
+        var baseResponseDTO = new BaseResponseDTO<List<PassengerResponseDTO>>();
+
+        List<PassengerResponseDTO> passenger = passengerService.getAllPassengers();
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(passenger);
+        baseResponseDTO.setMessage("Passengers data retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity<BaseResponseDTO<PassengerResponseDTO>> createPassenger(
+        @Valid @RequestBody AddPassangerDTO addPassengerDTO,
+        BindingResult bindingResult) {
+        
+        var baseResponseDTO = new BaseResponseDTO<PassengerResponseDTO>();
+
+        if (bindingResult.hasFieldErrors()) {
+            StringBuilder errorMessages = new StringBuilder();
+            List<FieldError> errors = bindingResult.getFieldErrors();
+            for (FieldError error : errors) {
+                errorMessages.append(error.getDefaultMessage()).append("; ");
+            }
+
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessages.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        PassengerResponseDTO passenger = passengerService.createPassenger(addPassengerDTO);
+
+        if (passenger == null) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(passenger.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setData(passenger);
+        baseResponseDTO.setMessage(passenger.getMessage());
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+    }
+
+
+    @PutMapping("/update")
+    public ResponseEntity<BaseResponseDTO<PassengerResponseDTO>> updatePassenger(
+        @Valid @RequestBody UpdatePassengerDTO updatePassengerDTO,
+        BindingResult bindingResult) {
+        
+        var baseResponseDTO = new BaseResponseDTO<PassengerResponseDTO>();
+
+        if (bindingResult.hasFieldErrors()) {
+            StringBuilder errorMessages = new StringBuilder();
+            List<FieldError> errors = bindingResult.getFieldErrors();
+            for (FieldError error : errors) {
+                errorMessages.append(error.getDefaultMessage()).append("; ");
+            }
+
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessages.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        PassengerResponseDTO passenger = passengerService.updatePassenger(updatePassengerDTO);
+
+        if (passenger == null) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(passenger.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setData(passenger);
+        baseResponseDTO.setMessage(passenger.getMessage());
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+    }
+
+    @DeleteMapping("/{id}/delete")
+    public ResponseEntity<BaseResponseDTO<PassengerResponseDTO>> deletePassenger(
+        @PathVariable UUID id) {
+        
+        var baseResponseDTO = new BaseResponseDTO<PassengerResponseDTO>();
+
+        try {
+            PassengerResponseDTO passenger = passengerService.deletePassenger(id);
+            if (passenger.getId() == null) {
+                baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+                baseResponseDTO.setMessage(passenger.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+            } else if (passenger.getMessage().contains("deleted successfully")) {
+                baseResponseDTO.setStatus(HttpStatus.OK.value());
+                baseResponseDTO.setMessage(passenger.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+            } else {
+                baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+                baseResponseDTO.setMessage(passenger.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+            }
+
+            
+        } catch (Exception ex) {
+            baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+            baseResponseDTO.setMessage("Error in server: " + ex.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+}
