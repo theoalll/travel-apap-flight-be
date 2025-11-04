@@ -12,10 +12,8 @@ import apap.ti._5.flight_2306165660_be.dto.request.airplane.UpdateAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirlineResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
-import apap.ti._5.flight_2306165660_be.service.FlightService;
 
 import java.util.Date;
 import java.util.List;
@@ -27,16 +25,13 @@ public class AirplaneController {
 
     private AirlineService airlineService;
     private AirplaneService airplaneService;
-    private FlightService flightService;
 
     public AirplaneController(
-            AirplaneService airplaneService, 
-            AirlineService airlineService,
-            FlightService flightService
+            AirplaneService airplaneService,
+            AirlineService airlineService
         ) {
         this.airplaneService = airplaneService;
         this.airlineService = airlineService;
-        this.flightService = flightService;
     }
 
     @GetMapping("/all")
