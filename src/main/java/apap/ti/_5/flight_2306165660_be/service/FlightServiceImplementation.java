@@ -3,6 +3,7 @@ package apap.ti._5.flight_2306165660_be.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.apache.el.stream.Stream;
 import org.springframework.stereotype.Service;
 
 import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO;
@@ -78,13 +79,62 @@ public class FlightServiceImplementation implements FlightService {
     }
 
     @Override
-    public List<FlightResponseDTO> getAllFlights(){
-        List<Flight> allFlights = flightRepository.findAll();
+    public List<FlightResponseDTO> getAllFlights(
+            String originAirport,
+            String destinationAirport,
+            String airline,
+            String status,
+            String isInactive,
+            String keyword
+    ) {
+        List<Flight> flights = flightRepository.findAll(); // ambil semua dulu
 
-        return allFlights.stream()
-                .map(flight -> convertToFlightResponseDTO(flight))
-                .collect(Collectors.toList());
+        // filter step by step
+        var flightStream = flights.stream();
+
+        if (originAirport != null && !originAirport.isEmpty()) {
+            flightStream = flightStream.filter(f -> f.getOriginAirport().getCode().equalsIgnoreCase(originAirport));
+        }
+
+        if (destinationAirport != null && !destinationAirport.isEmpty()) {
+            flightStream = flightStream.filter(f -> f.getDestinationAirport().getCode().equalsIgnoreCase(destinationAirport));
+        }
+
+        if (airline != null && !airline.isEmpty()) {
+            flightStream = flightStream.filter(f ->
+                    f.getAirline().getName().equalsIgnoreCase(airline) ||
+                    f.getAirline().getId().equalsIgnoreCase(airline)
+            );
+        }
+
+        if (status != null && !status.isEmpty()) {
+            try {
+                int statusInt = Integer.parseInt(status);
+                flightStream = flightStream.filter(f -> f.getStatus() == statusInt);
+            } catch (NumberFormatException e) {
+                // biarin aja kalau status bukan angka
+            }
+        }
+
+        if (isInactive != null && isInactive.equalsIgnoreCase("true")) {
+            flightStream = flightStream.filter(Flight::isDeleted);
+        } else {
+            flightStream = flightStream.filter(f -> !f.isDeleted());
+        }
+
+        if (keyword != null && !keyword.isEmpty()) {
+            String lowerKeyword = keyword.toLowerCase();
+            flightStream = flightStream.filter(f ->
+                    f.getId().toLowerCase().contains(lowerKeyword) ||
+                    f.getAirline().getName().toLowerCase().contains(lowerKeyword)
+            );
+        }
+
+        return flightStream
+                .map(this::convertToFlightResponseDTO)
+                .toList();
     }
+
 
     @Override
     public FlightResponseDTO getFlight(String id){

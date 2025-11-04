@@ -36,14 +36,17 @@ public class FlightController {
     ) {
         var baseResponseDTO = new BaseResponseDTO<List<FlightResponseDTO>>();
 
-        List<FlightResponseDTO> Flights = flightService.getAllFlights();
+        List<FlightResponseDTO> flights = flightService.getAllFlights(
+            originAirport, destinationAirport, airline, status, isInactive, keyword
+        );
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setData(Flights);
+        baseResponseDTO.setData(flights);
         baseResponseDTO.setMessage("Flights data retrieved successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
+
     
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> createFlight(

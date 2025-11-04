@@ -9,7 +9,14 @@ import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
 public interface FlightService {
     FlightResponseDTO createFlight(AddFlightDTO addFlightDTO);
 
-    List<FlightResponseDTO> getAllFlights();
+    List<FlightResponseDTO> getAllFlights(
+            String originAirport,
+            String destinationAirport,
+            String airline,
+            String status,
+            String isInactive,
+            String keyword
+    );
 
     FlightResponseDTO getFlight(String id);
 
