@@ -181,7 +181,7 @@ public class FlightServiceImplementation implements FlightService {
             .classes(FlightResponseDTO.convertToClassDTO(flight.getClasses()))
             .createdAt(flight.getCreatedAt())
             .updatedAt(flight.getUpdatedAt())
-            .isDeleted(flight.isDeleted())
+            .inactive(flight.isDeleted())
             .build();
     }
 

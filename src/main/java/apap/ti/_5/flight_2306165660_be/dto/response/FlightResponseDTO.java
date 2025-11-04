@@ -69,7 +69,7 @@ public class FlightResponseDTO {
 
     private LocalDateTime updatedAt;
 
-    private boolean isDeleted;
+    private boolean inactive;
 
     public static List<ClassesDTO> convertToClassDTO(List<ClassFlight> classFlights) {
         if (classFlights == null) {
