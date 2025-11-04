@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.UpdateFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
@@ -45,12 +46,25 @@ public class FlightServiceImplementation implements FlightService {
 
         String newFlightCode = String.format(addFlightDTO.getAirplaneId()+"-%03d", maxNumber + 1);
 
+        AirportDTO origin = AirportDTO.builder()
+                                .name(addFlightDTO.getOriginAirportName())
+                                .code(addFlightDTO.getOriginAirportCode())
+                                .city(addFlightDTO.getOriginAirportCity())
+                                .country(addFlightDTO.getOriginAirportCountry())
+                                .build();
+        AirportDTO destination = AirportDTO.builder()
+                                .name(addFlightDTO.getDestinationAirportName())
+                                .code(addFlightDTO.getDestinationAirportCode())
+                                .city(addFlightDTO.getDestinationAirportCity())
+                                .country(addFlightDTO.getDestinationAirportCountry())
+                                .build();
+
         Flight flight = Flight.builder()
             .id(newFlightCode)
             .airline(airline)
             .airplane(airplane)
-            .originAirportCode(addFlightDTO.getOriginAirportCode())
-            .destinationAirportCode(addFlightDTO.getDestinationAirportCode())
+            .originAirport(origin)
+            .destinationAirport(destination)
             .departureTime(addFlightDTO.getDepartureTime())
             .arrivalTime(addFlightDTO.getArrivalTime())
             .terminal(addFlightDTO.getTerminal())
@@ -150,11 +164,13 @@ public class FlightServiceImplementation implements FlightService {
         }
 
         return FlightResponseDTO.builder()
-            .id(flight.getId())
+            .flightNumber(flight.getId())
             .airlineId(flight.getAirline().getId())
+            .airlineName(flight.getAirline().getName())
             .airplaneId(flight.getAirplane().getId())
-            .originAirportCode(flight.getOriginAirportCode())
-            .destinationAirportCode(flight.getDestinationAirportCode())
+            .airplaneModel(flight.getAirplane().getModel())
+            .originAirport(flight.getOriginAirport())
+            .destinationAirport(flight.getDestinationAirport())
             .departureTime(flight.getDepartureTime())
             .arrivalTime(flight.getArrivalTime())
             .terminal(flight.getTerminal())
@@ -162,7 +178,7 @@ public class FlightServiceImplementation implements FlightService {
             .baggageAllowance(flight.getBaggageAllowance())
             .facilities(flight.getFacilities())
             .status(statusInString)
-            .classes(flight.getClasses())
+            .classes(FlightResponseDTO.convertToClassDTO(flight.getClasses()))
             .createdAt(flight.getCreatedAt())
             .updatedAt(flight.getUpdatedAt())
             .isDeleted(flight.isDeleted())
@@ -170,3 +186,4 @@ public class FlightServiceImplementation implements FlightService {
     }
 
 }
+

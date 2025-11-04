@@ -11,6 +11,7 @@ import java.util.List;
 
 import org.hibernate.annotations.SQLDelete;
 
+import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -42,11 +43,23 @@ public class Flight {
     @JoinColumn(name = "id_airplane", referencedColumnName = "id")
     private Airplane airplane;
 
-    @Column(name = "origin_airport_code", nullable = false)
-    private String originAirportCode;
+    @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name = "code", column = @Column(name = "origin_code")),
+        @AttributeOverride(name = "name", column = @Column(name = "origin_name")),
+        @AttributeOverride(name = "city", column = @Column(name = "origin_city")),
+        @AttributeOverride(name = "country", column = @Column(name = "origin_country"))
+    })
+    private AirportDTO originAirport;
 
-    @Column(name = "destination_airport_code", nullable = false)
-    private String destinationAirportCode;
+    @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name = "code", column = @Column(name = "destination_code")),
+        @AttributeOverride(name = "name", column = @Column(name = "destination_name")),
+        @AttributeOverride(name = "city", column = @Column(name = "destination_city")),
+        @AttributeOverride(name = "country", column = @Column(name = "destination_country"))
+    })
+    private AirportDTO destinationAirport;
 
     @Column(name = "departure_time", nullable = false)
     private LocalDateTime departureTime;

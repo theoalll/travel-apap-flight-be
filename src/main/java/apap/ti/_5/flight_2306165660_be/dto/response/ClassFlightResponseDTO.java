@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Data
 public class ClassFlightResponseDTO {
     private Integer id;
-    
+
     private String classType;
 
     private int seatCapacity;

@@ -15,7 +15,7 @@ import org.springframework.core.annotation.Order;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.javafaker.*;
+import com.github.javafaker.Faker;
 
 import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
@@ -126,19 +126,25 @@ public class Flight2306165660BeApplication {
 				JsonNode originNode = activeAirports.get(random.nextInt(activeAirports.size()));
 				JsonNode destNode;
 
-				String originCode;
-				String destCode;
+				String originCode, originName, originCountry, originCity;
+				String destCode, destName, destCountry, destCity;
 				do {
 					destNode = activeAirports.get(random.nextInt(activeAirports.size()));
 
 					originCode = originNode.hasNonNull("iata")
 						? originNode.get("iata").asText()
 						: originNode.get("fs").asText();
+					originName = originNode.get("name").asText();
+					originCountry = originNode.get("countryName").asText();
+					originCity = originNode.get("city").asText();
 
 					destCode = destNode.hasNonNull("iata")
 						? destNode.get("iata").asText()
 						: destNode.get("fs").asText();
-				} while (destCode.equals(originCode));
+					destName = destNode.get("name").asText();
+					destCity = destNode.get("city").asText();
+					destCountry = destNode.get("countryName").asText();
+				} while (originCode.equals(destCode));
 
 				LocalDateTime time = LocalDateTime.of(
 					2025,
@@ -154,7 +160,13 @@ public class Flight2306165660BeApplication {
 					.airlineId(airlineId.get(i % airlineId.size()))
 					.airplaneId(airplaneId.get(i % airplaneId.size()))
 					.originAirportCode(originCode)
+					.originAirportName(originName)
+					.originAirportCity(originCity)
+					.originAirportCountry(originCountry)
 					.destinationAirportCode(destCode)
+					.destinationAirportName(destName)
+					.destinationAirportCity(destCity)
+					.destinationAirportCountry(destCountry)
 					.departureTime(time)
 					.arrivalTime(time.plusHours(random.nextInt(6) + 1))
 					.terminal("Terminal " + (i % 5 + 1) + gate)

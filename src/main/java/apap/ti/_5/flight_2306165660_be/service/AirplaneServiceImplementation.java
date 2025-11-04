@@ -115,8 +115,8 @@ public class AirplaneServiceImplementation implements AirplaneService {
             if (statusText != null) {
                 message += "Airplane is still in use for flight "
                         + flight.getId()
-                        + " (" + flight.getOriginAirportCode()
-                        + " - " + flight.getDestinationAirportCode()
+                        + " (" + flight.getOriginAirport().getCode()
+                        + " - " + flight.getDestinationAirport().getCode()
                         + "). Status: " + statusText + "\n";
                 inUse = true;
             }

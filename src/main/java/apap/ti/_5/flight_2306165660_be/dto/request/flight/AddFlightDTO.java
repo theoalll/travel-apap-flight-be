@@ -24,8 +24,26 @@ public class AddFlightDTO {
     @NotBlank(message = "Origin airport code id is required")
     private String originAirportCode;
 
+    @NotBlank(message = "Origin airport Name id is required")
+    private String originAirportName;
+
+    @NotBlank(message = "Origin airport Country id is required")
+    private String originAirportCountry;
+
+    @NotBlank(message = "Origin airport City id is required")
+    private String originAirportCity;
+
     @NotBlank(message = "Destination airport code id is required")
     private String destinationAirportCode;
+
+    @NotBlank(message = "Destination airport Name id is required")
+    private String destinationAirportName;
+
+    @NotBlank(message = "Destination airport City id is required")
+    private String destinationAirportCity;
+
+    @NotBlank(message = "Destination airport Country id is required")
+    private String destinationAirportCountry;
 
     @NotNull(message = "Departure time is required")
     private LocalDateTime departureTime;

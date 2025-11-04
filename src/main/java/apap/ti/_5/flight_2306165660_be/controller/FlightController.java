@@ -26,7 +26,14 @@ public class FlightController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<BaseResponseDTO<List<FlightResponseDTO>>> getAllFlights() {
+    public ResponseEntity<BaseResponseDTO<List<FlightResponseDTO>>> getAllFlights(
+        @RequestParam(required = false) String originAirport,
+        @RequestParam(required = false) String destinationAirport,
+        @RequestParam(required = false) String airline,
+        @RequestParam(required = false) String status,
+        @RequestParam(required = false) String isInactive,
+        @RequestParam(required = false) String keyword
+    ) {
         var baseResponseDTO = new BaseResponseDTO<List<FlightResponseDTO>>();
 
         List<FlightResponseDTO> Flights = flightService.getAllFlights();
