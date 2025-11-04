@@ -92,7 +92,7 @@ public class Flight {
     private int status;
 
     @ToString.Exclude
-    @OneToMany(mappedBy = "flight", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "flight", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<ClassFlight> classes;
 
     @Column(name = "created_at", nullable = false, updatable = false)

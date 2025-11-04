@@ -33,7 +33,7 @@ public class Seat {
 
     @Column(name = "seat_code", nullable = false)
     @Pattern(
-        regexp = "^[A-Z]{2,3}-[A-Z]{3}-\\d{3}-(Economy|Business|First)$",
+        regexp = "^(EC|BU|FI)\\d{3}$",
         message = "Kode kursi tidak sesuai pola"
     )
     private String seatCode;
@@ -54,6 +54,7 @@ public class Seat {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        this.isDeleted = false;
     }
 
     @PreUpdate

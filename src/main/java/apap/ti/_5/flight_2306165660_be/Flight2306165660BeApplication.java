@@ -21,13 +21,17 @@ import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.classFlight.AddClassFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.seat.AddSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
+import apap.ti._5.flight_2306165660_be.model.ClassFlight;
 import apap.ti._5.flight_2306165660_be.model.Flight;
 import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.SeatRepository;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 import apap.ti._5.flight_2306165660_be.service.ClassFlightService;
 import apap.ti._5.flight_2306165660_be.service.FlightService;
+import apap.ti._5.flight_2306165660_be.service.SeatService;
 
 @SpringBootApplication
 public class Flight2306165660BeApplication {
@@ -194,10 +198,10 @@ public class Flight2306165660BeApplication {
 			Random random = new Random();
 
 			for (Flight flight : flights) {
-				int numClasses = random.nextInt(3) + 2;
+				int numClasses = random.nextInt(3) + 1;
 				for (int i = 0; i < numClasses; i++) {
 					String classType = classTypes[i % classTypes.length];
-					int seatCapacity = random.nextInt(100) + 20;
+					int seatCapacity = random.nextInt(20) + 20;
 					int availableSeats = random.nextInt(seatCapacity + 1);
 					float price = (i + 1) * ((1+random.nextFloat()) * 500000);
 
@@ -214,6 +218,40 @@ public class Flight2306165660BeApplication {
 			}
 
 			System.out.println("Dummy class flights generation complete.");
+		};
+	}
+
+	@Bean
+	@Order(5)
+	public CommandLineRunner createDummyClassSeat(SeatService seatService, FlightRepository flightRepository) {
+		return args -> {
+			System.out.println("Generating dummy seats...");
+
+			List<Flight> flights = flightRepository.findAll();
+
+			for (Flight flight : flights) {
+				for (ClassFlight classFlight: flight.getClasses()) {
+					for (int i = 0; i < classFlight.getSeatCapacity(); i++) {
+						AddSeatDTO seatDTO = null;
+						if (i < classFlight.getAvailableSeats()) {
+							// masih available
+							seatDTO = AddSeatDTO.builder()
+													.classflightId(classFlight.getId())
+													.passengerId(null)
+													.build();
+						} else {
+							// tidak available
+							seatDTO = AddSeatDTO.builder()
+													.classflightId(classFlight.getId())
+													.passengerId(null)
+													.build();
+						}
+						seatService.createSeat(seatDTO);
+					}
+				}
+			}
+
+			System.out.println("Dummy seats generation complete.");
 		};
 	}
 
