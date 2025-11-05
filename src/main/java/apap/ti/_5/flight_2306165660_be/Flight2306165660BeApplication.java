@@ -125,33 +125,33 @@ public class Flight2306165660BeApplication {
 			};
 
 			for (int i = 0; i < 15; i++) {
-				// random origin & destination (beda)
-				JsonNode originNode = activeAirports.get(random.nextInt(activeAirports.size()));
+				JsonNode originNode;
 				JsonNode destNode;
 
 				String originCode = "", originName = "", originCountry = "", originCity = "";
 				String destCode = "", destName = "", destCountry = "", destCity = "";
 
-				do {
+				while (true) {
+					originNode = activeAirports.get(random.nextInt(activeAirports.size()));
 					destNode = activeAirports.get(random.nextInt(activeAirports.size()));
 
-					if (!originNode.hasNonNull("iata")) {
-						continue;
-					}
+					if (!originNode.hasNonNull("iata") || !destNode.hasNonNull("iata")) continue;
+					if (originNode.get("iata").asText().equals(destNode.get("iata").asText())) continue;
+
+					// assign origin
 					originCode = originNode.get("iata").asText();
 					originName = originNode.get("name").asText();
 					originCountry = originNode.get("countryName").asText();
 					originCity = originNode.get("city").asText();
 
-					if (!destNode.hasNonNull("iata")) {
-						continue;
-					}
+					// assign destination
 					destCode = destNode.get("iata").asText();
 					destName = destNode.get("name").asText();
-					destCity = destNode.get("city").asText();
 					destCountry = destNode.get("countryName").asText();
+					destCity = destNode.get("city").asText();
 
-				} while (originCode.equals(destCode));
+					break;
+				}
 
 
 				LocalDateTime time = LocalDateTime.of(

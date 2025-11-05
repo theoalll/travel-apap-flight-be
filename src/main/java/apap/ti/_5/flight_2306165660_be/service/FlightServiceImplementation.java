@@ -176,9 +176,15 @@ public class FlightServiceImplementation implements FlightService {
             return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is not found.").build();
         }
 
+        // cek time validity
+        if (updateFlightDTO.getArrivalTime().isBefore(updateFlightDTO.getDepartureTime())) {
+            return FlightResponseDTO.builder().message("Failed to update flight. Departure time must be before than arrival time.").build();
+
+        }
         // handle ubah status delayed
         LocalDateTime departureOld = flight.getDepartureTime();
         LocalDateTime departureNew = updateFlightDTO.getDepartureTime();
+
         if (departureNew.isAfter(departureOld)) {
             flight.setStatus(4);
         }

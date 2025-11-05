@@ -182,8 +182,9 @@ public class FlightController {
     }
 
 
-    @PutMapping("/update")
+    @PutMapping("/{id}/update")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> updateFlight(
+        @PathVariable String id,
         @Valid @RequestBody UpdateFlightDTO updateFlightDTO,
         BindingResult bindingResult) {
         

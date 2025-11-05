@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import apap.ti._5.flight_2306165660_be.dto.request.classFlight.AddClassFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.classFlight.UpdateClassFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.seat.AddSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.ClassFlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.ClassFlight;
 import apap.ti._5.flight_2306165660_be.model.Flight;
@@ -17,13 +18,16 @@ import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
 public class ClassFlightServiceImplementation implements ClassFlightService {
     private ClassFlightRepository classFlightRepository;
     private FlightRepository flightRepository;
+    private SeatService seatService;
 
     public ClassFlightServiceImplementation (
             ClassFlightRepository classFlightRepository,
-            FlightRepository flightRepository
+            FlightRepository flightRepository,
+            SeatService seatService
         ) {
         this.classFlightRepository = classFlightRepository;
         this.flightRepository = flightRepository;
+        this.seatService = seatService;
     }
 
     public ClassFlightResponseDTO createClassFlight(AddClassFlightDTO addClassFlightDTO) {
@@ -80,6 +84,19 @@ public class ClassFlightServiceImplementation implements ClassFlightService {
 
         if (flight == null) {
             return ClassFlightResponseDTO.builder().message("Flight registered with this class (ID: " + updateClassFlightDTO.getFlightId() + ") is not found.").build();
+        }
+
+        // handle cek penambahan seat capacity
+        int capacityOld = classFlight.getSeatCapacity();
+        int capacityNew = updateClassFlightDTO.getSeatCapacity();
+        if (capacityNew > capacityOld) {
+            for (int i = 0; i < capacityOld-capacityNew; i++) {
+                AddSeatDTO seatDTO = AddSeatDTO.builder()
+                            .classflightId(classFlight.getId())
+                            .passengerId(null)
+                            .build();
+                seatService.createSeat(seatDTO);
+            }
         }
 
         classFlight = classFlight.toBuilder()
