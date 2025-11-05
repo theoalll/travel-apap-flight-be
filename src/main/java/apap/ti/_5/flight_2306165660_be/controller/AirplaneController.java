@@ -106,9 +106,9 @@ public class AirplaneController {
 
         AirplaneResponseDTO airplane = airplaneService.createAirplane(addAirplaneDTO);
 
-        if (airplane == null) {
+        if (airplane.getId() == null) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
-            baseResponseDTO.setMessage("Failed to create airplane. Check if airplane ID or airline ID exists.");
+            baseResponseDTO.setMessage(airplane.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
@@ -143,9 +143,9 @@ public class AirplaneController {
 
         AirplaneResponseDTO airplane = airplaneService.updateAirplane(updateAirplaneDTO);
 
-        if (airplane == null) {
+        if (airplane.getId() == null) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
-            baseResponseDTO.setMessage("Failed to update airplane. Check if airplane ID or airline ID exists.");
+            baseResponseDTO.setMessage(airplane.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
@@ -169,16 +169,26 @@ public class AirplaneController {
             AirplaneResponseDTO airplane = airplaneService.deleteAirplane(id);
             if (airplane.getId() == null || airplane.getStatus().equals("Inactive")) {
                 status = HttpStatus.NOT_FOUND.value();
+                baseResponseDTO.setStatus(status);
+                baseResponseDTO.setMessage(airplane.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
             } else if (airplane.getMessage().equals("Airplane deleted successfully")) {
                 status = HttpStatus.OK.value();
+                baseResponseDTO.setStatus(status);
+                baseResponseDTO.setData(airplane);
+                baseResponseDTO.setMessage(airplane.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
             } else {
                 status = HttpStatus.BAD_REQUEST.value();
+                baseResponseDTO.setStatus(status);
+                baseResponseDTO.setMessage(airplane.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
             }
 
-            baseResponseDTO.setStatus(status);
-            baseResponseDTO.setMessage(airplane.getMessage());
-            baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+            
         } catch (Exception ex) {
             baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
             baseResponseDTO.setMessage("Error in server: " + ex.getMessage());

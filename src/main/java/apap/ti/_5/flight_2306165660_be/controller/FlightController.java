@@ -83,9 +83,9 @@ public class FlightController {
 
         FlightResponseDTO flight = flightService.createFlight(addFlightDTO);
 
-        if (flight == null) {
+        if (flight.getFlightNumber() == null) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
-            baseResponseDTO.setMessage("Failed to create flight. Check if airline ID or airplane ID exists.");
+            baseResponseDTO.setMessage(flight.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
@@ -118,17 +118,17 @@ public class FlightController {
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
 
-        FlightResponseDTO Flight = flightService.updateFlight(updateFlightDTO);
+        FlightResponseDTO flight = flightService.updateFlight(updateFlightDTO);
 
-        if (Flight == null) {
+        if (flight.getFlightNumber() == null) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
-            baseResponseDTO.setMessage("Failed to update flight. Check if flight ID, airline ID, or airplane ID exists.");
+            baseResponseDTO.setMessage(flight.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
 
         baseResponseDTO.setStatus(HttpStatus.CREATED.value());
-        baseResponseDTO.setData(Flight);
+        baseResponseDTO.setData(flight);
         baseResponseDTO.setMessage("Flight updated successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
@@ -141,17 +141,17 @@ public class FlightController {
         var baseResponseDTO = new BaseResponseDTO<FlightResponseDTO>();
 
         try {
-            FlightResponseDTO Flight = flightService.deleteFlight(id);
+            FlightResponseDTO flight = flightService.deleteFlight(id);
 
-            if (Flight == null) {
+            if (flight.getFlightNumber() == null) {
                 baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
-                baseResponseDTO.setMessage("Failed to delete Flight. Flight with ID " + id + " does not exists.");
+                baseResponseDTO.setMessage(flight.getMessage());
                 baseResponseDTO.setTimestamp(new Date());
                 return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
             }
 
             baseResponseDTO.setStatus(HttpStatus.OK.value());
-            baseResponseDTO.setData(Flight);
+            baseResponseDTO.setData(flight);
             baseResponseDTO.setMessage("Flight deleted successfully");
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);

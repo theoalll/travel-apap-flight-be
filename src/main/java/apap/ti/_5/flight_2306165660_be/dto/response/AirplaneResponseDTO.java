@@ -16,6 +16,8 @@ public class AirplaneResponseDTO {
 
     private String airlineId;
 
+    private String airlineName;
+
     private String model;
 
     private Integer seatCapacity;

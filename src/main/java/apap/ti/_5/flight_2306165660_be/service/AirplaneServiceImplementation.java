@@ -163,6 +163,7 @@ public class AirplaneServiceImplementation implements AirplaneService {
         return AirplaneResponseDTO.builder()
             .id(airplane.getId())
             .airlineId(airplane.getAirline().getId())
+            .airlineName(airplane.getAirline().getName())
             .model(airplane.getModel())
             .seatCapacity(airplane.getSeatCapacity())
             .manufactureYear(airplane.getManufactureYear())

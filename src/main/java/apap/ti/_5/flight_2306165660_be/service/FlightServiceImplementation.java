@@ -35,7 +35,12 @@ public class FlightServiceImplementation implements FlightService {
         Airplane airplane = airplaneRepository.findById(addFlightDTO.getAirplaneId()).orElse(null);
 
         if (airline == null || airplane == null) {
-            return null;
+            return FlightResponseDTO.builder().message("Failed to create flight. Airplane associated with this flight is not found.").build();
+        }
+
+        // Cek airplane
+        if (airplane.isDeleted()) {
+            return FlightResponseDTO.builder().message("Failed to create flight. Airplane associated with this flight " + airplane.getId() + " is inactive/deleted.").build();
         }
 
         List<Flight> flights = flightRepository.findByIdStartingWith(addFlightDTO.getAirplaneId());
@@ -144,7 +149,7 @@ public class FlightServiceImplementation implements FlightService {
         Flight flight = flightRepository.findById(updateFlightDTO.getId()).orElse(null);
 
         if (flight == null) {
-            return null;
+            return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is not found.").build();
         }
 
         flight = flight.toBuilder()
@@ -165,7 +170,7 @@ public class FlightServiceImplementation implements FlightService {
         Flight flight = flightRepository.findById(id).orElse(null);
 
         if (flight == null) {
-            return null;
+            return FlightResponseDTO.builder().message("Failed to delete flight. Flight " + id + " is not found.").build();
         }
 
         flightRepository.delete(flight);
@@ -181,8 +186,11 @@ public class FlightServiceImplementation implements FlightService {
                 .map(flight -> convertToFlightResponseDTO(flight))
                 .collect(Collectors.toList());
     }
-
     private FlightResponseDTO convertToFlightResponseDTO(Flight flight) {
+        return convertToFlightResponseDTO(flight, "");
+    }
+
+    private FlightResponseDTO convertToFlightResponseDTO(Flight flight, String message) {
         if (flight == null) {
             return null;
         }
@@ -230,6 +238,7 @@ public class FlightServiceImplementation implements FlightService {
             .createdAt(flight.getCreatedAt())
             .updatedAt(flight.getUpdatedAt())
             .inactive(flight.isDeleted())
+            .message(message)
             .build();
     }
 

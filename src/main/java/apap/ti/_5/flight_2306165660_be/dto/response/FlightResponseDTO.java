@@ -74,6 +74,8 @@ public class FlightResponseDTO {
 
     private boolean inactive;
 
+    private String message;
+
     @JsonProperty("duration")
     public String getDuration() {
         if (departureTime == null || arrivalTime == null) return null;
