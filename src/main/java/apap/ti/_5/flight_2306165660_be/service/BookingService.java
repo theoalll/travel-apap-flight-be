@@ -2,6 +2,7 @@ package apap.ti._5.flight_2306165660_be.service;
 
 import java.util.List;
 
+import apap.ti._5.flight_2306165660_be.dto.helper.BookingStatisticsDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.UpdateBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
@@ -17,4 +18,6 @@ public interface BookingService {
     BookingResponseDTO updateBooking(UpdateBookingDTO updateBookingDTO);
 
     BookingResponseDTO deleteBooking(String id);
+
+    BookingStatisticsDTO generateBookingStatistics(int month);
 }

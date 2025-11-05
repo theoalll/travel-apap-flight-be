@@ -1,12 +1,19 @@
 package apap.ti._5.flight_2306165660_be.service;
 
+import java.time.LocalDateTime;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import apap.ti._5.flight_2306165660_be.dto.helper.BookingStatisticsDTO;
 import apap.ti._5.flight_2306165660_be.dto.helper.PassengerSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.UpdateBookingDTO;
@@ -248,6 +255,45 @@ public class BookingServiceImplementation implements BookingService {
             message += ". You will get a refund from the airline.";
         }
         return convertToBookingResponseDTO(booking, message);
+    }
+
+    public BookingStatisticsDTO generateBookingStatistics(int month) {
+        LocalDateTime start = LocalDateTime.of(2025, month, 1, 0, 0);
+        LocalDateTime end = start.plusMonths(1).minusNanos(1);
+        
+        List<Booking> bookings = bookingRepository.findByCreatedAtBetween(start, end);
+
+        int totalRevenue = 0;
+        Map<String, Integer> mapFlightBookingCount = new HashMap<>();
+        
+        for (Booking booking: bookings) {
+            String flightId = booking.getFlight().getId();
+            if (mapFlightBookingCount.containsKey(flightId)) {
+                mapFlightBookingCount.put(flightId, mapFlightBookingCount.get(flightId)+1);
+            } else {
+                mapFlightBookingCount.put(flightId, 1);
+            }
+            totalRevenue += booking.getTotalPrice();
+        }
+
+        Optional<Map.Entry<String, Integer>> maxEntry = mapFlightBookingCount.entrySet()
+            .stream()
+            .max(Map.Entry.comparingByValue());
+
+        String mostBookedFlight = maxEntry
+            .map(Map.Entry::getKey)
+            .orElse("Tidak ada data");
+
+        int mostBookedFlightBookings = maxEntry
+            .map(Map.Entry::getValue)
+            .orElse(0);
+        return BookingStatisticsDTO.builder()
+                    .totalBooking(bookings.size())
+                    .totalRevenue(totalRevenue)
+                    .topPerformanceFlight(mostBookedFlight)
+                    .topPerformanceFlightBookings(mostBookedFlightBookings)
+                    .month(start.getMonth().getDisplayName(TextStyle.FULL, Locale.of("en", "EN")))
+                    .build();
     }
 
     private BookingResponseDTO convertToBookingResponseDTO(Booking booking) {
