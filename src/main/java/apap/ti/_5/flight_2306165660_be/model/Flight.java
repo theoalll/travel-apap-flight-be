@@ -115,4 +115,9 @@ public class Flight {
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
+
+    @PreRemove
+    protected void onDelete() {
+        this.status = 5;
+    }
 }

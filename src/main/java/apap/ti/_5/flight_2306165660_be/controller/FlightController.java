@@ -224,15 +224,15 @@ public class FlightController {
             FlightResponseDTO flight = flightService.deleteFlight(id);
 
             if (flight.getFlightNumber() == null) {
-                baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+                baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
                 baseResponseDTO.setMessage(flight.getMessage());
                 baseResponseDTO.setTimestamp(new Date());
-                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
             }
 
             baseResponseDTO.setStatus(HttpStatus.OK.value());
             baseResponseDTO.setData(flight);
-            baseResponseDTO.setMessage("Flight deleted successfully");
+            baseResponseDTO.setMessage("Flight cancelled successfully");
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
 

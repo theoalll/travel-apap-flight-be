@@ -15,22 +15,30 @@ import apap.ti._5.flight_2306165660_be.dto.request.flight.UpdateFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Airline;
 import apap.ti._5.flight_2306165660_be.model.Airplane;
+import apap.ti._5.flight_2306165660_be.model.Booking;
 import apap.ti._5.flight_2306165660_be.model.Flight;
+import apap.ti._5.flight_2306165660_be.model.Seat;
 import apap.ti._5.flight_2306165660_be.repository.AirlineRepository;
 import apap.ti._5.flight_2306165660_be.repository.AirplaneRepository;
+import apap.ti._5.flight_2306165660_be.repository.BookingRepository;
 import apap.ti._5.flight_2306165660_be.repository.ClassFlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.SeatRepository;
 
 @Service
 public class FlightServiceImplementation implements FlightService {
     private FlightRepository flightRepository;
     private AirlineRepository airlineRepository;
     private AirplaneRepository airplaneRepository;
+    private BookingRepository bookingRepository;
+    private SeatRepository seatRepository;
 
-    public FlightServiceImplementation(FlightRepository flightRepository, AirlineRepository airlineRepository, AirplaneRepository airplaneRepository, ClassFlightRepository classFlightRepository) {
+    public FlightServiceImplementation(FlightRepository flightRepository, AirlineRepository airlineRepository, AirplaneRepository airplaneRepository, ClassFlightRepository classFlightRepository, BookingRepository bookingRepository, SeatRepository seatRepository) {
         this.flightRepository = flightRepository;
         this.airlineRepository = airlineRepository;
         this.airplaneRepository = airplaneRepository;
+        this.bookingRepository = bookingRepository;
+        this.seatRepository = seatRepository;
     }
 
     @Override
@@ -208,6 +216,38 @@ public class FlightServiceImplementation implements FlightService {
 
         if (flight == null) {
             return FlightResponseDTO.builder().message("Failed to delete flight. Flight " + id + " is not found.").build();
+        }
+
+        // handle validasi status penerbangan
+        if (!(flight.getStatus() == 1 | flight.getStatus() == 4)) {
+            return FlightResponseDTO.builder().message("Failed to delete flight. Flight status is not scheduled/delayed.").build();
+        }
+
+        // validasi booking
+        List<Booking> bookings = bookingRepository.findByFlight_Id(id);
+        for(Booking booking: bookings) {
+            if (booking.getStatus() == 1 | booking.getStatus() == 4) {
+                return FlightResponseDTO.builder().message("Failed to delete flight. There is still active booking with status paid or rescheduled.").build();
+            }
+        }
+        for(Booking booking: bookings) {
+            if (booking.getStatus() == 2) {
+                booking.setStatus(3);
+                bookingRepository.save(booking);
+            }
+        }
+
+        // validasi airline
+        if (flight.getAirplane().isDeleted()) {
+            return FlightResponseDTO.builder().message("Failed to delete flight. Airplane associated with this flight (" + flight.getAirplane().getId() + ") is inactive/deleted.").build();
+        }
+
+        // validasi kursi
+        List<Seat> seats = seatRepository.findByClassFlight_Flight_Id(id);
+        for (Seat seat: seats) {
+            seat.setBooked(false);
+            seat.setPassenger(null);
+            seatRepository.save(seat);
         }
 
         // handle ubah status

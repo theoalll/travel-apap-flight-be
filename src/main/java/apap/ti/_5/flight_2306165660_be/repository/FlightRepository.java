@@ -12,6 +12,8 @@ public interface FlightRepository extends JpaRepository<Flight, String> {
 
     List<Flight> findByAirplane_Id(String code);
 
+    List<Flight> findByAirline_Id(String code);
+
     List<Flight> findByIsDeleted(boolean bool);
 
     List<Flight> findByDepartureTimeBetween(LocalDateTime startTime, LocalDateTime endTime);

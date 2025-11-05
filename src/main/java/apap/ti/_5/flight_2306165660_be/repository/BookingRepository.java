@@ -9,4 +9,5 @@ import apap.ti._5.flight_2306165660_be.model.Booking;
 public interface BookingRepository extends JpaRepository<Booking, String> {
     List<Booking> findByIdStartingWith(String prefix);
     
+    List<Booking> findByFlight_Id(String flightId);
 }

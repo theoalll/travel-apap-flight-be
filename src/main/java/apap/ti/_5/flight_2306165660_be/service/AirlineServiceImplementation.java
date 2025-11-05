@@ -8,14 +8,18 @@ import org.springframework.stereotype.Service;
 import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirlineResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Airline;
+import apap.ti._5.flight_2306165660_be.model.Flight;
 import apap.ti._5.flight_2306165660_be.repository.AirlineRepository;
+import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
 
 @Service
 public class AirlineServiceImplementation implements AirlineService {
     private AirlineRepository airlineRepository;
+    private FlightRepository flightRepository;
 
-    public AirlineServiceImplementation(AirlineRepository airlineRepository) {
+    public AirlineServiceImplementation(AirlineRepository airlineRepository, FlightRepository flightRepository) {
         this.airlineRepository = airlineRepository;
+        this.flightRepository = flightRepository;
     }
 
     @Override
@@ -79,6 +83,10 @@ public class AirlineServiceImplementation implements AirlineService {
             return null;
         }
 
+        // hapus smeua flight
+        List<Flight> flights = flightRepository.findByAirline_Id(id);
+
+        flightRepository.deleteAll(flights);
         airlineRepository.delete(airline);
 
         return convertToAirlineResponseDTO(airline);
