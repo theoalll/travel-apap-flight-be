@@ -120,9 +120,9 @@ public class FlightServiceImplementation implements FlightService {
         }
 
         if (isInactive != null && isInactive.equalsIgnoreCase("false")) {
-            flightStream = flightStream.filter(f -> !f.isDeleted());
-        } else {
             flightStream = flightStream.filter(f -> f.isDeleted());
+        } else {
+            flightStream = flightStream.filter(f -> !f.isDeleted());
         }
 
         if (keyword != null && !keyword.isEmpty()) {
