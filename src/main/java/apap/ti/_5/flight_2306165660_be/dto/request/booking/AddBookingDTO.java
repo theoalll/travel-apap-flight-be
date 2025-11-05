@@ -4,6 +4,7 @@ import java.util.List;
 
 import apap.ti._5.flight_2306165660_be.dto.helper.PassengerSeatDTO;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +22,7 @@ public class AddBookingDTO {
     @NotNull(message = "Full name is required")
     private int classFlightId;
 
-    @NotBlank(message = "Passangers and seat is required")
+    @NotEmpty(message = "Passenger and seat list is required")
     private List<PassengerSeatDTO> passangerSeatList;
 
     @NotBlank(message = "Email is required")

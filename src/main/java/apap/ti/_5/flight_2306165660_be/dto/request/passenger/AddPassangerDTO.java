@@ -15,9 +15,6 @@ import lombok.NoArgsConstructor;
 @Builder
 @Data
 public class AddPassangerDTO {
-    @NotBlank(message = "Booking id is required")
-    private String bookingId;
-
     @NotBlank(message = "Full name is required")
     private String fullName;
 

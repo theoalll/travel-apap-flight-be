@@ -32,7 +32,7 @@ public class Passenger {
 
     @Column(name = "gender", nullable = false)
     @Min(1)
-    @Max(2)
+    @Max(3)
     private int gender;
 
     @Column(name = "id_passport", nullable = false)

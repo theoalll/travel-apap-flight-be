@@ -85,19 +85,26 @@ public class BookingServiceImplementation implements BookingService {
             }
         }
 
+        // Validasi kursi yang dipilih
+        for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
+            int seatId = pair.getSeatId();
+            Seat seat = seatRepository.findById(seatId).orElse(null);
+            if (seat == null) {
+                return BookingResponseDTO.builder().message("Failed to create booking. Seat selected is not found.").build();
+            } else if (seat.isBooked()) {
+                return BookingResponseDTO.builder().message("Failed to create booking. Seat " + seat.getSeatCode() + " is already booked.").build();
+            }
+        }
+
         // Mark seat yang dipilih
         for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
             int seatId = pair.getSeatId();
             Seat seat = seatRepository.findById(seatId).orElse(null);
             Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);
-            if (seat == null) {
-                return BookingResponseDTO.builder().message("Failed to create booking. Seat selected is not found.").build();
-            } else if (seat.isBooked()) {
-                return BookingResponseDTO.builder().message("Failed to create booking. Seat " + seat.getSeatCode() + " is already booked.").build();
-            } else {
-                seat.setBooked(true);
-                seat.setPassenger(passenger);
-            }
+            seat.setBooked(true);
+            seat.setPassenger(passenger);
+            seatRepository.save(seat);
+            
         }
 
         // buat booking id
@@ -201,6 +208,7 @@ public class BookingServiceImplementation implements BookingService {
             if (passengerIds.contains(seat.getPassenger().getId())) {
                 seat.setBooked(false);
                 seat.setPassenger(null);
+                seatRepository.save(seat);
             }
         }
 
@@ -216,6 +224,7 @@ public class BookingServiceImplementation implements BookingService {
             } else {
                 seat.setBooked(true);
                 seat.setPassenger(passenger);
+                seatRepository.save(seat);
             }
         }
 
@@ -248,6 +257,7 @@ public class BookingServiceImplementation implements BookingService {
         }
 
         booking.setStatus(5);
+        bookingRepository.save(booking);
 
         bookingRepository.delete(booking);
         String message = "Successfully cancel booking with id " + booking.getId();
@@ -315,6 +325,8 @@ public class BookingServiceImplementation implements BookingService {
             .status(booking.getStatus())
             .totalPrice(booking.getTotalPrice())
             .message(message)
+            .createdAt(booking.getCreatedAt())
+            .updatedAt(booking.getUpdatedAt())
             .build();
         return bookingDto;
     }

@@ -1,8 +1,11 @@
 package apap.ti._5.flight_2306165660_be;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -21,6 +24,7 @@ import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.classFlight.AddClassFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.passenger.AddPassangerDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.seat.AddSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.ClassFlight;
@@ -30,6 +34,7 @@ import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 import apap.ti._5.flight_2306165660_be.service.ClassFlightService;
 import apap.ti._5.flight_2306165660_be.service.FlightService;
+import apap.ti._5.flight_2306165660_be.service.PassengerService;
 import apap.ti._5.flight_2306165660_be.service.SeatService;
 
 @SpringBootApplication
@@ -49,6 +54,7 @@ public class Flight2306165660BeApplication {
 	@Order(1)
 	public CommandLineRunner createDummyAirline(AirlineService airlineService) {
 		return args -> {
+			System.out.println("===========================");
 			System.out.println("Generating dummy airlines...");
 
 			for (int i = 0; i < 5; i++) {
@@ -80,6 +86,7 @@ public class Flight2306165660BeApplication {
 	@Order(2)
 	public CommandLineRunner createDummyAirplane(AirplaneService airplaneService) {
 		return args -> {
+			System.out.println("===========================");
 			System.out.println("Generating dummy airplanes...");
 
 			for (int i = 0; i < 10; i++) {
@@ -102,6 +109,7 @@ public class Flight2306165660BeApplication {
 	@Order(3)
 	public CommandLineRunner createDummyFlight(FlightService flightService) {
 		return args -> {
+			System.out.println("===========================");
 			System.out.println("Generating dummy flights...");
 
 			ObjectMapper mapper = new ObjectMapper();
@@ -195,6 +203,7 @@ public class Flight2306165660BeApplication {
 	@Order(4)
 	public CommandLineRunner createDummyClassFlight(FlightRepository flightRepository, ClassFlightService classFlightService) {
 		return args -> {
+			System.out.println("===========================");
 			System.out.println("Generating dummy class flights...");
 
 			List<Flight> flights = flightRepository.findAll();
@@ -229,6 +238,7 @@ public class Flight2306165660BeApplication {
 	@Order(5)
 	public CommandLineRunner createDummyClassSeat(SeatService seatService, FlightRepository flightRepository) {
 		return args -> {
+			System.out.println("===========================");
 			System.out.println("Generating dummy seats...");
 
 			List<Flight> flights = flightRepository.findAll();
@@ -259,7 +269,39 @@ public class Flight2306165660BeApplication {
 		};
 	}
 
-	
+	@Bean
+	@Order(6)
+	public CommandLineRunner createDummyPassengers(PassengerService passengerService) {
+		return args -> {
+			System.out.println("===========================");
+			System.out.println("generating dummy passengers...");
+
+			Random random = new Random();
+
+			for (int i = 0; i < 20; i++) {
+				String fullName = "Passenger " + (i + 1);
+				Date birthDate = Date.from(LocalDate.now()
+						.minusYears(20 + random.nextInt(30))
+						.atStartOfDay(ZoneId.systemDefault())
+						.toInstant());
+				int gender = random.nextInt(3)+1;
+				String passportId = "P" + (100000 + random.nextInt(900000));
+
+				AddPassangerDTO passengerDTO = AddPassangerDTO.builder()
+						.fullName(fullName)
+						.birthDate(birthDate)
+						.gender(gender)
+						.idPassport(passportId)
+						.seatListId(new ArrayList<Integer>())
+						.build();
+
+				passengerService.createPassenger(passengerDTO);
+			}
+
+			System.out.println("dummy passengers generation complete.");
+		};
+	}
+
 
 
 }

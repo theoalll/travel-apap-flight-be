@@ -34,16 +34,6 @@ public class PassengerServiceImplementation implements PassengerService {
     }
 
     public PassengerResponseDTO createPassenger(AddPassangerDTO addPassengerDTO){
-        Booking booking = bookingRepository.findById(addPassengerDTO.getBookingId()).orElse(null);
-
-        if (booking == null) {
-            return PassengerResponseDTO.builder().message("Failed to create passenger. Booking associated with this passenger (" + addPassengerDTO.getBookingId() + ") is not found. ").build();
-        }
-
-        if (addPassengerDTO.getSeatListId().size()<=0) {
-            return PassengerResponseDTO.builder().message("Failed to create passenger. Some seat must be selected. ").build();
-        }
-
         List<Seat> seatSelected = new ArrayList<>();
         for (int seatId: addPassengerDTO.getSeatListId()) {
             Seat seat = seatRepository.findById(seatId).orElse(null);
