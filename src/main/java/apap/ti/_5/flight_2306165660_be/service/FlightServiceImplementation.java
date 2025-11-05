@@ -1,5 +1,6 @@
 package apap.ti._5.flight_2306165660_be.service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -92,7 +93,6 @@ public class FlightServiceImplementation implements FlightService {
             String keyword
     ) {
         List<Flight> flights = flightRepository.findAll(); 
-
         Stream<Flight> flightStream = flights.stream();
 
         if (originAirport != null && !originAirport.isEmpty()) {
@@ -119,10 +119,10 @@ public class FlightServiceImplementation implements FlightService {
             }
         }
 
-        if (isInactive != null && isInactive.equalsIgnoreCase("true")) {
-            flightStream = flightStream.filter(f -> f.isDeleted());
-        } else {
+        if (isInactive != null && isInactive.equalsIgnoreCase("false")) {
             flightStream = flightStream.filter(f -> !f.isDeleted());
+        } else {
+            flightStream = flightStream.filter(f -> f.isDeleted());
         }
 
         if (keyword != null && !keyword.isEmpty()) {
@@ -134,8 +134,9 @@ public class FlightServiceImplementation implements FlightService {
         }
 
         return flightStream
-                .map(this::convertToFlightResponseDTO)
-                .toList();
+            .sorted(Comparator.comparing(Flight::getDepartureTime))
+            .map(this::convertToFlightResponseDTO)
+            .toList();
     }
 
 

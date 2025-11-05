@@ -7,7 +7,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import apap.ti._5.flight_2306165660_be.model.Flight;
 
 public interface FlightRepository extends JpaRepository<Flight, String> {
-    public List<Flight> findByIdStartingWith(String code);
+    List<Flight> findByIdStartingWith(String code);
 
-    public List<Flight> findByAirplane_Id(String code);
+    List<Flight> findByAirplane_Id(String code);
+
+    List<Flight> findByIsDeleted(boolean bool);
 }

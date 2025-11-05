@@ -1,5 +1,6 @@
 package apap.ti._5.flight_2306165660_be.service;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
@@ -59,8 +60,9 @@ public class AirplaneServiceImplementation implements AirplaneService {
         List<Airplane> allAirplanes = airplaneRepository.findAll();
         
         return allAirplanes.stream()
-                .map(airplane -> convertToAirplaneResponseDTO(airplane))
-                .collect(Collectors.toList());
+            .sorted(Comparator.comparing(Airplane::getId))
+            .map(this::convertToAirplaneResponseDTO)
+            .collect(Collectors.toList());
     }
 
     @Override
