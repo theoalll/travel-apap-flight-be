@@ -2,6 +2,7 @@ package apap.ti._5.flight_2306165660_be.service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
@@ -38,7 +39,6 @@ public class FlightServiceImplementation implements FlightService {
         }
 
         List<Flight> flights = flightRepository.findByIdStartingWith(addFlightDTO.getAirplaneId());
-
         int maxNumber = flights.stream()
             .mapToInt(flight -> Integer.parseInt(flight.getId().split("-")[2]))
             .max()
@@ -88,7 +88,7 @@ public class FlightServiceImplementation implements FlightService {
     ) {
         List<Flight> flights = flightRepository.findAll(); 
 
-        var flightStream = flights.stream();
+        Stream<Flight> flightStream = flights.stream();
 
         if (originAirport != null && !originAirport.isEmpty()) {
             flightStream = flightStream.filter(f -> f.getOriginAirport().getCode().equalsIgnoreCase(originAirport));
@@ -115,7 +115,7 @@ public class FlightServiceImplementation implements FlightService {
         }
 
         if (isInactive != null && isInactive.equalsIgnoreCase("true")) {
-            flightStream = flightStream.filter(Flight::isDeleted);
+            flightStream = flightStream.filter(f -> f.isDeleted());
         } else {
             flightStream = flightStream.filter(f -> !f.isDeleted());
         }

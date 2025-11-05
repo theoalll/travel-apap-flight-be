@@ -56,7 +56,6 @@ public class PassengerServiceImplementation implements PassengerService {
 
         Passenger passenger = Passenger.builder()
                             .id(UUID.randomUUID())
-                            .booking(booking)
                             .fullName(addPassengerDTO.getFullName())
                             .birthDate(addPassengerDTO.getBirthDate())
                             .gender(addPassengerDTO.getGender())
@@ -113,7 +112,6 @@ public class PassengerServiceImplementation implements PassengerService {
 
         passenger = passenger.toBuilder()
                             .id(UUID.randomUUID())
-                            .booking(booking)
                             .fullName(updatePassengerDTO.getFullName())
                             .birthDate(updatePassengerDTO.getBirthDate())
                             .gender(updatePassengerDTO.getGender())
@@ -147,7 +145,6 @@ public class PassengerServiceImplementation implements PassengerService {
 
         return PassengerResponseDTO.builder()
             .id(passenger.getId())
-            .bookingId(passenger.getBooking().getId())
             .fullName(passenger.getFullName())
             .birthDate(passenger.getBirthDate())
             .gender(passenger.getGender())

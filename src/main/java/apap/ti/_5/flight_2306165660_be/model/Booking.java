@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
@@ -36,7 +35,6 @@ public class Booking {
     @JoinColumn(name = "id_flight", referencedColumnName = "id")
     private Flight flight;
 
-
     @ToString.Exclude
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_class_flight", referencedColumnName = "id")
@@ -58,19 +56,21 @@ public class Booking {
     private String phone;
 
     @Column(name = "passenger_count", nullable = false)
-    private String passengerCount;
+    private int passengerCount;
 
     @Column(name = "status", nullable = false)
     @Min(1)
     @Max(4)
+    /*
+     * 1: paid
+     * 2: unpaid
+     * 3: cancelled
+     * 4: rescheduled
+     */
     private int status;
 
     @Column(name = "total_price", nullable = false)
     private float totalPrice;
-
-    @ToString.Exclude
-    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Passenger> passengers;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

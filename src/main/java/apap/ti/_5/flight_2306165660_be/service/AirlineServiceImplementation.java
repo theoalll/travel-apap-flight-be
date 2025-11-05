@@ -41,6 +41,15 @@ public class AirlineServiceImplementation implements AirlineService {
     }
 
     @Override
+    public List<AirlineResponseDTO> getActiveAirlines() {
+        List<Airline> allAirlines = airlineRepository.findAll();
+
+        return allAirlines.stream()
+                .map(airline -> convertToAirlineResponseDTO(airline))
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public AirlineResponseDTO getAirline(String id) {
         return convertToAirlineResponseDTO(airlineRepository.findById(id).orElse(null));
     }

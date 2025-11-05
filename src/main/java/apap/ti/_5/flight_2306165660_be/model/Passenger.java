@@ -24,11 +24,6 @@ public class Passenger {
     @Id
     private UUID id;
 
-    @ToString.Exclude
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_booking", referencedColumnName = "id")
-    private Booking booking;
-
     @Column(name = "full_name", nullable = false)
     private String fullName;
 

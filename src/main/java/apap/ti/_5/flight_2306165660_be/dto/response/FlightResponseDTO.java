@@ -66,7 +66,7 @@ public class FlightResponseDTO {
 
     private String status;
 
-    private List<ClassesDTO> classes;
+    private List<FlightClassesDTO> classes;
 
     private LocalDateTime createdAt;
 
@@ -89,24 +89,24 @@ public class FlightResponseDTO {
         return sb.toString().isEmpty() ? "0 minutes" : sb.toString();
     }
 
-    public static List<ClassesDTO> convertToClassDTO(List<ClassFlight> classFlights) {
+    public static List<FlightClassesDTO> convertToClassDTO(List<ClassFlight> classFlights) {
         if (classFlights == null) {
             return null;
         }
         return classFlights.stream()
-                .map(ClassesDTO::new)
+                .map(FlightClassesDTO::new)
                 .collect(Collectors.toList());
     }
 }
 
 @Data
-class ClassesDTO {
+class FlightClassesDTO {
     private String classType;
     private int seatCapacity;
     private int availableSeat;
     private float price;
 
-    public ClassesDTO(ClassFlight classFlight) {
+    public FlightClassesDTO(ClassFlight classFlight) {
         this.classType = classFlight.getClassType();
         this.seatCapacity = classFlight.getSeatCapacity();
         this.availableSeat = classFlight.getAvailableSeats();

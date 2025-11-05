@@ -1,0 +1,12 @@
+package apap.ti._5.flight_2306165660_be.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import apap.ti._5.flight_2306165660_be.model.Booking;
+
+public interface BookingRepository extends JpaRepository<Booking, String> {
+    List<Booking> findByIdStartingWith(String prefix);
+    
+}

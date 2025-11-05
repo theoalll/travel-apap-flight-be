@@ -10,6 +10,8 @@ public interface AirlineService {
 
     List<AirlineResponseDTO> getAllAirlines();
 
+    List<AirlineResponseDTO> getActiveAirlines();
+
     AirlineResponseDTO getAirline(String id);
 
     AirlineResponseDTO updateAirline(AddUpdateAirlineDTO updateAirlineDTO);
