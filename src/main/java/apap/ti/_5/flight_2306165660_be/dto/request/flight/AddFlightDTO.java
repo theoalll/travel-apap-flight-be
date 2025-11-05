@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -66,5 +67,7 @@ public class AddFlightDTO {
     private String facilities;
 
     @NotNull(message = "Flight status is required")
+    @Min(1)
+    @Max(5)
     private int status;
 }
