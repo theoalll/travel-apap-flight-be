@@ -21,7 +21,6 @@ import apap.ti._5.flight_2306165660_be.service.FlightService;
 
 import java.io.IOException;
 import java.net.URI;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -33,13 +32,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/api/flights")
 public class FlightController {
     private FlightService flightService;
-    private AirlineService airlineService;
-    private AirplaneService airplaneService;
 
-    public FlightController(FlightService flightService, AirlineService airlineService, AirplaneService airplaneService) {
+    public FlightController(FlightService flightService) {
         this.flightService = flightService;
-        this.airlineService = airlineService;
-        this.airplaneService = airplaneService;
     }
 
     @GetMapping("/all")
@@ -219,7 +214,7 @@ public class FlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}/delete")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> deleteFlight(
         @PathVariable String id) {
         

@@ -212,7 +212,7 @@ public class FlightServiceImplementation implements FlightService {
 
         // handle ubah status
         flight.setStatus(5);
-
+        flightRepository.save(flight);
         flightRepository.delete(flight);
 
         return convertToFlightResponseDTO(flight);
@@ -246,6 +246,7 @@ public class FlightServiceImplementation implements FlightService {
             case 1:
                 if (now.isAfter(departure) && now.isBefore(arrival)) {
                     flight.setStatus(2);
+                    flightRepository.save(flight);
                     statusInString = "In Flight";
                 }
                 statusInString = "Scheduled";
@@ -253,6 +254,7 @@ public class FlightServiceImplementation implements FlightService {
             case 2:
                 if (now.isAfter(arrival)) {
                     flight.setStatus(3);
+                    flightRepository.save(flight);
                     statusInString = "Finished";
                 }
                 statusInString = "In Flight";
@@ -263,6 +265,7 @@ public class FlightServiceImplementation implements FlightService {
             case 4:
                 if (now.isAfter(departure) && now.isBefore(arrival)) {
                     flight.setStatus(2);
+                    flightRepository.save(flight);
                     statusInString = "In Flight";
                 }
                 statusInString = "Delayed";
