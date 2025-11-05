@@ -56,10 +56,10 @@ public class SeatServiceImplementation implements SeatService {
 
         switch (classFlight.getClassType()) {
             case "Economy":
-                List<Seat> economySeats = seatRepository.findBySeatCodeStartingWithAndClassFlight_Flight_Id("EC", classFlight.getFlight().getId());
+                List<Seat> economySeats = seatRepository.findBySeatCodeStartingWithAndClassFlight_Flight_Id(classFlight.getFlight().getId() + "-EC", classFlight.getFlight().getId());
 
                 int maxNumberEconomy = economySeats.stream()
-                    .mapToInt(ecoSeat -> Integer.parseInt(ecoSeat.getSeatCode().substring(2)))
+                    .mapToInt(ecoSeat -> Integer.parseInt(ecoSeat.getSeatCode().substring(ecoSeat.getSeatCode().length()-3)))
                     .max()
                     .orElse(0);
 
@@ -67,15 +67,15 @@ public class SeatServiceImplementation implements SeatService {
                     .id((maxNumber+1))
                     .classFlight(classFlight)
                     .passenger(passenger)
-                    .seatCode("EC" + String.format("%03d", maxNumberEconomy+1))
+                    .seatCode(classFlight.getFlight().getId() + "-EC" + String.format("%03d", maxNumberEconomy+1))
                     .isBooked(isBooked)
                     .build();
                 break;
             case "Business":
-                List<Seat> businessSeats = seatRepository.findBySeatCodeStartingWithAndClassFlight_Flight_Id("BU", classFlight.getFlight().getId());
+                List<Seat> businessSeats = seatRepository.findBySeatCodeStartingWithAndClassFlight_Flight_Id(classFlight.getFlight().getId() + "-BU", classFlight.getFlight().getId());
 
                 int maxNumberBusiness = businessSeats.stream()
-                    .mapToInt(buSeat -> Integer.parseInt(buSeat.getSeatCode().substring(2)))
+                    .mapToInt(buSeat -> Integer.parseInt(buSeat.getSeatCode().substring(buSeat.getSeatCode().length()-3)))
                     .max()
                     .orElse(0);
 
@@ -83,15 +83,15 @@ public class SeatServiceImplementation implements SeatService {
                     .id((maxNumber+1))
                     .classFlight(classFlight)
                     .passenger(passenger)
-                    .seatCode("BU" + String.format("%03d", maxNumberBusiness+1))
+                    .seatCode(classFlight.getFlight().getId() + "-BU" + String.format("%03d", maxNumberBusiness+1))
                     .isBooked(isBooked)
                     .build();
                 break;
             case "First":
-                List<Seat> firstSeats = seatRepository.findBySeatCodeStartingWithAndClassFlight_Flight_Id("FI", classFlight.getFlight().getId());
+                List<Seat> firstSeats = seatRepository.findBySeatCodeStartingWithAndClassFlight_Flight_Id(classFlight.getFlight().getId() + "-FI", classFlight.getFlight().getId());
 
                 int maxNumberFirst = firstSeats.stream()
-                    .mapToInt(firstSeat -> Integer.parseInt(firstSeat.getSeatCode().substring(2)))
+                    .mapToInt(firstSeat -> Integer.parseInt(firstSeat.getSeatCode().substring(firstSeat.getSeatCode().length()-3)))
                     .max()
                     .orElse(0);
 
@@ -99,7 +99,7 @@ public class SeatServiceImplementation implements SeatService {
                     .id((maxNumber+1))
                     .classFlight(classFlight)
                     .passenger(passenger)
-                    .seatCode("FI" + String.format("%03d", maxNumberFirst+1))
+                    .seatCode(classFlight.getFlight().getId() + "-FI" + String.format("%03d", maxNumberFirst+1))
                     .isBooked(isBooked)
                     .build();
                 break;

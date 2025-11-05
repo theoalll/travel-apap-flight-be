@@ -15,9 +15,6 @@ import lombok.NoArgsConstructor;
 @Builder
 @Data
 public class AddBookingDTO {
-    @NotNull
-    private boolean isTwoWay;
-
     @NotBlank(message = "Flight id is required")
     private String flightId;
 

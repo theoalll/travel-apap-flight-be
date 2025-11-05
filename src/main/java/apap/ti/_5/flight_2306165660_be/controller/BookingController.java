@@ -4,17 +4,27 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import apap.ti._5.flight_2306165660_be.dto.helper.BookingStatisticsDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.BookingService;
+import jakarta.validation.Valid;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 
 @RestController
@@ -28,6 +38,81 @@ public class BookingController {
         ) {
         this.bookingService = bookingService;
     }
+
+    @GetMapping("")
+    public ResponseEntity<BaseResponseDTO<List<BookingResponseDTO>>> getAllBookings(
+        @RequestParam(required = false) String flightNumber,
+        @RequestParam(required = false) Integer status,
+        @RequestParam(required = false) String contactEmail,
+        @RequestParam(required = false) String isActive,
+        @RequestParam(required = false) String keyword
+    ) {
+        var baseResponseDTO = new BaseResponseDTO<List<BookingResponseDTO>>();
+
+        List<BookingResponseDTO> bookings = bookingService.getAllBooking();
+        
+        List<BookingResponseDTO> filtered = bookings.stream()
+        .filter(b -> {
+            if (isActive == null) return true;
+            if (isActive.equalsIgnoreCase("y")) return b.isDeleted() == true;
+            if (isActive.equalsIgnoreCase("n")) return b.isDeleted() == false;
+            return true;
+        })
+        .filter(b -> keyword == null ||
+            b.getId().toLowerCase().contains(keyword.toLowerCase()) ||
+            b.getContactEmail().toLowerCase().contains(keyword.toLowerCase()) ||
+            b.getContactPhone().toLowerCase().contains(keyword.toLowerCase())
+        )
+        .filter(b -> contactEmail == null ||
+            b.getContactEmail().toLowerCase().contains(keyword.toLowerCase())
+        )
+        .filter(b -> status == null ||
+            b.getStatus() == status
+        )
+        .filter(b -> flightNumber == null ||
+            b.getFlightId().toLowerCase().equals(flightNumber)
+        )
+        .collect(Collectors.toList());
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(filtered);
+        baseResponseDTO.setMessage("Bookings data retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+    
+    @PostMapping("/create")
+    public ResponseEntity<BaseResponseDTO<BookingResponseDTO>> createBooking (@Valid @RequestBody AddBookingDTO addBookingDTO, BindingResult bindingResult) {
+        var baseResponseDTO = new BaseResponseDTO<BookingResponseDTO>();
+        if (bindingResult.hasFieldErrors()) {
+            StringBuilder errorMessages = new StringBuilder();
+            List<FieldError> errors = bindingResult.getFieldErrors();
+            for (FieldError error : errors) {
+                errorMessages.append(error.getDefaultMessage()).append("; ");
+            }
+
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessages.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        BookingResponseDTO booking = bookingService.createBooking(addBookingDTO);
+
+        if (booking.getId() == null) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(booking.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+        
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setData(booking);
+        baseResponseDTO.setMessage(booking.getMessage());
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+    }
+    
 
     @GetMapping("/statistics")
     public ResponseEntity<BaseResponseDTO<BookingStatisticsDTO>> getBookingStatistics(@RequestParam int month) {

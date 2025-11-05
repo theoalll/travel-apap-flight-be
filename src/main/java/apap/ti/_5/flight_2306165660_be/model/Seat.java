@@ -33,7 +33,7 @@ public class Seat {
 
     @Column(name = "seat_code", nullable = false)
     @Pattern(
-        regexp = "^(EC|BU|FI)\\d{3}$",
+        regexp = "^[A-Z]{2,3}-[A-Z]{3}-\\d{3}-(EC|BU|FI)\\d{3}$",
         message = "Kode kursi tidak sesuai pola"
     )
     private String seatCode;
