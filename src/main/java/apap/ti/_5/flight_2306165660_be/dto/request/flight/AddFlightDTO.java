@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -58,6 +59,7 @@ public class AddFlightDTO {
     private String gate;
 
     @NotNull(message = "Baggage allowance is required")
+    @Min(0)
     private int baggageAllowance;
 
     @NotBlank(message = "Flight facilities is required")

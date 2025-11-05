@@ -66,6 +66,16 @@ public class AirplaneServiceImplementation implements AirplaneService {
     }
 
     @Override
+    public List<AirplaneResponseDTO> getActiveAirplanes(){
+        List<Airplane> allAirplanes = airplaneRepository.findByIsDeleted(false);
+        
+        return allAirplanes.stream()
+            .sorted(Comparator.comparing(Airplane::getId))
+            .map(this::convertToAirplaneResponseDTO)
+            .collect(Collectors.toList());
+    }
+
+    @Override
     public AirplaneResponseDTO getAirplane(String id){
         return convertToAirplaneResponseDTO(airplaneRepository.findById(id).orElse(null));
     }

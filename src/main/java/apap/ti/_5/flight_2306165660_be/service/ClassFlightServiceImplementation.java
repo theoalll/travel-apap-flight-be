@@ -39,6 +39,11 @@ public class ClassFlightServiceImplementation implements ClassFlightService {
         if (flight == null) {
             return ClassFlightResponseDTO.builder().message("Failed to create class flight. Flight registered with this class (ID: " + addClassFlightDTO.getFlightId() + ") is not found.").build();
         }
+
+        // cek jumlah kursi
+        if (addClassFlightDTO.getSeatCapacity() < addClassFlightDTO.getAvailableSeats()) {
+            return ClassFlightResponseDTO.builder().message("Failed to create class flight. Available seat must be less than seat capacity.").build();
+        }
         
         ClassFlight classFlight = ClassFlight.builder()
             .id(maxNumber+1)

@@ -26,7 +26,6 @@ import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.ClassFlight;
 import apap.ti._5.flight_2306165660_be.model.Flight;
 import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
-import apap.ti._5.flight_2306165660_be.repository.SeatRepository;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 import apap.ti._5.flight_2306165660_be.service.ClassFlightService;
@@ -130,25 +129,30 @@ public class Flight2306165660BeApplication {
 				JsonNode originNode = activeAirports.get(random.nextInt(activeAirports.size()));
 				JsonNode destNode;
 
-				String originCode, originName, originCountry, originCity;
-				String destCode, destName, destCountry, destCity;
+				String originCode = "", originName = "", originCountry = "", originCity = "";
+				String destCode = "", destName = "", destCountry = "", destCity = "";
+
 				do {
 					destNode = activeAirports.get(random.nextInt(activeAirports.size()));
 
-					originCode = originNode.hasNonNull("iata")
-						? originNode.get("iata").asText()
-						: originNode.get("fs").asText();
+					if (!originNode.hasNonNull("iata")) {
+						continue;
+					}
+					originCode = originNode.get("iata").asText();
 					originName = originNode.get("name").asText();
 					originCountry = originNode.get("countryName").asText();
 					originCity = originNode.get("city").asText();
 
-					destCode = destNode.hasNonNull("iata")
-						? destNode.get("iata").asText()
-						: destNode.get("fs").asText();
+					if (!destNode.hasNonNull("iata")) {
+						continue;
+					}
+					destCode = destNode.get("iata").asText();
 					destName = destNode.get("name").asText();
 					destCity = destNode.get("city").asText();
 					destCountry = destNode.get("countryName").asText();
+
 				} while (originCode.equals(destCode));
+
 
 				LocalDateTime time = LocalDateTime.of(
 					2025,

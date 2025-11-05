@@ -1,5 +1,6 @@
 package apap.ti._5.flight_2306165660_be.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,4 +13,6 @@ public interface FlightRepository extends JpaRepository<Flight, String> {
     List<Flight> findByAirplane_Id(String code);
 
     List<Flight> findByIsDeleted(boolean bool);
+
+    List<Flight> findByDepartureTimeBetween(LocalDateTime startTime, LocalDateTime endTime);
 }

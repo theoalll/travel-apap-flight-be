@@ -7,22 +7,39 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.UpdateFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.service.AirlineService;
+import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 import apap.ti._5.flight_2306165660_be.service.FlightService;
 
+import java.io.IOException;
+import java.net.URI;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
-@RequestMapping("/api/flight")
+@RequestMapping("/api/flights")
 public class FlightController {
     private FlightService flightService;
+    private AirlineService airlineService;
+    private AirplaneService airplaneService;
 
-    public FlightController(FlightService flightService) {
+    public FlightController(FlightService flightService, AirlineService airlineService, AirplaneService airplaneService) {
         this.flightService = flightService;
+        this.airlineService = airlineService;
+        this.airplaneService = airplaneService;
     }
 
     @GetMapping("/all")
@@ -52,15 +69,82 @@ public class FlightController {
         var baseResponseDTO = new BaseResponseDTO<FlightResponseDTO>();
 
         FlightResponseDTO flights = flightService.getFlight(id);
+        if (flights.getFlightNumber() == null) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(flights.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setData(flights);
-        baseResponseDTO.setMessage("Flights data retrieved successfully");
+        baseResponseDTO.setMessage(flights.getMessage());
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }    
+
+    @GetMapping("/airports")
+    public ResponseEntity<BaseResponseDTO<List<AirportDTO>>> getAllAirports(){
+        var baseResponseDTO = new BaseResponseDTO<List<AirportDTO>>();
+
+        // retrieve airports
+        List<AirportDTO> airports = new ArrayList<>();
+
+        // fetcj data bandara
+        ObjectMapper mapper = new ObjectMapper();
+        URI uri = URI.create("https://api.flightstats.com/flex/airports/docs/v1/lts/samples/Airports_response.json");
+
+        try {
+            JsonNode root = mapper.readTree(uri.toURL());
+            JsonNode airportsNode = root.get("airports");
+
+            // filter hanya airport yang aktif
+            List<JsonNode> activeAirports = new ArrayList<>();
+            airportsNode.forEach(a -> {
+                if (a.get("active").asBoolean()) activeAirports.add(a);
+            });
+
+            for (int i = 0; i < activeAirports.size(); i++) {
+                JsonNode node = activeAirports.get(i);
+                
+                if (!node.hasNonNull("iata")) {
+                    continue;
+                }
+
+                airports.add(
+                    AirportDTO.builder()
+                        .code(node.get("iata").asText())
+                        .name(node.get("name").asText())
+                        .city(node.get("city").asText())
+                        .country(node.get("countryName").asText())
+                        .build()
+                );
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(airports);
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
-    
+    @GetMapping("/airports/{airportId}")
+    public ResponseEntity<BaseResponseDTO<AirportDTO>> getAirport(@PathVariable String id){
+        var baseResponseDTO = new BaseResponseDTO<AirportDTO>();
+
+        List<AirportDTO> airports = getAllAirports().getBody().getData().stream()
+                        .filter(airport -> airport.getCode().equals(id))
+                        .toList();
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(airports.get(0));
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> createFlight(
         @Valid @RequestBody AddFlightDTO addFlightDTO,

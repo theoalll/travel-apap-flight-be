@@ -1,5 +1,6 @@
 package apap.ti._5.flight_2306165660_be.service;
 
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,6 +17,7 @@ import apap.ti._5.flight_2306165660_be.model.Airplane;
 import apap.ti._5.flight_2306165660_be.model.Flight;
 import apap.ti._5.flight_2306165660_be.repository.AirlineRepository;
 import apap.ti._5.flight_2306165660_be.repository.AirplaneRepository;
+import apap.ti._5.flight_2306165660_be.repository.ClassFlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
 
 @Service
@@ -24,7 +26,7 @@ public class FlightServiceImplementation implements FlightService {
     private AirlineRepository airlineRepository;
     private AirplaneRepository airplaneRepository;
 
-    public FlightServiceImplementation(FlightRepository flightRepository, AirlineRepository airlineRepository, AirplaneRepository airplaneRepository) {
+    public FlightServiceImplementation(FlightRepository flightRepository, AirlineRepository airlineRepository, AirplaneRepository airplaneRepository, ClassFlightRepository classFlightRepository) {
         this.flightRepository = flightRepository;
         this.airlineRepository = airlineRepository;
         this.airplaneRepository = airplaneRepository;
@@ -39,10 +41,30 @@ public class FlightServiceImplementation implements FlightService {
             return FlightResponseDTO.builder().message("Failed to create flight. Airplane associated with this flight is not found.").build();
         }
 
-        // Cek airplane
+        // Cek airplane aktif/tidak
         if (airplane.isDeleted()) {
             return FlightResponseDTO.builder().message("Failed to create flight. Airplane associated with this flight " + airplane.getId() + " is inactive/deleted.").build();
         }
+
+        // cek jam keberangkatan
+        LocalDateTime depart = addFlightDTO.getDepartureTime();
+        LocalDateTime arrive = addFlightDTO.getArrivalTime();
+        if (!arrive.isAfter(depart)) {
+            return FlightResponseDTO.builder()
+                .message("Failed to create flight. Departure time must be before arrival time.")
+                .build();
+        }
+
+
+        // Cek apakah airplane sedang dipakai
+        List<Flight> flightsInTime = flightRepository.findByDepartureTimeBetween(depart, arrive);
+        for (Flight flight: flightsInTime) {
+            if (flight.getAirplane().getId().equals(addFlightDTO.getAirplaneId())) {
+                return FlightResponseDTO.builder().message("Failed to create flight. Airplane " + airplane.getId() + " is used for flight " + flight.getId() + " or the same time.").build();
+            }
+        }
+
+        // cek jam keberangkatan
 
         List<Flight> flights = flightRepository.findByIdStartingWith(addFlightDTO.getAirplaneId());
         int maxNumber = flights.stream()

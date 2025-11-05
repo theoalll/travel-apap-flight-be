@@ -11,6 +11,8 @@ public interface AirplaneService {
 
     List<AirplaneResponseDTO> getAllAirplanes();
 
+    List<AirplaneResponseDTO> getActiveAirplanes();
+
     AirplaneResponseDTO getAirplane(String id);
 
     AirplaneResponseDTO updateAirplane(UpdateAirplaneDTO updateAirplaneDTO);

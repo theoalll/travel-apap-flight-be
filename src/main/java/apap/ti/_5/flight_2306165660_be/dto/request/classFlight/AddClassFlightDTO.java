@@ -27,7 +27,7 @@ public class AddClassFlightDTO {
     @NotNull(message = "Available Seat is required")
     private int availableSeats;
 
-    @Min(0)
+    @Min(1)
     @NotNull(message = "Price is required")
     private float price;
 }

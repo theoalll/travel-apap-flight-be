@@ -36,6 +36,19 @@ public class AirlineController {
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
+
+    @GetMapping("/active")
+    public ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> getActiveAirlines() {
+        var baseResponseDTO = new BaseResponseDTO<List<AirlineResponseDTO>>();
+
+        List<AirlineResponseDTO> airlines = airlineService.getActiveAirlines();
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(airlines);
+        baseResponseDTO.setMessage("Airlines data retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
     
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> createAirline(
