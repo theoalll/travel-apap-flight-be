@@ -1,5 +1,6 @@
 package apap.ti._5.flight_2306165660_be.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
@@ -175,6 +176,13 @@ public class FlightServiceImplementation implements FlightService {
             return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is not found.").build();
         }
 
+        // handle ubah status delayed
+        LocalDateTime departureOld = flight.getDepartureTime();
+        LocalDateTime departureNew = updateFlightDTO.getDepartureTime();
+        if (departureNew.isAfter(departureOld)) {
+            flight.setStatus(4);
+        }
+
         flight = flight.toBuilder()
             .id(updateFlightDTO.getId())
             .departureTime(updateFlightDTO.getDepartureTime())
@@ -195,6 +203,9 @@ public class FlightServiceImplementation implements FlightService {
         if (flight == null) {
             return FlightResponseDTO.builder().message("Failed to delete flight. Flight " + id + " is not found.").build();
         }
+
+        // handle ubah status
+        flight.setStatus(5);
 
         flightRepository.delete(flight);
 
@@ -221,17 +232,33 @@ public class FlightServiceImplementation implements FlightService {
         int status = flight.getStatus();
         String statusInString;
 
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime departure = flight.getDepartureTime();
+        LocalDateTime arrival = flight.getArrivalTime();
+
         switch (status) {
             case 1:
+                if (now.isAfter(departure) && now.isBefore(arrival)) {
+                    flight.setStatus(2);
+                    statusInString = "In Flight";
+                }
                 statusInString = "Scheduled";
                 break;
             case 2:
+                if (now.isAfter(arrival)) {
+                    flight.setStatus(3);
+                    statusInString = "Finished";
+                }
                 statusInString = "In Flight";
                 break;
             case 3:
                 statusInString = "Finished";
                 break;
             case 4:
+                if (now.isAfter(departure) && now.isBefore(arrival)) {
+                    flight.setStatus(2);
+                    statusInString = "In Flight";
+                }
                 statusInString = "Delayed";
                 break;
             case 5:
