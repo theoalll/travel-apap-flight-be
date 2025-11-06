@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import apap.ti._5.flight_2306165660_be.dto.helper.BookingStatisticsDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
+import apap.ti._5.flight_2306165660_be.dto.request.booking.UpdateBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.BookingService;
@@ -23,6 +24,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 
 
@@ -130,6 +133,38 @@ public class BookingController {
         baseResponseDTO.setMessage(booking.getMessage());
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
+    @PutMapping("{id}/update")
+    public ResponseEntity<BaseResponseDTO<BookingResponseDTO>> updateBooking(@PathVariable String id, @Valid @RequestBody UpdateBookingDTO updateBookingDTO, BindingResult bindingResult) {
+        var baseResponseDTO = new BaseResponseDTO<BookingResponseDTO>();
+        if (bindingResult.hasFieldErrors()) {
+            StringBuilder errorMessages = new StringBuilder();
+            List<FieldError> errors = bindingResult.getFieldErrors();
+            for (FieldError error : errors) {
+                errorMessages.append(error.getDefaultMessage()).append("; ");
+            }
+
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(errorMessages.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        BookingResponseDTO booking = bookingService.updateBooking(updateBookingDTO);
+
+        if (booking.getId() == null) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(booking.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+        
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setData(booking);
+        baseResponseDTO.setMessage(booking.getMessage());
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
     
 

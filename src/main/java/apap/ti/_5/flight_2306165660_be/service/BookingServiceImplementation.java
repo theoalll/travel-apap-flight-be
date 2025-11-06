@@ -99,7 +99,7 @@ public class BookingServiceImplementation implements BookingService {
             int seatId = pair.getSeatId();
             Seat seat = seatRepository.findById(seatId).orElse(null);
             if (seat == null) {
-                return BookingResponseDTO.builder().message("Failed to create booking. Seat selected is not found.").build();
+                return BookingResponseDTO.builder().message("Failed to update booking. Seat selected is not found.").build();
             } else if (seat.isBooked()) {
                 return BookingResponseDTO.builder().message("Failed to create booking. Seat " + seat.getSeatCode() + " is already booked.").build();
             }
@@ -178,94 +178,124 @@ public class BookingServiceImplementation implements BookingService {
     }
 
     public BookingResponseDTO updateBooking(UpdateBookingDTO updateBookingDTO){
-        // Validasi apakah booking ada
+        // cek booking
         Booking booking = bookingRepository.findById(updateBookingDTO.getId()).orElse(null);
         if (booking == null) {
-            return BookingResponseDTO.builder().message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is not found.").build();
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is not found.")
+                .build();
         }
 
-        // Validasi status booking
-        if (booking.getStatus() != 1 || booking.getStatus() != 2) {
-            return BookingResponseDTO.builder().message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is cancelled/rescheduled.").build();
+        // cek status booking
+        if (!(booking.getStatus() == 1 || booking.getStatus() == 2)) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is cancelled/rescheduled.")
+                .build();
         }
 
-        // Validasi status flight
+        // cek status flight
         Flight flight = booking.getFlight();
-        if (flight.getStatus() != 1 || flight.getStatus() != 4) {
-            return BookingResponseDTO.builder().message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is cancelled/rescheduled.").build();
+        if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is already in flight/finished/cancelled.")
+                .build();
         }
 
-        // validasi classFlight
+        // cek class flight
         ClassFlight classFlight = classFlightRepository.findById(updateBookingDTO.getClassFlightId()).orElse(null);
         if (classFlight == null) {
-            return BookingResponseDTO.builder().message("Failed to create booking. Flight class associated with this booking (" + updateBookingDTO.getClassFlightId() + " not found.").build();
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Flight class with id " + updateBookingDTO.getClassFlightId() + " not found.")
+                .build();
         }
 
-        // validasi jumlah passenger
-        if (updateBookingDTO.getPassangerSeatList().size() <= 0) {
-            return BookingResponseDTO.builder().message("Failed to create booking. There must be minimum 1 passenger associated with this booking.").build();
-        } else if (updateBookingDTO.getPassangerSeatList().size() > 10) {
-            return BookingResponseDTO.builder().message("Failed to create booking. There must be maximum 10 passenger associated with this booking.").build();
+        // cek jumlah penumpang
+        int newPassengerCount = updateBookingDTO.getPassangerSeatList().size();
+        if (newPassengerCount <= 0) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. There must be minimum 1 passenger.")
+                .build();
+        } else if (newPassengerCount > 10) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Maximum 10 passengers allowed.")
+                .build();
         }
 
-        // Validasi jumlah kursi
-        if (classFlight.getAvailableSeats() < updateBookingDTO.getPassangerSeatList().size()) {
-            return BookingResponseDTO.builder().message("Failed to create booking. There is not enough seat in this class.").build();
+        // cek ketersediaan kursi
+        int currentBookedSeats = booking.getPassengerCount();
+        int seatDiff = newPassengerCount - currentBookedSeats;
+        if (classFlight.getAvailableSeats() < seatDiff) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Not enough seats available in this class.")
+                .build();
         }
 
-        // validasi passenger
-        List<UUID> passengerIds = new ArrayList<>();
-        for (UUID passengerId : updateBookingDTO.getPassangerSeatList().stream()
-                .map(ps -> ps.getPassengerId()).toArray(UUID[]::new)) {
-            Passenger passenger = passengerRepository.findById(passengerId).orElse(null);
-
-            if (passenger == null) {
-                return BookingResponseDTO.builder().message("Failed to create booking. Passenger associated with this booking (" + passengerId + " not found.").build();
+        // cek semua passenger ada
+        for (UUID passengerId : updateBookingDTO.getPassangerSeatList().stream().map(PassengerSeatDTO::getPassengerId).toList()) {
+            if (!passengerRepository.existsById(passengerId)) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Passenger with id " + passengerId + " not found.")
+                    .build();
             }
-            passengerIds.add(passenger.getId());
         }
 
-        // Unmark kursi sebelumnya dan hapus seat dari seat list passenger
-        for (Seat seat: seatRepository.findByClassFlight_Flight_Id(flight.getId())) {
-            if (passengerIds.contains(seat.getPassenger().getId())) {
+        // hapus kursi lama yang sudah dibooking
+        List<BookingPassenger> oldBookingPassengers = bookingPassengerRepository.findByBooking_Id(booking.getId());
+        for (BookingPassenger bp : oldBookingPassengers) {
+            Seat seat = bp.getPassenger().getSeatList().stream()
+                            .filter(s -> s.getClassFlight().getId() == classFlight.getId())
+                            .findFirst().orElse(null);
+            if (seat != null) {
                 seat.setBooked(false);
                 seat.setPassenger(null);
                 seatRepository.save(seat);
-            }
 
-            Passenger passenger = passengerRepository.findById(seat.getPassenger().getId()).orElse(null);
-            passenger.getSeatList().remove(seat);
-            passengerRepository.save(passenger);
+                Passenger passenger = bp.getPassenger();
+                passenger.getSeatList().remove(seat);
+                passengerRepository.save(passenger);
+            }
+            bookingPassengerRepository.delete(bp);
         }
 
-        // Mark kursi baru dan tambahkan kursi ke passenger seat list
-        for (PassengerSeatDTO pair: updateBookingDTO.getPassangerSeatList()) {
-            int seatId = pair.getSeatId();
-            Seat seat = seatRepository.findById(seatId).orElse(null);
-            Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);
+        // mark kursi baru
+        for (PassengerSeatDTO psd : updateBookingDTO.getPassangerSeatList()) {
+            Seat seat = seatRepository.findById(psd.getSeatId()).orElse(null);
+            Passenger passenger = passengerRepository.findById(psd.getPassengerId()).orElse(null);
+
             if (seat == null) {
-                return BookingResponseDTO.builder().message("Failed to create booking. Seat selected is not found.").build();
-            } else if (seat.isBooked()) {
-                return BookingResponseDTO.builder().message("Failed to create booking. Seat " + seat.getSeatCode() + " is already booked.").build();
-            } else {
-                seat.setBooked(true);
-                seat.setPassenger(passenger);
-                seatRepository.save(seat);
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Seat with id " + psd.getSeatId() + " not found.")
+                    .build();
             }
+            if (seat.isBooked()) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Seat " + seat.getSeatCode() + " is already booked.")
+                    .build();
+            }
+
+            seat.setBooked(true);
+            seat.setPassenger(passenger);
+            seatRepository.save(seat);
 
             passenger.getSeatList().add(seat);
             passengerRepository.save(passenger);
+
+            BookingPassenger newBp = BookingPassenger.builder()
+                                        .booking(booking)
+                                        .passenger(passenger)
+                                        .build();
+            bookingPassengerRepository.save(newBp);
         }
 
         // update booking
-        booking = booking.toBuilder()
-                    .classFlight(classFlight)
-                    .email(updateBookingDTO.getContactEmail())
-                    .phone(updateBookingDTO.getContactPhone())
-                    .passengerCount(passengerIds.size())
-                    .totalPrice(classFlight.getPrice()*passengerIds.size())
-                    .build();
-        return convertToBookingResponseDTO(booking, "Successfully update booking with id " + booking.getId());
+        booking.setClassFlight(classFlight);
+        booking.setEmail(updateBookingDTO.getContactEmail());
+        booking.setPhone(updateBookingDTO.getContactPhone());
+        booking.setPassengerCount(newPassengerCount);
+        booking.setTotalPrice(classFlight.getPrice() * newPassengerCount);
+
+        Booking updatedBooking = bookingRepository.save(booking);
+        return convertToBookingResponseDTO(updatedBooking, "Successfully updated booking with id " + booking.getId());
     }
 
     public BookingResponseDTO deleteBooking(String id){

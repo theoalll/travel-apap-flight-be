@@ -4,6 +4,7 @@ import java.util.List;
 
 import apap.ti._5.flight_2306165660_be.dto.helper.PassengerSeatDTO;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,6 +31,6 @@ public class UpdateBookingDTO {
     @NotNull(message = "Passenger count is required")
     private int passengerCount;
 
-    @NotBlank(message = "Passangers and seat is required")
+    @NotEmpty(message = "Passangers and seat is required")
     private List<PassengerSeatDTO> passangerSeatList;
 }
