@@ -91,4 +91,9 @@ public class Booking {
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
+
+    @PreRemove
+    protected void onDelete() {
+        this.status = 5;
+    }
 }

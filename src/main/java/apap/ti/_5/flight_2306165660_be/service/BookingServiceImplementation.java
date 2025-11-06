@@ -305,20 +305,19 @@ public class BookingServiceImplementation implements BookingService {
         }
 
         // Validasi status
-        if (booking.getStatus() != 1 || booking.getStatus() != 2) {
+        if (!(booking.getStatus() == 1 || booking.getStatus() == 2)) {
             return BookingResponseDTO.builder().message("Failed to delete booking. Booking is cancelled/rescheduled.").build();
         }
 
         // Validasi flight
         Flight flight = booking.getFlight();
-        if (flight.getStatus() != 1 || flight.getStatus() != 4) {
+        if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
             return BookingResponseDTO.builder().message("Failed to delete booking. Flight is not scheduled/delayed.").build();
         }
 
         booking.setStatus(5);
-        bookingRepository.save(booking);
-
         bookingRepository.delete(booking);
+        
         String message = "Successfully cancel booking with id " + booking.getId();
         if (booking.getStatus() == 1) {
             message += ". You will get a refund from the airline.";

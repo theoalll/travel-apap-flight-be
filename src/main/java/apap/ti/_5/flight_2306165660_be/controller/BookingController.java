@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import apap.ti._5.flight_2306165660_be.dto.helper.BookingStatisticsDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.UpdateBookingDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.BookingService;
@@ -19,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -167,6 +169,45 @@ public class BookingController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
     
+    @DeleteMapping("/{id}/delete")
+    public ResponseEntity<BaseResponseDTO<BookingResponseDTO>> cancelBooking(
+        @PathVariable String id) {
+        
+        var baseResponseDTO = new BaseResponseDTO<BookingResponseDTO>();
+
+        try {
+            int status = 0;
+
+            BookingResponseDTO booking = bookingService.deleteBooking(id);
+            if (booking.getId() == null) {
+                status = HttpStatus.NOT_FOUND.value();
+                baseResponseDTO.setStatus(status);
+                baseResponseDTO.setMessage(booking.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+            } else if (booking.getMessage().contains("Successfully cancel booking with")) {
+                status = HttpStatus.OK.value();
+                baseResponseDTO.setStatus(status);
+                baseResponseDTO.setData(booking);
+                baseResponseDTO.setMessage(booking.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+            } else {
+                status = HttpStatus.BAD_REQUEST.value();
+                baseResponseDTO.setStatus(status);
+                baseResponseDTO.setMessage(booking.getMessage());
+                baseResponseDTO.setTimestamp(new Date());
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+            }
+
+            
+        } catch (Exception ex) {
+            baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+            baseResponseDTO.setMessage("Error in server: " + ex.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 
     @GetMapping("/statistics")
     public ResponseEntity<BaseResponseDTO<BookingStatisticsDTO>> getBookingStatistics(@RequestParam int month) {
