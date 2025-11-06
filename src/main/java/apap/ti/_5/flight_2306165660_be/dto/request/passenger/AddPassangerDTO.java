@@ -1,7 +1,6 @@
 package apap.ti._5.flight_2306165660_be.dto.request.passenger;
 
 import java.util.Date;
-import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -26,7 +25,4 @@ public class AddPassangerDTO {
 
     @NotBlank(message = "Passport id is required")
     private String idPassport;
-
-    @NotBlank(message = "List seat is required")
-    private List<Integer> seatListId;
 }

@@ -1,6 +1,5 @@
 package apap.ti._5.flight_2306165660_be.service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -10,9 +9,7 @@ import org.springframework.stereotype.Service;
 import apap.ti._5.flight_2306165660_be.dto.request.passenger.AddPassangerDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.passenger.UpdatePassengerDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.PassengerResponseDTO;
-import apap.ti._5.flight_2306165660_be.model.Booking;
 import apap.ti._5.flight_2306165660_be.model.Passenger;
-import apap.ti._5.flight_2306165660_be.model.Seat;
 import apap.ti._5.flight_2306165660_be.repository.BookingRepository;
 import apap.ti._5.flight_2306165660_be.repository.PassengerRepository;
 import apap.ti._5.flight_2306165660_be.repository.SeatRepository;
@@ -34,23 +31,12 @@ public class PassengerServiceImplementation implements PassengerService {
     }
 
     public PassengerResponseDTO createPassenger(AddPassangerDTO addPassengerDTO){
-        List<Seat> seatSelected = new ArrayList<>();
-        for (int seatId: addPassengerDTO.getSeatListId()) {
-            Seat seat = seatRepository.findById(seatId).orElse(null);
-            if (seat == null) {
-                return PassengerResponseDTO.builder().message("Failed to create passenger. Seat associated with this passenger (" + seatId + ") is not found. ").build();
-            } else {
-                seatSelected.add(seat);
-            }
-        }
-
         Passenger passenger = Passenger.builder()
                             .id(UUID.randomUUID())
                             .fullName(addPassengerDTO.getFullName())
                             .birthDate(addPassengerDTO.getBirthDate())
                             .gender(addPassengerDTO.getGender())
                             .idPassport(addPassengerDTO.getIdPassport())
-                            .seatList(seatSelected)
                             .build();
         
         return(convertToPassengerResponseDTO(passengerRepository.save(passenger), "Passenger with id " + passenger.getId() + " created successfully."));
@@ -76,28 +62,9 @@ public class PassengerServiceImplementation implements PassengerService {
 
     public PassengerResponseDTO updatePassenger(UpdatePassengerDTO updatePassengerDTO){
         Passenger passenger = passengerRepository.findById(updatePassengerDTO.getId()).orElse(null);
-        Booking booking = bookingRepository.findById(updatePassengerDTO.getBookingId()).orElse(null);
 
         if (passenger == null) {
             return PassengerResponseDTO.builder().message("Failed to update passenger. Passenger with id " + updatePassengerDTO.getId() + ") is not found. ").build();
-        }
-
-        if (booking == null) {
-            return PassengerResponseDTO.builder().message("Failed to update passenger. Booking associated with this passenger (" + updatePassengerDTO.getBookingId() + ") is not found. ").build();
-        }
-
-        if (updatePassengerDTO.getSeatListId().size()<=0) {
-            return PassengerResponseDTO.builder().message("Failed to update passenger. Some seat must be selected. ").build();
-        }
-
-        List<Seat> seatSelected = new ArrayList<>();
-        for (int seatId: updatePassengerDTO.getSeatListId()) {
-            Seat seat = seatRepository.findById(seatId).orElse(null);
-            if (seat == null) {
-                return PassengerResponseDTO.builder().message("Failed to update passenger. Seat associated with this passenger (" + seatId + ") is not found. ").build();
-            } else {
-                seatSelected.add(seat);
-            }
         }
 
         passenger = passenger.toBuilder()
@@ -106,7 +73,6 @@ public class PassengerServiceImplementation implements PassengerService {
                             .birthDate(updatePassengerDTO.getBirthDate())
                             .gender(updatePassengerDTO.getGender())
                             .idPassport(updatePassengerDTO.getIdPassport())
-                            .seatList(seatSelected)
                             .build();
         
         return(convertToPassengerResponseDTO(passengerRepository.save(passenger), "Passenger with id " + passenger.getId() + " updated successfully."));

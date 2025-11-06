@@ -292,7 +292,6 @@ public class Flight2306165660BeApplication {
 						.birthDate(birthDate)
 						.gender(gender)
 						.idPassport(passportId)
-						.seatListId(new ArrayList<Integer>())
 						.build();
 
 				passengerService.createPassenger(passengerDTO);
