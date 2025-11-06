@@ -50,7 +50,7 @@ public class Booking {
 
     @Column(name = "contact_phone", nullable = false)
     @Pattern(
-        regexp = "^[0-9]$",
+        regexp = "^[0-9]+$",
         message = "Nomor telepon tidak valid"
     )
     private String phone;

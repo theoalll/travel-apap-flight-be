@@ -19,10 +19,12 @@ import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.UpdateBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Booking;
+import apap.ti._5.flight_2306165660_be.model.BookingPassenger;
 import apap.ti._5.flight_2306165660_be.model.ClassFlight;
 import apap.ti._5.flight_2306165660_be.model.Flight;
 import apap.ti._5.flight_2306165660_be.model.Passenger;
 import apap.ti._5.flight_2306165660_be.model.Seat;
+import apap.ti._5.flight_2306165660_be.repository.BookingPassengerRepository;
 import apap.ti._5.flight_2306165660_be.repository.BookingRepository;
 import apap.ti._5.flight_2306165660_be.repository.ClassFlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
@@ -36,19 +38,22 @@ public class BookingServiceImplementation implements BookingService {
     private ClassFlightRepository classFlightRepository;
     private PassengerRepository passengerRepository;
     private SeatRepository seatRepository;
+    private BookingPassengerRepository bookingPassengerRepository;
 
     public BookingServiceImplementation(
             BookingRepository bookingRepository,
             FlightRepository flightRepository,
             ClassFlightRepository classFlightRepository,
             PassengerRepository passengerRepository,
-            SeatRepository seatRepository
+            SeatRepository seatRepository,
+            BookingPassengerRepository bookingPassengerRepository
         ) {
         this.bookingRepository = bookingRepository;
         this.flightRepository = flightRepository;
         this.classFlightRepository = classFlightRepository;
         this.passengerRepository = passengerRepository;
         this.seatRepository = seatRepository;
+        this.bookingPassengerRepository = bookingPassengerRepository;
     }
 
     public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
@@ -104,7 +109,6 @@ public class BookingServiceImplementation implements BookingService {
             seat.setBooked(true);
             seat.setPassenger(passenger);
             seatRepository.save(seat);
-            
         }
 
         // buat booking id
@@ -134,6 +138,17 @@ public class BookingServiceImplementation implements BookingService {
                     .status(1)
                     .totalPrice(classFlight.getPrice()*addBookingDTO.getPassengerCount())
                     .build();
+        bookingRepository.save(booking);
+        
+        // buat booking passenger
+        for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
+            Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);
+            BookingPassenger bookingPassenger = BookingPassenger.builder()
+                        .booking(booking)
+                        .passenger(passenger)
+                        .build();
+            bookingPassengerRepository.save(bookingPassenger);
+        }
         return convertToBookingResponseDTO(booking, "Successfully create a new booking.");
     }
 

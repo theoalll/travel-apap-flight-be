@@ -37,6 +37,7 @@ public class BookingPassenger {
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
+        this.id = UUID.randomUUID();
     }
 
     @PreUpdate
