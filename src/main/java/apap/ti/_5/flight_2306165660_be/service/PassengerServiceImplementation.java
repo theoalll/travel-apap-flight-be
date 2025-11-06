@@ -10,24 +10,16 @@ import apap.ti._5.flight_2306165660_be.dto.request.passenger.AddPassangerDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.passenger.UpdatePassengerDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.PassengerResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Passenger;
-import apap.ti._5.flight_2306165660_be.repository.BookingRepository;
 import apap.ti._5.flight_2306165660_be.repository.PassengerRepository;
-import apap.ti._5.flight_2306165660_be.repository.SeatRepository;
 
 @Service
 public class PassengerServiceImplementation implements PassengerService {
     private PassengerRepository passengerRepository;
-    private BookingRepository bookingRepository;
-    private SeatRepository seatRepository;
 
     public PassengerServiceImplementation(
-            PassengerRepository passengerRepository,
-            BookingRepository bookingRepository,
-            SeatRepository seatRepository
+            PassengerRepository passengerRepository
         ) {
         this.passengerRepository = passengerRepository;
-        this.bookingRepository = bookingRepository;
-        this.seatRepository = seatRepository;
     }
 
     public PassengerResponseDTO createPassenger(AddPassangerDTO addPassengerDTO){
