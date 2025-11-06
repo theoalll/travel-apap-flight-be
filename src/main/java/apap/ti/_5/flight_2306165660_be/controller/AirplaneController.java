@@ -59,7 +59,7 @@ public class AirplaneController {
             a.getModel().toLowerCase().contains(keyword.toLowerCase())
         )
         .filter(a -> airline == null || a.getAirlineId().equalsIgnoreCase(airline))
-        .filter(a -> model == null || a.getModel().equalsIgnoreCase(model))
+        .filter(a -> model == null || a.getModel().toLowerCase().contains(model.toLowerCase()))
         .filter(a -> year == null || a.getManufactureYear().equals(Integer.parseInt(year)))
         .collect(Collectors.toList());
 
