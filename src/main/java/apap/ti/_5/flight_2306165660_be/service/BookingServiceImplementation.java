@@ -101,7 +101,7 @@ public class BookingServiceImplementation implements BookingService {
             }
         }
 
-        // Mark seat yang dipilih
+        // Mark seat yang dipilih dan tambahkan ke passenger seat list
         for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
             int seatId = pair.getSeatId();
             Seat seat = seatRepository.findById(seatId).orElse(null);
@@ -109,6 +109,9 @@ public class BookingServiceImplementation implements BookingService {
             seat.setBooked(true);
             seat.setPassenger(passenger);
             seatRepository.save(seat);
+
+            passenger.getSeatList().add(seat);
+            passengerRepository.save(passenger);
         }
 
         // buat booking id
@@ -218,16 +221,20 @@ public class BookingServiceImplementation implements BookingService {
             passengerIds.add(passenger.getId());
         }
 
-        // Unmark kursi sebelumnya
+        // Unmark kursi sebelumnya dan hapus seat dari seat list passenger
         for (Seat seat: seatRepository.findByClassFlight_Flight_Id(flight.getId())) {
             if (passengerIds.contains(seat.getPassenger().getId())) {
                 seat.setBooked(false);
                 seat.setPassenger(null);
                 seatRepository.save(seat);
             }
+
+            Passenger passenger = passengerRepository.findById(seat.getPassenger().getId()).orElse(null);
+            passenger.getSeatList().remove(seat);
+            passengerRepository.save(passenger);
         }
 
-        // Mark kursi baru
+        // Mark kursi baru dan tambahkan kursi ke passenger seat list
         for (PassengerSeatDTO pair: updateBookingDTO.getPassangerSeatList()) {
             int seatId = pair.getSeatId();
             Seat seat = seatRepository.findById(seatId).orElse(null);
@@ -241,6 +248,9 @@ public class BookingServiceImplementation implements BookingService {
                 seat.setPassenger(passenger);
                 seatRepository.save(seat);
             }
+
+            passenger.getSeatList().add(seat);
+            passengerRepository.save(passenger);
         }
 
         // update booking
