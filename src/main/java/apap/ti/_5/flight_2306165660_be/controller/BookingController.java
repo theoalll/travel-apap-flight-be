@@ -5,13 +5,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import apap.ti._5.flight_2306165660_be.dto.helper.BookingStatisticsDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.BookingService;
 import jakarta.validation.Valid;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -111,6 +110,26 @@ public class BookingController {
         baseResponseDTO.setMessage(booking.getMessage());
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<BaseResponseDTO<BookingResponseDTO>> getBooking(@PathVariable String id) {
+        var baseResponseDTO = new BaseResponseDTO<BookingResponseDTO>();
+
+        BookingResponseDTO booking = bookingService.getBooking(id);
+
+        if (booking.getId() == null) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage(booking.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(booking);
+        baseResponseDTO.setMessage(booking.getMessage());
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
     
 

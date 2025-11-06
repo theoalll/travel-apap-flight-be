@@ -128,7 +128,8 @@ public class PassengerServiceImplementation implements PassengerService {
         return convertToPassengerResponseDTO(passenger, "");
     }
 
-    private PassengerResponseDTO convertToPassengerResponseDTO(Passenger passenger, String message) {
+    @Override
+    public PassengerResponseDTO convertToPassengerResponseDTO(Passenger passenger, String message) {
         if (passenger == null) {
             return null;
         }

@@ -6,6 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
+import apap.ti._5.flight_2306165660_be.model.Passenger;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -16,7 +19,19 @@ public class BookingResponseDTO {
 
     private String flightId;
 
-    private int classFlightId;
+    private String originAirportCode;
+
+    private String destinationAirportCode;
+
+    private LocalDateTime departureTime;
+
+    private LocalDateTime arrivalTime;
+
+    private String terminal;
+
+    private String gate;
+
+    private String classFlight;
 
     private String contactEmail;
 
@@ -33,6 +48,8 @@ public class BookingResponseDTO {
     private int status;
 
     private float totalPrice;
+
+    private List<PassengerResponseDTO> passengerList;
 
     private LocalDateTime createdAt;
 

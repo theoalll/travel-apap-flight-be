@@ -18,6 +18,7 @@ import apap.ti._5.flight_2306165660_be.dto.helper.PassengerSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.UpdateBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.response.PassengerResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Booking;
 import apap.ti._5.flight_2306165660_be.model.BookingPassenger;
 import apap.ti._5.flight_2306165660_be.model.ClassFlight;
@@ -39,6 +40,7 @@ public class BookingServiceImplementation implements BookingService {
     private PassengerRepository passengerRepository;
     private SeatRepository seatRepository;
     private BookingPassengerRepository bookingPassengerRepository;
+    private PassengerService passengerService;
 
     public BookingServiceImplementation(
             BookingRepository bookingRepository,
@@ -46,7 +48,8 @@ public class BookingServiceImplementation implements BookingService {
             ClassFlightRepository classFlightRepository,
             PassengerRepository passengerRepository,
             SeatRepository seatRepository,
-            BookingPassengerRepository bookingPassengerRepository
+            BookingPassengerRepository bookingPassengerRepository,
+            PassengerService passengerService
         ) {
         this.bookingRepository = bookingRepository;
         this.flightRepository = flightRepository;
@@ -54,6 +57,7 @@ public class BookingServiceImplementation implements BookingService {
         this.passengerRepository = passengerRepository;
         this.seatRepository = seatRepository;
         this.bookingPassengerRepository = bookingPassengerRepository;
+        this.passengerService = passengerService;
     }
 
     public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
@@ -141,18 +145,18 @@ public class BookingServiceImplementation implements BookingService {
                     .status(1)
                     .totalPrice(classFlight.getPrice()*addBookingDTO.getPassengerCount())
                     .build();
-        bookingRepository.save(booking);
+        Booking bookingSaved = bookingRepository.save(booking);
         
         // buat booking passenger
         for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
             Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);
             BookingPassenger bookingPassenger = BookingPassenger.builder()
-                        .booking(booking)
+                        .booking(bookingSaved)
                         .passenger(passenger)
                         .build();
             bookingPassengerRepository.save(bookingPassenger);
         }
-        return convertToBookingResponseDTO(booking, "Successfully create a new booking.");
+        return convertToBookingResponseDTO(bookingSaved, "Successfully create a new booking.");
     }
 
     public List<BookingResponseDTO> getAllBooking(){
@@ -340,15 +344,26 @@ public class BookingServiceImplementation implements BookingService {
             return null;
         }
 
+        List<BookingPassenger> bookingPassengers = bookingPassengerRepository.findByBooking_Id(booking.getId());
+        List<Passenger> passengers = bookingPassengers.stream().map(b -> b.getPassenger()).toList();
+        List<PassengerResponseDTO> passengerDtos = passengers.stream().map(p -> passengerService.convertToPassengerResponseDTO(p, "")).toList();
+
         BookingResponseDTO bookingDto = BookingResponseDTO.builder()
             .id(booking.getId())
             .flightId(booking.getFlight().getId())
-            .classFlightId(booking.getClassFlight().getId())
+            .originAirportCode(booking.getFlight().getOriginAirport().getCode())
+            .destinationAirportCode(booking.getFlight().getDestinationAirport().getCode())
+            .departureTime(booking.getFlight().getDepartureTime())
+            .arrivalTime(booking.getFlight().getArrivalTime())
+            .terminal(booking.getFlight().getTerminal())
+            .gate(booking.getFlight().getGate())
+            .classFlight(booking.getClassFlight().getClassType())
             .contactEmail(booking.getEmail())
             .contactPhone(booking.getPhone())
             .passengerCount(booking.getPassengerCount())
             .status(booking.getStatus())
             .totalPrice(booking.getTotalPrice())
+            .passengerList(passengerDtos)
             .message(message)
             .createdAt(booking.getCreatedAt())
             .updatedAt(booking.getUpdatedAt())
