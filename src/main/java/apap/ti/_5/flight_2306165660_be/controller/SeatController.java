@@ -13,6 +13,7 @@ import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.SeatResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.SeatService;
 
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -30,6 +31,7 @@ public class SeatController {
         var baseResponseDTO = new BaseResponseDTO<List<SeatResponseDTO>>();
 
         List<SeatResponseDTO> seats = seatService.getSeatsAtFlight(flightId);
+        seats.sort(Comparator.comparing(SeatResponseDTO::getId));
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setData(seats);
