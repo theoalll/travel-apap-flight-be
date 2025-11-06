@@ -36,7 +36,7 @@ public class Booking {
     private Flight flight;
 
     @ToString.Exclude
-    @OneToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_class_flight", referencedColumnName = "id")
     private ClassFlight classFlight;
 
