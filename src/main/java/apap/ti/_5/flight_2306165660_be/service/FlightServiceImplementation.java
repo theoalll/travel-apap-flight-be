@@ -2,6 +2,7 @@ package apap.ti._5.flight_2306165660_be.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -258,7 +259,7 @@ public class FlightServiceImplementation implements FlightService {
         return convertToFlightResponseDTO(flight);
     }
 
-    
+    @Override
     public List<FlightResponseDTO> getByAirplane(String airplaneId){
         List<Flight> flights = flightRepository.findByAirplane_Id(airplaneId);
 
@@ -266,6 +267,19 @@ public class FlightServiceImplementation implements FlightService {
                 .map(flight -> convertToFlightResponseDTO(flight))
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public int getActiveFlightTodayQty() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.atTime(LocalTime.MAX);
+
+        List<Flight> activeFlights = flightRepository.findByDepartureTimeBetweenAndStatusIn(startOfDay, endOfDay, List.of(1,2));
+
+        return activeFlights.size();
+    }
+
+
     private FlightResponseDTO convertToFlightResponseDTO(Flight flight) {
         return convertToFlightResponseDTO(flight, "");
     }

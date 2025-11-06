@@ -17,4 +17,6 @@ public interface FlightRepository extends JpaRepository<Flight, String> {
     List<Flight> findByIsDeleted(boolean bool);
 
     List<Flight> findByDepartureTimeBetween(LocalDateTime startTime, LocalDateTime endTime);
+
+    List<Flight> findByDepartureTimeBetweenAndStatusIn(LocalDateTime start, LocalDateTime end, List<Integer> statusList);
 }

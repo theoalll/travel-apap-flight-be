@@ -1,6 +1,8 @@
 package apap.ti._5.flight_2306165660_be.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -363,6 +365,16 @@ public class BookingServiceImplementation implements BookingService {
                     .month(start.getMonth().getDisplayName(TextStyle.FULL, Locale.of("en", "EN")))
                     .build();
     }
+
+    @Override
+    public int getBookingCreatedTodayQty() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.atTime(LocalTime.MAX);
+
+        return bookingRepository.countByCreatedAtBetween(startOfDay, endOfDay);
+    }
+
 
     private BookingResponseDTO convertToBookingResponseDTO(Booking booking) {
         return convertToBookingResponseDTO(booking, "");

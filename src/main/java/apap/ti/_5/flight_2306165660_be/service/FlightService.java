@@ -25,4 +25,6 @@ public interface FlightService {
     FlightResponseDTO deleteFlight(String id);
 
     List<FlightResponseDTO> getByAirplane(String airplaneId);
+
+    int getActiveFlightTodayQty();
 }
