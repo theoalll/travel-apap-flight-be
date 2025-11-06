@@ -8,8 +8,6 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import apap.ti._5.flight_2306165660_be.model.Passenger;
-
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder

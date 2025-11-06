@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.RestController;
 import apap.ti._5.flight_2306165660_be.dto.helper.BookingStatisticsDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.booking.UpdateBookingDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.BookingService;
