@@ -73,7 +73,7 @@ public class BookingController {
             b.getStatus() == status
         )
         .filter(b -> flightNumber == null ||
-            b.getFlightId().toLowerCase().equals(flightNumber)
+            b.getFlightId().toLowerCase().equals(flightNumber.toLowerCase())
         )
         .collect(Collectors.toList());
 
