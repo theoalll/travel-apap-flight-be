@@ -109,7 +109,7 @@ public class AirplaneServiceImplementation implements AirplaneService {
         boolean inUse = false;
 
         if (airplane == null || airplane.isDeleted()) {
-            message = "Airplane with ID " + id + " does not exists.";
+            message = "Airplane with ID " + id + " does not exists/already deleted.";
             return AirplaneResponseDTO.builder().message(message).build();
         }
 

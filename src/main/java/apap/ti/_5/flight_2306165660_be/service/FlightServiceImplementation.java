@@ -137,8 +137,8 @@ public class FlightServiceImplementation implements FlightService {
 
         if (airline != null && !airline.isEmpty()) {
             flightStream = flightStream.filter(f ->
-                    f.getAirline().getName().equalsIgnoreCase(airline) ||
-                    f.getAirline().getId().equalsIgnoreCase(airline)
+                    f.getAirline().getName().toLowerCase().contains(airline.toLowerCase()) ||
+                    f.getAirline().getId().toLowerCase().contains(airline.toLowerCase())
             );
         }
 
