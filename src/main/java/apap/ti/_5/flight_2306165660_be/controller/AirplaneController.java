@@ -84,6 +84,27 @@ public class AirplaneController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    @PutMapping("/revive/{id}")
+    public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> reviveAirplane(@PathVariable String id) {
+        
+        var baseResponseDTO = new BaseResponseDTO<AirplaneResponseDTO>();
+
+        AirplaneResponseDTO airplane = airplaneService.reviveAirplane(id);
+
+        if (airplane.getId() == null) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage(airplane.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setData(airplane);
+        baseResponseDTO.setMessage("Airplane revived successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
+    }
+
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> createAirplane(
         @Valid @RequestBody AddAirplaneDTO addAirplaneDTO,

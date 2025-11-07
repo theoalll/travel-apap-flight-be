@@ -337,8 +337,8 @@ public class BookingServiceImplementation implements BookingService {
     }
 
 
-    public BookingStatisticsDTO generateBookingStatistics(int month) {
-        LocalDateTime start = LocalDateTime.of(2025, month, 1, 0, 0);
+    public BookingStatisticsDTO generateBookingStatistics(int month, int year) {
+        LocalDateTime start = LocalDateTime.of(year, month, 1, 0, 0);
         LocalDateTime end = start.plusMonths(1).minusNanos(1);
         
         List<Booking> bookings = bookingRepository.findByCreatedAtBetween(start, end);
@@ -347,13 +347,11 @@ public class BookingServiceImplementation implements BookingService {
         Map<String, Integer> mapFlightBookingCount = new HashMap<>();
         
         for (Booking booking: bookings) {
-            String flightId = booking.getFlight().getId();
-            if (mapFlightBookingCount.containsKey(flightId)) {
-                mapFlightBookingCount.put(flightId, mapFlightBookingCount.get(flightId)+1);
-            } else {
-                mapFlightBookingCount.put(flightId, 1);
+            if (booking.getStatus() == 1 || booking.getStatus() == 2) {
+                String flightId = booking.getFlight().getId();
+                mapFlightBookingCount.put(flightId, mapFlightBookingCount.getOrDefault(flightId, 0) + 1);
+                totalRevenue += booking.getTotalPrice();
             }
-            totalRevenue += booking.getTotalPrice();
         }
 
         Optional<Map.Entry<String, Integer>> maxEntry = mapFlightBookingCount.entrySet()
@@ -367,9 +365,10 @@ public class BookingServiceImplementation implements BookingService {
         int mostBookedFlightBookings = maxEntry
             .map(Map.Entry::getValue)
             .orElse(0);
+
         return BookingStatisticsDTO.builder()
-                    .totalBooking(bookings.size())
-                    .totalRevenue(totalRevenue)
+                    .totalBooking(bookings.size()) // totalBooking (termasuk yg cancel)
+                    .totalRevenue(totalRevenue) // totalRevenue (hanya paid/unpaid)
                     .topPerformanceFlight(mostBookedFlight)
                     .topPerformanceFlightBookings(mostBookedFlightBookings)
                     .month(start.getMonth().getDisplayName(TextStyle.FULL, Locale.of("en", "EN")))

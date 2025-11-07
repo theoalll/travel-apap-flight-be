@@ -19,7 +19,7 @@ public interface BookingService {
 
     BookingResponseDTO deleteBooking(String id);
 
-    BookingStatisticsDTO generateBookingStatistics(int month);
+    BookingStatisticsDTO generateBookingStatistics(int month, int year);
 
     int getBookingCreatedTodayQty();
 }

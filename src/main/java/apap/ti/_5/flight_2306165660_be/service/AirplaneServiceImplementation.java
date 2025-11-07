@@ -56,6 +56,20 @@ public class AirplaneServiceImplementation implements AirplaneService {
     }
 
     @Override
+    public AirplaneResponseDTO reviveAirplane(String id) {
+        Airplane airplane = airplaneRepository.findById(id).orElse(null);
+        if (airplane == null) {
+            return AirplaneResponseDTO.builder().message("Failed to revive airplane. Airplane with id " + id + " not found.").build();
+        }
+        
+        airplane = airplane.toBuilder()
+            .isDeleted(false)
+            .build();
+        
+        return convertToAirplaneResponseDTO(airplaneRepository.save(airplane));
+    }
+
+    @Override
     public List<AirplaneResponseDTO> getAllAirplanes(){
         List<Airplane> allAirplanes = airplaneRepository.findAll();
         

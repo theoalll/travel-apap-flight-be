@@ -9,6 +9,8 @@ import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
 public interface AirplaneService {
     AirplaneResponseDTO createAirplane(AddAirplaneDTO addAirplaneDTO);
 
+    AirplaneResponseDTO reviveAirplane(String id);
+
     List<AirplaneResponseDTO> getAllAirplanes();
 
     List<AirplaneResponseDTO> getActiveAirplanes();

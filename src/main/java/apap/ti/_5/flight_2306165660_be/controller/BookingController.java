@@ -209,17 +209,20 @@ public class BookingController {
     }
 
     @GetMapping("/statistics")
-    public ResponseEntity<BaseResponseDTO<BookingStatisticsDTO>> getBookingStatistics(@RequestParam int month) {
+    public ResponseEntity<BaseResponseDTO<BookingStatisticsDTO>> getBookingStatistics(
+        @RequestParam int month,
+        @RequestParam int year
+    ) {
         var baseResponseDTO = new BaseResponseDTO<BookingStatisticsDTO>();
 
-        if (month < 1 | month > 12) {
+        if (month < 1 || month > 12 || year < 2020 || year > 2100) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
-            baseResponseDTO.setMessage("Month is not valid");
+            baseResponseDTO.setMessage("Month or year is not valid");
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
 
-        BookingStatisticsDTO stat = bookingService.generateBookingStatistics(month);
+        BookingStatisticsDTO stat = bookingService.generateBookingStatistics(month, year); 
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setData(stat);
