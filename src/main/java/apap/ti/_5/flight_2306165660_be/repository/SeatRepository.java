@@ -12,5 +12,5 @@ public interface SeatRepository extends JpaRepository<Seat, Integer> {
 
     List<Seat> findBySeatCodeStartingWithAndClassFlight_Flight_Id(String prefix, String flightId);
 
-
+    List<Seat> findByClassFlight_Id(int classFlightId);
 }

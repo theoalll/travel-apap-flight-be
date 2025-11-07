@@ -27,10 +27,6 @@ public class UpdateClassFlightDTO {
     @NotNull(message = "Seat Capacity is required")
     private int seatCapacity;
 
-    @Min(0)
-    @NotNull(message = "Available Seat is required")
-    private int availableSeats;
-
     @Min(1)
     @NotNull(message = "Price is required")
     private float price;

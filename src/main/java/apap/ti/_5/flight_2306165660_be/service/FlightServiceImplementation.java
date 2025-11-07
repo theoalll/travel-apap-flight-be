@@ -75,6 +75,14 @@ public class FlightServiceImplementation implements FlightService {
                 .build();
         }
 
+        // cek airport
+        String originAirportId = addFlightDTO.getOriginAirportCode();
+        String destinationAirportId = addFlightDTO.getDestinationAirportCode();
+        if (originAirportId.equals(destinationAirportId)) {
+            return FlightResponseDTO.builder()
+                .message("Failed to create flight. Origin must be different than destination airport.")
+                .build();
+        }
 
         // Cek apakah airplane sedang dipakai
         List<Flight> flightsInTime = flightRepository.findByDepartureTimeBetween(depart, arrive);
@@ -85,7 +93,6 @@ public class FlightServiceImplementation implements FlightService {
         }
 
         // cek jam keberangkatan
-
         List<Flight> flights = flightRepository.findByIdStartingWith(addFlightDTO.getAirplaneId());
         int maxNumber = flights.stream()
             .mapToInt(flight -> Integer.parseInt(flight.getId().split("-")[2]))
@@ -134,7 +141,7 @@ public class FlightServiceImplementation implements FlightService {
             String isInactive,
             String keyword
     ) {
-        List<Flight> flights = flightRepository.findAll(); 
+        List<Flight> flights = flightRepository.findAll();
         Stream<Flight> flightStream = flights.stream();
 
         if (originAirport != null && !originAirport.isEmpty()) {
@@ -161,11 +168,12 @@ public class FlightServiceImplementation implements FlightService {
             }
         }
 
-        if (isInactive != null && isInactive.equalsIgnoreCase("false")) {
-            flightStream = flightStream.filter(f -> !f.isDeleted());
+        if ("true".equalsIgnoreCase(isInactive)) {
+            flightStream = flightStream.filter(Flight::isDeleted);
         } else {
-            flightStream = flightStream.filter(f -> f.isDeleted());
+            flightStream = flightStream.filter(f -> !f.isDeleted());
         }
+
 
         if (keyword != null && !keyword.isEmpty()) {
             String lowerKeyword = keyword.toLowerCase();
@@ -268,7 +276,6 @@ public class FlightServiceImplementation implements FlightService {
         // handle ubah status
         flight.setStatus(5);
         flightRepository.save(flight);
-        flightRepository.delete(flight);
 
         return convertToFlightResponseDTO(flight);
     }

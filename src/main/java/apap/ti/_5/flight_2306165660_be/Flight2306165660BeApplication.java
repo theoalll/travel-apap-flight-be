@@ -201,43 +201,8 @@ public class Flight2306165660BeApplication {
 		};
 	}
 
-	@Bean
+		@Bean
 	@Order(4)
-	public CommandLineRunner createDummyClassFlight(FlightRepository flightRepository, ClassFlightService classFlightService) {
-		return args -> {
-			System.out.println("===========================");
-			System.out.println("Generating dummy class flights...");
-
-			List<Flight> flights = flightRepository.findAll();
-			String[] classTypes = {"Economy", "Business", "First"};
-			Random random = new Random();
-
-			for (Flight flight : flights) {
-				int numClasses = random.nextInt(3) + 1;
-				for (int i = 0; i < numClasses; i++) {
-					String classType = classTypes[i % classTypes.length];
-					int seatCapacity = random.nextInt(20) + 20;
-					int availableSeats = random.nextInt(seatCapacity + 1);
-					float price = (i + 1) * ((10+random.nextInt(5)) * 500000);
-
-					AddClassFlightDTO dto = AddClassFlightDTO.builder()
-							.flightId(flight.getId())
-							.classType(classType)
-							.seatCapacity(seatCapacity)
-							.availableSeats(availableSeats)
-							.price(price)
-							.build();
-
-					classFlightService.createClassFlight(dto);
-				}
-			}
-
-			System.out.println("Dummy class flights generation complete.");
-		};
-	}
-
-	@Bean
-	@Order(5)
 	public CommandLineRunner createDummyPassengers(PassengerService passengerService) {
 		return args -> {
 			System.out.println("===========================");
@@ -269,40 +234,73 @@ public class Flight2306165660BeApplication {
 	}
 
 	@Bean
-	@Order(6)
-	public CommandLineRunner createDummyClassSeat(SeatService seatService, FlightRepository flightRepository, PassengerRepository passengerRepository) {
+	@Order(5)
+	public CommandLineRunner createDummyClassFlight(FlightRepository flightRepository, ClassFlightService classFlightService) {
 		return args -> {
 			System.out.println("===========================");
-			System.out.println("Generating dummy seats...");
+			System.out.println("Generating dummy class flights...");
 
 			List<Flight> flights = flightRepository.findAll();
-			List<Passenger> passengers = passengerRepository.findAll();
+			String[] classTypes = {"Economy", "Business", "First"};
+			Random random = new Random();
 
 			for (Flight flight : flights) {
-				for (ClassFlight classFlight: flight.getClasses()) {
-					for (int i = 0; i < classFlight.getSeatCapacity(); i++) {
-						AddSeatDTO seatDTO = null;
-						if (i < classFlight.getAvailableSeats()) {
-							// masih available
-							seatDTO = AddSeatDTO.builder()
-													.classflightId(classFlight.getId())
-													.passengerId(null)
-													.build();
-						} else {
-							// tidak available
-							seatDTO = AddSeatDTO.builder()
-													.classflightId(classFlight.getId())
-													.passengerId(passengers.get(random.nextInt(passengers.size())).getId())
-													.build();
-						}
-						seatService.createSeat(seatDTO);
-					}
+				int numClasses = random.nextInt(3) + 1;
+				for (int i = 0; i < numClasses; i++) {
+					String classType = classTypes[i % classTypes.length];
+					int seatCapacity = random.nextInt(20) + 20;
+					float price = (i + 1) * ((10+random.nextInt(5)) * 500000);
+
+					AddClassFlightDTO dto = AddClassFlightDTO.builder()
+							.flightId(flight.getId())
+							.classType(classType)
+							.seatCapacity(seatCapacity)
+							.price(price)
+							.build();
+
+					classFlightService.createClassFlight(dto);
 				}
 			}
 
-			System.out.println("Dummy seats generation complete.");
+			System.out.println("Dummy class flights generation complete.");
 		};
 	}
+
+	// @Bean
+	// @Order(6)
+	// public CommandLineRunner createDummyClassSeat(SeatService seatService, FlightRepository flightRepository, PassengerRepository passengerRepository) {
+	// 	return args -> {
+	// 		System.out.println("===========================");
+	// 		System.out.println("Generating dummy seats...");
+
+	// 		List<Flight> flights = flightRepository.findAll();
+	// 		List<Passenger> passengers = passengerRepository.findAll();
+
+	// 		for (Flight flight : flights) {
+	// 			for (ClassFlight classFlight: flight.getClasses()) {
+	// 				for (int i = 0; i < classFlight.getSeatCapacity(); i++) {
+	// 					AddSeatDTO seatDTO = null;
+	// 					if (i < classFlight.getAvailableSeats()) {
+	// 						// masih available
+	// 						seatDTO = AddSeatDTO.builder()
+	// 												.classflightId(classFlight.getId())
+	// 												.passengerId(null)
+	// 												.build();
+	// 					} else {
+	// 						// tidak available
+	// 						seatDTO = AddSeatDTO.builder()
+	// 												.classflightId(classFlight.getId())
+	// 												.passengerId(passengers.get(random.nextInt(passengers.size())).getId())
+	// 												.build();
+	// 					}
+	// 					seatService.createSeat(seatDTO);
+	// 				}
+	// 			}
+	// 		}
+
+	// 		System.out.println("Dummy seats generation complete.");
+	// 	};
+	// }
 
 
 

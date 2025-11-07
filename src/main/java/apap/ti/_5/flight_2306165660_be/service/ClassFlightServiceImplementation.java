@@ -11,23 +11,28 @@ import apap.ti._5.flight_2306165660_be.dto.request.seat.AddSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.ClassFlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.ClassFlight;
 import apap.ti._5.flight_2306165660_be.model.Flight;
+import apap.ti._5.flight_2306165660_be.model.Seat;
 import apap.ti._5.flight_2306165660_be.repository.ClassFlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.SeatRepository;
 
 @Service
 public class ClassFlightServiceImplementation implements ClassFlightService {
     private ClassFlightRepository classFlightRepository;
     private FlightRepository flightRepository;
     private SeatService seatService;
+    private SeatRepository seatRepository;
 
     public ClassFlightServiceImplementation (
             ClassFlightRepository classFlightRepository,
+            SeatRepository seatRepository,
             FlightRepository flightRepository,
             SeatService seatService
         ) {
         this.classFlightRepository = classFlightRepository;
         this.flightRepository = flightRepository;
         this.seatService = seatService;
+        this.seatRepository = seatRepository;
     }
 
     public ClassFlightResponseDTO createClassFlight(AddClassFlightDTO addClassFlightDTO) {
@@ -44,21 +49,25 @@ public class ClassFlightServiceImplementation implements ClassFlightService {
             return ClassFlightResponseDTO.builder().message("Failed to create class flight. Flight registered with this class (ID: " + addClassFlightDTO.getFlightId() + ") is not found.").build();
         }
 
-        // cek jumlah kursi
-        if (addClassFlightDTO.getSeatCapacity() < addClassFlightDTO.getAvailableSeats()) {
-            return ClassFlightResponseDTO.builder().message("Failed to create class flight. Available seat must be less than seat capacity.").build();
-        }
-        
         ClassFlight classFlight = ClassFlight.builder()
             .id(maxNumber+1)
             .flight(flight)
             .classType(addClassFlightDTO.getClassType())
             .seatCapacity(addClassFlightDTO.getSeatCapacity())
-            .availableSeats(addClassFlightDTO.getAvailableSeats())
+            .availableSeats(addClassFlightDTO.getSeatCapacity())
             .price(addClassFlightDTO.getPrice())
             .build();
+        ClassFlight classFlightSaved = classFlightRepository.save(classFlight);
+
+        for (int i = 0; i < classFlightSaved.getSeatCapacity(); i++ ){
+            AddSeatDTO seatDTO = AddSeatDTO.builder()
+                                    .classflightId(classFlightSaved.getId())
+                                    .passengerId(null)
+                                    .build();
+            seatService.createSeat(seatDTO);
+        }
         
-        return convertToClassFlightResponseDTO(classFlightRepository.save(classFlight), "Class flight with id " + addClassFlightDTO.getFlightId() + " created successfully.");
+        return convertToClassFlightResponseDTO(classFlightSaved, "Class flight " + classFlightSaved.getClassType() + " with id " + classFlightSaved.getId() + " created successfully.");
     }
 
     public List<ClassFlightResponseDTO> getAllClassFlights() {
@@ -86,16 +95,56 @@ public class ClassFlightServiceImplementation implements ClassFlightService {
             return ClassFlightResponseDTO.builder().message("Flight registered with this class (ID: " + updateClassFlightDTO.getFlightId() + ") is not found.").build();
         }
 
-        // handle cek penambahan seat capacity
+        int availableOld = classFlight.getAvailableSeats();
+        int bookedOld = classFlight.getSeatCapacity()-availableOld;
+
+        if (updateClassFlightDTO.getSeatCapacity() < bookedOld  ) {
+            return ClassFlightResponseDTO.builder().message("Failed to update class flight: Seat capacity is not enough for booked seat").build();
+        }
+
+        // cek kapasitas
         int capacityOld = classFlight.getSeatCapacity();
         int capacityNew = updateClassFlightDTO.getSeatCapacity();
-        if (capacityNew > capacityOld) {
-            for (int i = 0; i < capacityOld-capacityNew; i++) {
+        int capacityDiff = capacityNew - capacityOld;
+
+        int totalSeat = 0;
+        for (ClassFlight classFlightRegistered: flight.getClasses()) {
+            totalSeat += classFlightRegistered.getSeatCapacity();
+        }
+        totalSeat += capacityDiff;
+        if (totalSeat > flight.getAirplane().getSeatCapacity()) {
+            return ClassFlightResponseDTO.builder().message("Failed to update class flight: Seat capacity is exceeded airplane seat").build();
+        }
+
+
+        // handle cek penambahan seat capacity
+        if (capacityNew >= capacityOld) {
+            for (int i = 0; i < capacityNew-capacityOld; i++) {
                 AddSeatDTO seatDTO = AddSeatDTO.builder()
                             .classflightId(classFlight.getId())
                             .passengerId(null)
                             .build();
                 seatService.createSeat(seatDTO);
+            }
+        } else {
+            List<Seat> allSeats = seatRepository.findByClassFlight_Id(classFlight.getId());
+            int toBeDeletedQty = capacityOld - capacityNew;
+
+            // ambil dari belakang sesuai jumlah yang mau dihapus
+            if (toBeDeletedQty > 0 && allSeats.size() >= toBeDeletedQty) {
+                List<Seat> deletedSeat = allSeats.subList(allSeats.size() - toBeDeletedQty, allSeats.size());
+
+                for (Seat seat : deletedSeat) {
+                    if (seat.isBooked()) {
+                        return ClassFlightResponseDTO.builder()
+                            .message("Failed to update class flight: There is booked seat that needs to be deleted.")
+                            .build();
+                    }
+                }
+
+                for (Seat seat : deletedSeat) {
+                    seatRepository.delete(seat);
+                }
             }
         }
 
@@ -104,7 +153,7 @@ public class ClassFlightServiceImplementation implements ClassFlightService {
             .flight(flight)
             .classType(updateClassFlightDTO.getClassType())
             .seatCapacity(updateClassFlightDTO.getSeatCapacity())
-            .availableSeats(updateClassFlightDTO.getAvailableSeats())
+            .availableSeats(availableOld + (capacityNew-capacityOld))
             .price(updateClassFlightDTO.getPrice())
             .build();
         

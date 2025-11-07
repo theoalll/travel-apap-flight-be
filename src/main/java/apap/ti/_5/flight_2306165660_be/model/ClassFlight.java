@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
@@ -45,4 +47,5 @@ public class ClassFlight {
 
     @Column(name = "price", nullable = false)
     private float price;
+
 }
