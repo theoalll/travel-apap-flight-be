@@ -141,9 +141,13 @@ public class SeatServiceImplementation implements SeatService {
         boolean isBooked = false;
 
         if (updateSeatDTO.getPassengerId() != null) {
+            passenger = passengerRepository.findById(updateSeatDTO.getPassengerId()).orElse(null);
             isBooked = true;
-            passengerRepository.findById(updateSeatDTO.getPassengerId()).orElse(null);
+        } else {
+            passenger = null;
+            isBooked = false;
         }
+
 
         ClassFlight classFlight = classFlightRepository.findById(updateSeatDTO.getClassflightId()).orElse(null);
         if (classFlight == null) {

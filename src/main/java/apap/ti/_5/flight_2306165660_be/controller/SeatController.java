@@ -45,6 +45,7 @@ public class SeatController {
             seats = seatService.getSeatsAtFlight(flightId, "false");
         }
 
+        seats = new ArrayList<>(seats);
         seats.sort(Comparator.comparing(SeatResponseDTO::getId));
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
@@ -54,7 +55,6 @@ public class SeatController {
 
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
-
 
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<SeatResponseDTO>> createSeat(

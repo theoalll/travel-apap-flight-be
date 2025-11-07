@@ -1,5 +1,6 @@
 package apap.ti._5.flight_2306165660_be.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -29,6 +30,7 @@ public class PassengerServiceImplementation implements PassengerService {
                             .birthDate(addPassengerDTO.getBirthDate())
                             .gender(addPassengerDTO.getGender())
                             .idPassport(addPassengerDTO.getIdPassport())
+                            .seatList(new ArrayList<>())
                             .build();
         
         return(convertToPassengerResponseDTO(passengerRepository.save(passenger), "Passenger with id " + passenger.getId() + " created successfully."));

@@ -34,12 +34,12 @@ public class AirplaneServiceImplementation implements AirplaneService {
     }
 
     @Override
-    public AirplaneResponseDTO createAirplane(AddAirplaneDTO addAirplaneDTO){
-        String airplaneId = airplaneIdGenerator(addAirplaneDTO.getAirlineId());
+    public AirplaneResponseDTO createAirplane(AddAirplaneDTO addAirplaneDTO) {
+        String airplaneId;
 
-        if(airplaneRepository.existsById(airplaneId)){
+        do {
             airplaneId = airplaneIdGenerator(addAirplaneDTO.getAirlineId());
-        };
+        } while (airplaneRepository.existsById(airplaneId));
 
         Airline airline = airlineRepository.findById(addAirplaneDTO.getAirlineId()).orElse(null);
         if (airline == null) return null;
@@ -54,6 +54,7 @@ public class AirplaneServiceImplementation implements AirplaneService {
         
         return convertToAirplaneResponseDTO(airplaneRepository.save(airplane));
     }
+
 
     @Override
     public AirplaneResponseDTO reviveAirplane(String id) {
@@ -95,13 +96,12 @@ public class AirplaneServiceImplementation implements AirplaneService {
     }
 
     @Override
-    public AirplaneResponseDTO updateAirplane(UpdateAirplaneDTO updateAirplaneDTO){
+    public AirplaneResponseDTO updateAirplane(UpdateAirplaneDTO updateAirplaneDTO) {
         Airplane airplane = airplaneRepository.findById(updateAirplaneDTO.getId()).orElse(null);
-        Airline airline = airlineRepository.findById(updateAirplaneDTO.getAirlineId()).orElse(null);
+        if (airplane == null) return null; // <-- langsung stop di sini
 
-        if (airplane == null || airline == null) {
-            return null;
-        }
+        Airline airline = airlineRepository.findById(updateAirplaneDTO.getAirlineId()).orElse(null);
+        if (airline == null) return null;
 
         airplane = airplane.toBuilder()
             .id(updateAirplaneDTO.getId())
@@ -110,9 +110,10 @@ public class AirplaneServiceImplementation implements AirplaneService {
             .seatCapacity(updateAirplaneDTO.getSeatCapacity())
             .manufactureYear(updateAirplaneDTO.getManufactureYear())
             .build();
-        
+
         return convertToAirplaneResponseDTO(airplaneRepository.save(airplane));
     }
+
 
     @Override
     public AirplaneResponseDTO deleteAirplane(String id){

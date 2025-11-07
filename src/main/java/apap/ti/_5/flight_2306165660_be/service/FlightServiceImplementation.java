@@ -3,6 +3,7 @@ package apap.ti._5.flight_2306165660_be.service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -78,6 +79,11 @@ public class FlightServiceImplementation implements FlightService {
         // cek airport
         String originAirportId = addFlightDTO.getOriginAirportCode();
         String destinationAirportId = addFlightDTO.getDestinationAirportCode();
+        if (addFlightDTO.getOriginAirportCode() == null || addFlightDTO.getDestinationAirportCode() == null) {
+            return FlightResponseDTO.builder()
+                .message("Failed to create flight. Airport code cannot be null.")
+                .build();
+        }
         if (originAirportId.equals(destinationAirportId)) {
             return FlightResponseDTO.builder()
                 .message("Failed to create flight. Origin must be different than destination airport.")
@@ -95,7 +101,8 @@ public class FlightServiceImplementation implements FlightService {
         // cek jam keberangkatan
         List<Flight> flights = flightRepository.findByIdStartingWith(addFlightDTO.getAirplaneId());
         int maxNumber = flights.stream()
-            .mapToInt(flight -> Integer.parseInt(flight.getId().split("-")[2]))
+            .filter(f -> f != null && f.getId() != null && f.getId().split("-").length == 3)
+            .mapToInt(f -> Integer.parseInt(f.getId().split("-")[2]))
             .max()
             .orElse(0);
 
@@ -127,6 +134,7 @@ public class FlightServiceImplementation implements FlightService {
             .baggageAllowance(addFlightDTO.getBaggageAllowance())
             .facilities(addFlightDTO.getFacilities())
             .status(addFlightDTO.getStatus())
+            .classes(new ArrayList<>())
             .build();
         
         return convertToFlightResponseDTO(flightRepository.save(flight));
@@ -191,13 +199,33 @@ public class FlightServiceImplementation implements FlightService {
 
 
     @Override
-    public FlightResponseDTO getFlight(String id){
+    public FlightResponseDTO getFlight(String id) {
         Flight flight = flightRepository.findById(id).orElse(null);
         if (flight == null) {
-            return FlightResponseDTO.builder().message("Failed to get flight. Flight with id " + id + " is not found.").build();
+            return FlightResponseDTO.builder()
+                    .message("Failed to get flight. Flight with id " + id + " is not found.")
+                    .build();
         }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (flight.getStatus() == 4 && now.isAfter(flight.getDepartureTime()) && now.isBefore(flight.getArrivalTime())) {
+            // delayed -> in flight
+            flight.setStatus(2);
+            flightRepository.save(flight);
+        } else if (flight.getStatus() == 1 && now.isAfter(flight.getDepartureTime()) && now.isBefore(flight.getArrivalTime())) {
+            // scheduled -> in flight
+            flight.setStatus(2);
+            flightRepository.save(flight);
+        } else if (flight.getStatus() == 2 && now.isAfter(flight.getArrivalTime())) {
+            // in flight -> finished
+            flight.setStatus(3);
+            flightRepository.save(flight);
+        }
+
         return convertToFlightResponseDTO(flight);
     }
+
 
     @Override
     public FlightResponseDTO updateFlight(UpdateFlightDTO updateFlightDTO){
@@ -209,7 +237,7 @@ public class FlightServiceImplementation implements FlightService {
 
         // cek time validity
         if (updateFlightDTO.getArrivalTime().isBefore(updateFlightDTO.getDepartureTime())) {
-            return FlightResponseDTO.builder().message("Failed to update flight. Departure time must be before than arrival time.").build();
+            return FlightResponseDTO.builder().message("Failed to update flight. Departure time must be before arrival time.").build();
 
         }
         // handle ubah status delayed
@@ -228,7 +256,9 @@ public class FlightServiceImplementation implements FlightService {
             .gate(updateFlightDTO.getGate())
             .baggageAllowance(updateFlightDTO.getBaggageAllowance())
             .facilities(updateFlightDTO.getFacilities())
+            .status(flight.getStatus())
             .build();
+
         
         return convertToFlightResponseDTO(flightRepository.save(flight));
     }

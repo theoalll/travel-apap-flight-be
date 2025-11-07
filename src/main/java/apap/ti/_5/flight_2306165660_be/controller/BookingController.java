@@ -62,12 +62,12 @@ public class BookingController {
             return true;
         })
         .filter(b -> keyword == null ||
-            b.getId().toLowerCase().contains(keyword.toLowerCase()) ||
-            b.getContactEmail().toLowerCase().contains(keyword.toLowerCase()) ||
-            b.getContactPhone().toLowerCase().contains(keyword.toLowerCase())
+            (b.getId() != null && b.getId().toLowerCase().contains(keyword.toLowerCase())) ||
+            (b.getContactEmail() != null && b.getContactEmail().toLowerCase().contains(keyword.toLowerCase())) ||
+            (b.getContactPhone() != null && b.getContactPhone().toLowerCase().contains(keyword.toLowerCase()))
         )
         .filter(b -> contactEmail == null ||
-            b.getContactEmail().toLowerCase().contains(keyword.toLowerCase())
+            (b.getContactEmail() != null && b.getContactEmail().toLowerCase().contains(contactEmail.toLowerCase()))
         )
         .filter(b -> status == null ||
             b.getStatus() == status
