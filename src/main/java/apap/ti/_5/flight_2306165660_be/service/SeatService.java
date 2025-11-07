@@ -9,7 +9,7 @@ import apap.ti._5.flight_2306165660_be.dto.response.SeatResponseDTO;
 public interface SeatService {
     SeatResponseDTO createSeat(AddSeatDTO addSeatDTO);
 
-    List<SeatResponseDTO> getSeatsAtFlight(String flightId);
+    List<SeatResponseDTO> getSeatsAtFlight(String flightId, String isActive);
 
     SeatResponseDTO getSeat(int id);
 

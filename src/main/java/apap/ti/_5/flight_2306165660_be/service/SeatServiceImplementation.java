@@ -110,9 +110,17 @@ public class SeatServiceImplementation implements SeatService {
         return convertToSeatResponseDTO(seatRepository.save(seat), "Seat with id " + seat.getId() + " created successfully.");
     }
 
-    public List<SeatResponseDTO> getSeatsAtFlight(String flightId){
+    public List<SeatResponseDTO> getSeatsAtFlight(String flightId, String isActive){
         List<Seat> allSeats = seatRepository.findByClassFlight_Flight_Id(flightId);
 
+        if (isActive != null) {
+            if(isActive.equals("true")) {
+                return allSeats.stream()
+                .filter(seat -> !seat.isBooked())
+                .map(seat -> convertToSeatResponseDTO(seat))
+                .collect(Collectors.toList());
+            }
+        }
         return allSeats.stream()
                 .map(seat -> convertToSeatResponseDTO(seat))
                 .collect(Collectors.toList());

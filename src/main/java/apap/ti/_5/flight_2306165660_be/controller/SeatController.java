@@ -13,6 +13,7 @@ import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.SeatResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.SeatService;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -27,19 +28,34 @@ public class SeatController {
     }
 
     @GetMapping("/{flightId}")
-    public ResponseEntity<BaseResponseDTO<List<SeatResponseDTO>>> getSeatsAtFlight(@PathVariable String flightId) {
+    public ResponseEntity<BaseResponseDTO<List<SeatResponseDTO>>> getSeatsAtFlight(
+            @PathVariable String flightId,
+            @RequestParam(required = false) String isActive
+    ) {
         var baseResponseDTO = new BaseResponseDTO<List<SeatResponseDTO>>();
+        List<SeatResponseDTO> seats;
 
-        List<SeatResponseDTO> seats = seatService.getSeatsAtFlight(flightId);
+        if (isActive != null) {
+            if (isActive.equals("true")) {
+                seats = seatService.getSeatsAtFlight(flightId, "true");
+            } else {
+                seats = seatService.getSeatsAtFlight(flightId, "false");
+            }
+        } else {
+            seats = seatService.getSeatsAtFlight(flightId, "false");
+        }
+
         seats.sort(Comparator.comparing(SeatResponseDTO::getId));
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setData(seats);
         baseResponseDTO.setMessage("Seats data retrieved successfully");
         baseResponseDTO.setTimestamp(new Date());
+
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
-    
+
+
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<SeatResponseDTO>> createSeat(
         @Valid @RequestBody AddSeatDTO addSeatDTO,
