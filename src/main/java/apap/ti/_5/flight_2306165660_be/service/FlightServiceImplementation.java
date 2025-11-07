@@ -184,7 +184,11 @@ public class FlightServiceImplementation implements FlightService {
 
     @Override
     public FlightResponseDTO getFlight(String id){
-        return convertToFlightResponseDTO(flightRepository.findById(id).orElse(null));
+        Flight flight = flightRepository.findById(id).orElse(null);
+        if (flight == null) {
+            return FlightResponseDTO.builder().message("Failed to get flight. Flight with id " + id + " is not found.").build();
+        }
+        return convertToFlightResponseDTO(flight);
     }
 
     @Override
