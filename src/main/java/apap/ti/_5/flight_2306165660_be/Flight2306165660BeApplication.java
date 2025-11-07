@@ -25,19 +25,15 @@ import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.classFlight.AddClassFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.request.passenger.AddPassangerDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.seat.AddSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
-import apap.ti._5.flight_2306165660_be.model.ClassFlight;
+import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.Flight;
-import apap.ti._5.flight_2306165660_be.model.Passenger;
 import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
-import apap.ti._5.flight_2306165660_be.repository.PassengerRepository;
 import apap.ti._5.flight_2306165660_be.service.AirlineService;
 import apap.ti._5.flight_2306165660_be.service.AirplaneService;
 import apap.ti._5.flight_2306165660_be.service.ClassFlightService;
 import apap.ti._5.flight_2306165660_be.service.FlightService;
 import apap.ti._5.flight_2306165660_be.service.PassengerService;
-import apap.ti._5.flight_2306165660_be.service.SeatService;
 
 @SpringBootApplication
 public class Flight2306165660BeApplication {
@@ -134,6 +130,15 @@ public class Flight2306165660BeApplication {
 				"USB Charging Port", "Window Seat"
 			};
 
+			LocalDateTime time = LocalDateTime.of(
+				2025,
+				random.nextInt(11) + 1,
+				random.nextInt(28) + 1,
+				random.nextInt(12),
+				random.nextInt(60),
+				random.nextInt(60)
+			);
+
 			for (int i = 0; i < 15; i++) {
 				JsonNode originNode;
 				JsonNode destNode;
@@ -163,15 +168,6 @@ public class Flight2306165660BeApplication {
 					break;
 				}
 
-
-				LocalDateTime time = LocalDateTime.of(
-					2025,
-					random.nextInt(11) + 1,
-					random.nextInt(28) + 1,
-					random.nextInt(12),
-					random.nextInt(60),
-					random.nextInt(60)
-				);
 				char gate = (char) ('A' + random.nextInt(26));
 
 				AddFlightDTO dto = AddFlightDTO.builder()
@@ -194,6 +190,31 @@ public class Flight2306165660BeApplication {
 					.status(i % 5 + 1)
 					.build();
 
+				flightService.createFlight(dto);
+			}
+
+			// buat return flights
+			List<FlightResponseDTO> flightDtos = flightService.getAllFlights(null, null, null, null, null, null);
+			for (FlightResponseDTO flight: flightDtos) {
+				AddFlightDTO dto = AddFlightDTO.builder()
+					.airlineId(airlineId.get(random.nextInt(100) % airlineId.size()))
+					.airplaneId(airplaneId.get(random.nextInt(100) % airplaneId.size()))
+					.originAirportCode(flight.getDestinationAirport().getCode())
+					.originAirportName(flight.getDestinationAirport().getName())
+					.originAirportCity(flight.getDestinationAirport().getCity())
+					.originAirportCountry(flight.getDestinationAirport().getCountry())
+					.destinationAirportCode(flight.getOriginAirport().getCode())
+					.destinationAirportName(flight.getOriginAirport().getName())
+					.destinationAirportCity(flight.getOriginAirport().getCity())
+					.destinationAirportCountry(flight.getOriginAirport().getCountry())
+					.departureTime(time)
+					.arrivalTime(time.plusHours(random.nextInt(6) + 1))
+					.terminal("Terminal " + (random.nextInt(6) + 1) + (char) ('A' + random.nextInt(26)))
+					.gate("Gate " + (char) ('A' + random.nextInt(26)) + (random.nextInt(6) + 1))
+					.baggageAllowance(random.nextInt(10) + 1)
+					.facilities(facilities[random.nextInt(facilities.length)])
+					.status(1)
+					.build();
 				flightService.createFlight(dto);
 			}
 

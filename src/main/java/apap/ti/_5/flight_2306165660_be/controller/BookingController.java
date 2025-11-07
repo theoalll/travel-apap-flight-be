@@ -47,7 +47,7 @@ public class BookingController {
         @RequestParam(required = false) String flightNumber,
         @RequestParam(required = false) Integer status,
         @RequestParam(required = false) String contactEmail,
-        @RequestParam(required = false) String isActive,
+        @RequestParam(required = false) String isInactive,
         @RequestParam(required = false) String keyword
     ) {
         var baseResponseDTO = new BaseResponseDTO<List<BookingResponseDTO>>();
@@ -56,9 +56,9 @@ public class BookingController {
         
         List<BookingResponseDTO> filtered = bookings.stream()
         .filter(b -> {
-            if (isActive == null) return true;
-            if (isActive.equalsIgnoreCase("y")) return b.isDeleted() == true;
-            if (isActive.equalsIgnoreCase("n")) return b.isDeleted() == false;
+            if (isInactive == null) return b.isDeleted() == false;
+            if (isInactive.equalsIgnoreCase("y")) return b.isDeleted() == true;
+            if (isInactive.equalsIgnoreCase("n")) return b.isDeleted() == false;
             return true;
         })
         .filter(b -> keyword == null ||

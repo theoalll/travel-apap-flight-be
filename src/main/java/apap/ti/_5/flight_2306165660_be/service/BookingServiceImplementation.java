@@ -299,32 +299,43 @@ public class BookingServiceImplementation implements BookingService {
         return convertToBookingResponseDTO(updatedBooking, "Successfully updated booking with id " + booking.getId());
     }
 
-    public BookingResponseDTO deleteBooking(String id){
-        Booking booking = bookingRepository.findById(id).orElse(null);
-        if (booking == null) {
-            return BookingResponseDTO.builder().message("Failed to delete booking. Booking with id " + id + " is not found.").build();
-        }
+    public BookingResponseDTO deleteBooking(String id) {
+        try {
+            Booking booking = bookingRepository.findById(id).orElse(null);
+            if (booking == null) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to delete booking. Booking with id " + id + " is not found.")
+                    .build();
+            }
 
-        // Validasi status
-        if (!(booking.getStatus() == 1 || booking.getStatus() == 2)) {
-            return BookingResponseDTO.builder().message("Failed to delete booking. Booking is cancelled/rescheduled.").build();
-        }
+            if (!(booking.getStatus() == 1 || booking.getStatus() == 2)) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to delete booking. Booking is cancelled/rescheduled.")
+                    .build();
+            }
 
-        // Validasi flight
-        Flight flight = booking.getFlight();
-        if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
-            return BookingResponseDTO.builder().message("Failed to delete booking. Flight is not scheduled/delayed.").build();
-        }
+            Flight flight = booking.getFlight();
+            if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to delete booking. Flight is not scheduled/delayed.")
+                    .build();
+            }
 
-        booking.setStatus(5);
-        bookingRepository.delete(booking);
-        
-        String message = "Successfully cancel booking with id " + booking.getId();
-        if (booking.getStatus() == 1) {
-            message += ". You will get a refund from the airline.";
+            booking.setStatus(3);
+            booking.setDeleted(true);
+            bookingRepository.save(booking);
+
+            String message = "Successfully cancel booking with id " + booking.getId();
+            return convertToBookingResponseDTO(booking, message);
+
+        } catch (Exception e) {
+            e.printStackTrace(); 
+            return BookingResponseDTO.builder()
+                .message("Server error: " + e.getMessage())
+                .build();
         }
-        return convertToBookingResponseDTO(booking, message);
     }
+
 
     public BookingStatisticsDTO generateBookingStatistics(int month) {
         LocalDateTime start = LocalDateTime.of(2025, month, 1, 0, 0);

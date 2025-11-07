@@ -9,7 +9,6 @@ import lombok.ToString;
 import java.time.LocalDateTime;
 
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.SQLRestriction;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -21,7 +20,6 @@ import jakarta.validation.constraints.*;
 @Entity
 @Table(name="booking")
 @SQLDelete(sql = "UPDATE booking SET is_deleted = true WHERE id = ?")
-@SQLRestriction("is_deleted = false")
 public class Booking {
     @Id
     @Pattern(
