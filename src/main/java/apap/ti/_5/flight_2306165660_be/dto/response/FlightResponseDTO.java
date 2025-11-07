@@ -10,10 +10,8 @@ import lombok.NoArgsConstructor;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO;
-import apap.ti._5.flight_2306165660_be.model.ClassFlight;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
@@ -66,7 +64,7 @@ public class FlightResponseDTO {
 
     private String status;
 
-    private List<FlightClassesDTO> classes;
+    private List<ClassFlightResponseDTO> classes;
 
     private LocalDateTime createdAt;
 
@@ -89,29 +87,5 @@ public class FlightResponseDTO {
         if (minutes > 0) sb.append(minutes).append(" minutes");
 
         return sb.toString().isEmpty() ? "0 minutes" : sb.toString();
-    }
-
-    public static List<FlightClassesDTO> convertToClassDTO(List<ClassFlight> classFlights) {
-        if (classFlights == null) {
-            return null;
-        }
-        return classFlights.stream()
-                .map(FlightClassesDTO::new)
-                .collect(Collectors.toList());
-    }
-}
-
-@Data
-class FlightClassesDTO {
-    private String classType;
-    private int seatCapacity;
-    private int availableSeat;
-    private float price;
-
-    public FlightClassesDTO(ClassFlight classFlight) {
-        this.classType = classFlight.getClassType();
-        this.seatCapacity = classFlight.getSeatCapacity();
-        this.availableSeat = classFlight.getAvailableSeats();
-        this.price = classFlight.getPrice();
     }
 }

@@ -125,7 +125,7 @@ public class ClassFlightServiceImplementation implements ClassFlightService {
 
     }
 
-    private ClassFlightResponseDTO convertToClassFlightResponseDTO(ClassFlight classFlight) {
+    public ClassFlightResponseDTO convertToClassFlightResponseDTO(ClassFlight classFlight) {
         return convertToClassFlightResponseDTO(classFlight, "");
     }
 

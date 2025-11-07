@@ -33,13 +33,23 @@ public class FlightServiceImplementation implements FlightService {
     private AirplaneRepository airplaneRepository;
     private BookingRepository bookingRepository;
     private SeatRepository seatRepository;
+    private ClassFlightService classFlightService;
 
-    public FlightServiceImplementation(FlightRepository flightRepository, AirlineRepository airlineRepository, AirplaneRepository airplaneRepository, ClassFlightRepository classFlightRepository, BookingRepository bookingRepository, SeatRepository seatRepository) {
+    public FlightServiceImplementation(
+            FlightRepository flightRepository,
+            AirlineRepository airlineRepository,
+            AirplaneRepository airplaneRepository,
+            ClassFlightRepository classFlightRepository,
+            BookingRepository bookingRepository,
+            SeatRepository seatRepository,
+            ClassFlightService classFlightService
+        ) {
         this.flightRepository = flightRepository;
         this.airlineRepository = airlineRepository;
         this.airplaneRepository = airplaneRepository;
         this.bookingRepository = bookingRepository;
         this.seatRepository = seatRepository;
+        this.classFlightService = classFlightService;
     }
 
     @Override
@@ -347,7 +357,7 @@ public class FlightServiceImplementation implements FlightService {
             .baggageAllowance(flight.getBaggageAllowance())
             .facilities(flight.getFacilities())
             .status(statusInString)
-            .classes(FlightResponseDTO.convertToClassDTO(flight.getClasses()))
+            .classes(flight.getClasses().stream().map(cf -> classFlightService.convertToClassFlightResponseDTO(cf)).toList())
             .createdAt(flight.getCreatedAt())
             .updatedAt(flight.getUpdatedAt())
             .inactive(flight.isDeleted())
