@@ -117,10 +117,6 @@ public class BookingServiceImplementation implements BookingService {
 
             passenger.getSeatList().add(seat);
             passengerRepository.save(passenger);
-
-            // kurangin available seat di class
-            int available = seat.getClassFlight().getAvailableSeats();
-            seat.getClassFlight().setAvailableSeats(available-1);
         }
 
         // buat booking id
@@ -321,7 +317,7 @@ public class BookingServiceImplementation implements BookingService {
             Flight flight = booking.getFlight();
             if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
                 return BookingResponseDTO.builder()
-                    .message("Failed to delete booking. Flight is already in air (flight must be scheduled/delayed to be deleted).")
+                    .message("Failed to delete booking. Flight is not scheduled/delayed.")
                     .build();
             }
 
