@@ -179,12 +179,12 @@ public class BookingController {
 
             BookingResponseDTO booking = bookingService.deleteBooking(id);
             if (booking.getId() == null) {
-                status = HttpStatus.NOT_FOUND.value();
+                status = HttpStatus.BAD_REQUEST.value();
                 baseResponseDTO.setStatus(status);
                 baseResponseDTO.setMessage(booking.getMessage());
                 baseResponseDTO.setTimestamp(new Date());
-                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
-            } else if (booking.getMessage().contains("Successfully cancel booking with")) {
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+            } else if (booking.getId() == null && booking.getMessage().contains("Successfully cancel booking with")) {
                 status = HttpStatus.OK.value();
                 baseResponseDTO.setStatus(status);
                 baseResponseDTO.setData(booking);
@@ -192,11 +192,11 @@ public class BookingController {
                 baseResponseDTO.setTimestamp(new Date());
                 return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
             } else {
-                status = HttpStatus.BAD_REQUEST.value();
+                status = HttpStatus.NOT_FOUND.value();
                 baseResponseDTO.setStatus(status);
                 baseResponseDTO.setMessage(booking.getMessage());
                 baseResponseDTO.setTimestamp(new Date());
-                return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
             }
 
             
