@@ -1,0 +1,51 @@
+package apap.ti._5.flight_2306165660_be.config;
+
+import apap.ti._5.flight_2306165660_be.security.jwt.JwtAuthenticationFilter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+@Configuration
+@EnableWebSecurity
+@RequiredArgsConstructor
+public class SecurityConfig {
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+        http
+                .cors(cors -> {})
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
+                        .requestMatchers("/api/airplanes/**").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE", "CUSTOMER")
+
+                        .requestMatchers("/api/flights/all").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE", "CUSTOMER")
+                        .requestMatchers("/api/flights/*").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE", "CUSTOMER")
+                        .requestMatchers("/api/flights/create").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
+                        .requestMatchers("/api/flights/*/update").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
+                        .requestMatchers("/api/flights/*/delete").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
+
+                        .requestMatchers("/api/bookings").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE", "CUSTOMER")
+                        .requestMatchers("/api/bookings/create").hasAnyRole("SUPERADMIN", "CUSTOMER")
+                        .requestMatchers("/api/bookings/*").hasAnyRole("SUPERADMIN", "CUSTOMER")
+                        .requestMatchers("/api/bookings/*/update").hasAnyRole("SUPERADMIN", "CUSTOMER")
+                        .requestMatchers("/api/bookings/*/delete").hasAnyRole("SUPERADMIN", "CUSTOMER")
+                        .requestMatchers("/api/bookings/statistics").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
+
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+}

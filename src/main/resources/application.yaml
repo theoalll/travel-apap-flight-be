@@ -11,3 +11,14 @@ spring:
     jpa:
         hibernate:
             ddl-auto: create-drop
+
+    main:
+        allow-circular-references: true
+
+auth-service:
+    public-key-url: ${PUBLIC_KEY_URL}
+
+flight-be:
+    app:
+        jwtSecret: ${JWT_SECRET_KEY}
+        jwtExpirationMs: 86400000
