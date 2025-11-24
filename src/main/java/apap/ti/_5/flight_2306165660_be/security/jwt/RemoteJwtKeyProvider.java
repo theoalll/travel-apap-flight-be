@@ -13,11 +13,6 @@ public class RemoteJwtKeyProvider {
 
     private final RestTemplate restTemplate;
 
-    // TODO: nanti kalian annotate field ini dengan @Value("${auth-service.public-key-url}") di application.yaml
-    // jangan dihardcode link gitlabnya. di application.yaml juga linknya sebaiknya jangan langsung ditaro yaa, pakai .env aja
-    // private String publicKeyUrl =
-    //         "https://gitlab.cs.ui.ac.id/apap-2025/tugas-individu/ti-2306217071/-/raw/dev/keys/public.pem?ref_type=heads";
-
     @Value("${auth-service.public-key-url}")
     private String publicKeyUrl;
 
