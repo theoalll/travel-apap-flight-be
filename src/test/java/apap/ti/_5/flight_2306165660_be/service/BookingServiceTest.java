@@ -1,14 +1,29 @@
 package apap.ti._5.flight_2306165660_be.service;
 
-import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO;
-import apap.ti._5.flight_2306165660_be.dto.helper.BookingStatisticsDTO;
-import apap.ti._5.flight_2306165660_be.dto.helper.PassengerSeatDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.booking.AddBookingDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.booking.UpdateBookingDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.BookingResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.PassengerResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.AirportDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.BookingStatisticsDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.PassengerSeatDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.AddBookingDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.UpdateBookingDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.BookingResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.PassengerResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.*;
+import apap.ti._5.flight_2306165660_be.model.flight.Booking;
+import apap.ti._5.flight_2306165660_be.model.flight.BookingPassenger;
+import apap.ti._5.flight_2306165660_be.model.flight.ClassFlight;
+import apap.ti._5.flight_2306165660_be.model.flight.Flight;
+import apap.ti._5.flight_2306165660_be.model.flight.Passenger;
+import apap.ti._5.flight_2306165660_be.model.flight.Seat;
 import apap.ti._5.flight_2306165660_be.repository.*;
+import apap.ti._5.flight_2306165660_be.repository.flight.BookingPassengerRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.BookingRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.ClassFlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.PassengerRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.SeatRepository;
+import apap.ti._5.flight_2306165660_be.service.flight.BookingServiceImplementation;
+import apap.ti._5.flight_2306165660_be.service.flight.PassengerService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

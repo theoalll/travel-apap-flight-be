@@ -1,16 +1,18 @@
 package apap.ti._5.flight_2306165660_be.service;
 
-import apap.ti._5.flight_2306165660_be.dto.request.classFlight.AddClassFlightDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.classFlight.UpdateClassFlightDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.seat.AddSeatDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.ClassFlightResponseDTO;
-import apap.ti._5.flight_2306165660_be.model.Airplane;
-import apap.ti._5.flight_2306165660_be.model.ClassFlight;
-import apap.ti._5.flight_2306165660_be.model.Flight;
-import apap.ti._5.flight_2306165660_be.model.Seat;
-import apap.ti._5.flight_2306165660_be.repository.ClassFlightRepository;
-import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
-import apap.ti._5.flight_2306165660_be.repository.SeatRepository;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.classFlight.AddClassFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.classFlight.UpdateClassFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.seat.AddSeatDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.ClassFlightResponseDTO;
+import apap.ti._5.flight_2306165660_be.model.flight.Airplane;
+import apap.ti._5.flight_2306165660_be.model.flight.ClassFlight;
+import apap.ti._5.flight_2306165660_be.model.flight.Flight;
+import apap.ti._5.flight_2306165660_be.model.flight.Seat;
+import apap.ti._5.flight_2306165660_be.repository.flight.ClassFlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.SeatRepository;
+import apap.ti._5.flight_2306165660_be.service.flight.ClassFlightServiceImplementation;
+import apap.ti._5.flight_2306165660_be.service.flight.SeatService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,11 +1,12 @@
 package apap.ti._5.flight_2306165660_be.controller;
 
-import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.flight.UpdateFlightDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
-import apap.ti._5.flight_2306165660_be.service.FlightService;
+import apap.ti._5.flight_2306165660_be.controller.flight.FlightController;
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.AirportDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.flight.AddFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.flight.UpdateFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.FlightResponseDTO;
+import apap.ti._5.flight_2306165660_be.service.flight.FlightService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

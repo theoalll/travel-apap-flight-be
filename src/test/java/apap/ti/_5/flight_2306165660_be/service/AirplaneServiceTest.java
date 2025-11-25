@@ -1,15 +1,16 @@
 package apap.ti._5.flight_2306165660_be.service;
 
-import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.airplane.UpdateAirplaneDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
-import apap.ti._5.flight_2306165660_be.model.Airline;
-import apap.ti._5.flight_2306165660_be.model.Airplane;
-import apap.ti._5.flight_2306165660_be.model.Flight;
-import apap.ti._5.flight_2306165660_be.repository.AirlineRepository;
-import apap.ti._5.flight_2306165660_be.repository.AirplaneRepository;
-import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
-import apap.ti._5.flight_2306165660_be.dto.helper.AirportDTO; // Diperlukan untuk mock Flight
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.AirportDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.airplane.AddAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.airplane.UpdateAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.AirplaneResponseDTO;
+import apap.ti._5.flight_2306165660_be.model.flight.Airline;
+import apap.ti._5.flight_2306165660_be.model.flight.Airplane;
+import apap.ti._5.flight_2306165660_be.model.flight.Flight;
+import apap.ti._5.flight_2306165660_be.repository.flight.AirlineRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.AirplaneRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
+import apap.ti._5.flight_2306165660_be.service.flight.AirplaneServiceImplementation;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
