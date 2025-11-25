@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import apap.ti._5.flight_2306165660_be.dto.bill.external.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
 import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;

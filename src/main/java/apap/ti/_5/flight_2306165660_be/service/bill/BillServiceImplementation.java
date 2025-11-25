@@ -10,6 +10,7 @@ import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.bill.Bill;
 import apap.ti._5.flight_2306165660_be.repository.bill.BillRepository;
+import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -17,6 +18,7 @@ import lombok.AllArgsConstructor;
 public class BillServiceImplementation implements BillService {
     private BillRepository billRepository;
     private ExternalApiService externalApiService;
+    private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     public BillResponseDTO createBill(AddBillDTO addBillDTO){
         String serviceName = addBillDTO.getServiceName();
@@ -109,15 +111,17 @@ public class BillServiceImplementation implements BillService {
             return convertToBillResponseDTO(bill, "Bill with id " + billId + " is already paid");
         }
 
-        float saldo = externalApiService.getCustomerSaldo();
-        float harga = bill.getAmount();
+        UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
+
+        Long saldo = externalApiService.getCustomerSaldo(customerId);
+        Long harga = bill.getAmount();
 
         if (couponCode != null && !couponCode.isEmpty()) {
             int percentOff = externalApiService.getPromoFromCoupons(couponCode);
             if (percentOff < 0) {
                 return new BillResponseDTO().builder().message("Failed to retrieve coupon details").build();
             }
-            float discountAmount = bill.getAmount() * percentOff / 100;
+            Long discountAmount = bill.getAmount() * percentOff / 100;
             harga -= discountAmount;
         }
 
@@ -128,12 +132,20 @@ public class BillServiceImplementation implements BillService {
             return new BillResponseDTO().builder().message("Insufficient saldo to pay the bill").build();
         }
 
+        externalApiService.deductCustomerSaldo(bill.getCustomerId(), (long) harga);
+        this.callbackPayment(billId, harga, bill.getServiceName());
+
         bill = bill.toBuilder()
             .status(1)
             .paymentTimestamp(java.time.LocalDateTime.now())
             .build();
-
+        billRepository.save(bill);
         return convertToBillResponseDTO(billRepository.save(bill), "Bill paid successfully");
+    }
+
+    private void callbackPayment(UUID billId, float amount, String serviceName) {
+        Bill bill = billRepository.findById(billId).orElse(null);
+        externalApiService.callbackPaymentStatus(serviceName, bill.getServiceReferenceId());
     }
 
     private BillResponseDTO convertToBillResponseDTO (Bill bill) {
