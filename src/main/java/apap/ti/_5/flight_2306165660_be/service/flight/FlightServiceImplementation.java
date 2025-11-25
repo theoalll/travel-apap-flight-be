@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -15,6 +16,7 @@ import apap.ti._5.flight_2306165660_be.dto.flight.helper.AirportDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.flight.UpdateFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.FlightResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.FlightScheduleReminderDTO;
 import apap.ti._5.flight_2306165660_be.model.flight.Airline;
 import apap.ti._5.flight_2306165660_be.model.flight.Airplane;
 import apap.ti._5.flight_2306165660_be.model.flight.Booking;
@@ -26,8 +28,11 @@ import apap.ti._5.flight_2306165660_be.repository.flight.BookingRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.ClassFlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.SeatRepository;
+import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;
+import lombok.AllArgsConstructor;
 
 @Service
+@AllArgsConstructor
 public class FlightServiceImplementation implements FlightService {
     private FlightRepository flightRepository;
     private AirlineRepository airlineRepository;
@@ -35,23 +40,7 @@ public class FlightServiceImplementation implements FlightService {
     private BookingRepository bookingRepository;
     private SeatRepository seatRepository;
     private ClassFlightService classFlightService;
-
-    public FlightServiceImplementation(
-            FlightRepository flightRepository,
-            AirlineRepository airlineRepository,
-            AirplaneRepository airplaneRepository,
-            ClassFlightRepository classFlightRepository,
-            BookingRepository bookingRepository,
-            SeatRepository seatRepository,
-            ClassFlightService classFlightService
-        ) {
-        this.flightRepository = flightRepository;
-        this.airlineRepository = airlineRepository;
-        this.airplaneRepository = airplaneRepository;
-        this.bookingRepository = bookingRepository;
-        this.seatRepository = seatRepository;
-        this.classFlightService = classFlightService;
-    }
+    private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     @Override
     public FlightResponseDTO createFlight(AddFlightDTO addFlightDTO){
@@ -325,11 +314,50 @@ public class FlightServiceImplementation implements FlightService {
         LocalDateTime startOfDay = today.atStartOfDay();
         LocalDateTime endOfDay = today.atTime(LocalTime.MAX);
 
-        List<Flight> activeFlights = flightRepository.findByDepartureTimeBetweenAndStatusIn(startOfDay, endOfDay, List.of(1,2));
+        List<Flight> activeFlights = flightRepository.findByDepartureTimeBetweenAndIsDeletedAndStatusIn(startOfDay, endOfDay, false, List.of(1,2));
 
         return activeFlights.size();
     }
 
+    @Override
+    public List<FlightScheduleReminderDTO> getFlightReminder(Integer interval, UUID customerId) {
+        LocalDateTime now = LocalDateTime.now();
+        int intervalComputed = interval;
+        
+        if (interval < 0) {
+            intervalComputed = 3;
+        }
+        LocalDateTime targetTime = now.plusHours(intervalComputed);
+
+        List<Flight> flights = flightRepository.findByDepartureTimeBetweenAndIsDeletedAndStatusIn(now, targetTime, false, List.of(1,4));
+
+        if (customerId != null) {
+            String customerEmail = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getEmail();
+            flights = flights.stream()
+                .filter(flight -> {
+                    List<Booking> bookings = bookingRepository.findByFlight_Id(flight.getId());
+                    return bookings.stream()
+                        .anyMatch(booking -> booking.getEmail() != null && booking.getEmail().equals(customerEmail) && (booking.getStatus() == 1));
+                })
+                .toList();
+        }
+
+        List<FlightScheduleReminderDTO> reminders = flights.stream()
+            .map(flight -> FlightScheduleReminderDTO.builder()
+                .flightNumber(flight.getId())
+                .airlineName(flight.getAirline().getName())
+                .origin(flight.getOriginAirport().getCode())
+                .destination(flight.getDestinationAirport().getCode())
+                .departureTime(flight.getDepartureTime())
+                .remainingTime(flight.getDepartureTime().minusHours(now.getHour()).minusMinutes(now.getMinute()).minusSeconds(now.getSecond()))
+                .totalPaidBookings(bookingRepository.countByFlight_IdAndStatus(flight.getId(), 1))
+                .totalUnpaidBookings(bookingRepository.countByFlight_IdAndStatus(flight.getId(), 2))
+                .status(flight.getStatus())
+                .build())
+            .collect(Collectors.toList());
+
+        return reminders;
+    }
 
     private FlightResponseDTO convertToFlightResponseDTO(Flight flight) {
         return convertToFlightResponseDTO(flight, "");
