@@ -20,20 +20,20 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.javafaker.Faker;
 
-import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.airplane.AddAirplaneDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.classFlight.AddClassFlightDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.flight.AddFlightDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.passenger.AddPassangerDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.AirplaneResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.FlightResponseDTO;
-import apap.ti._5.flight_2306165660_be.model.Flight;
-import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
-import apap.ti._5.flight_2306165660_be.service.AirlineService;
-import apap.ti._5.flight_2306165660_be.service.AirplaneService;
-import apap.ti._5.flight_2306165660_be.service.ClassFlightService;
-import apap.ti._5.flight_2306165660_be.service.FlightService;
-import apap.ti._5.flight_2306165660_be.service.PassengerService;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.airline.AddUpdateAirlineDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.airplane.AddAirplaneDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.classFlight.AddClassFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.flight.AddFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.passenger.AddPassangerDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.AirplaneResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.FlightResponseDTO;
+import apap.ti._5.flight_2306165660_be.model.flight.Flight;
+import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
+import apap.ti._5.flight_2306165660_be.service.flight.AirlineService;
+import apap.ti._5.flight_2306165660_be.service.flight.AirplaneService;
+import apap.ti._5.flight_2306165660_be.service.flight.ClassFlightService;
+import apap.ti._5.flight_2306165660_be.service.flight.FlightService;
+import apap.ti._5.flight_2306165660_be.service.flight.PassengerService;
 
 @SpringBootApplication
 public class Flight2306165660BeApplication {

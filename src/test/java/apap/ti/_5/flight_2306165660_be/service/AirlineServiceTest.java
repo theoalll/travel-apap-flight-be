@@ -1,11 +1,12 @@
 package apap.ti._5.flight_2306165660_be.service;
 
-import apap.ti._5.flight_2306165660_be.dto.request.airline.AddUpdateAirlineDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.AirlineResponseDTO;
-import apap.ti._5.flight_2306165660_be.model.Airline;
-import apap.ti._5.flight_2306165660_be.model.Flight;
-import apap.ti._5.flight_2306165660_be.repository.AirlineRepository;
-import apap.ti._5.flight_2306165660_be.repository.FlightRepository;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.airline.AddUpdateAirlineDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.AirlineResponseDTO;
+import apap.ti._5.flight_2306165660_be.model.flight.Airline;
+import apap.ti._5.flight_2306165660_be.model.flight.Flight;
+import apap.ti._5.flight_2306165660_be.repository.flight.AirlineRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
+import apap.ti._5.flight_2306165660_be.service.flight.AirlineServiceImplementation;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -22,3 +22,10 @@ flight-be:
     app:
         jwtSecret: ${JWT_SECRET_KEY}
         jwtExpirationMs: 86400000
+
+external:
+    flight-service-url: ${EXTERNAL_FLIGHT_SERVICE_URL}
+    accommodation-service-url: ${EXTERNAL_ACCOMMODATION_SERVICE_URL}
+    insurance-service-url: ${EXTERNAL_INSURANCE_SERVICE_URL}
+    vehicle-service-url: ${EXTERNAL_VEHICLE_SERVICE_URL}
+    tour-service-url: ${EXTERNAL_TOUR_SERVICE_URL}

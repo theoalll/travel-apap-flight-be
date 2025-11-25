@@ -1,11 +1,13 @@
 package apap.ti._5.flight_2306165660_be.service;
 
-import apap.ti._5.flight_2306165660_be.dto.request.passenger.AddPassangerDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.passenger.UpdatePassengerDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.PassengerResponseDTO;
-import apap.ti._5.flight_2306165660_be.model.Passenger;
-import apap.ti._5.flight_2306165660_be.model.Seat;
-import apap.ti._5.flight_2306165660_be.repository.PassengerRepository;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.passenger.AddPassangerDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.passenger.UpdatePassengerDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.PassengerResponseDTO;
+import apap.ti._5.flight_2306165660_be.model.flight.Passenger;
+import apap.ti._5.flight_2306165660_be.model.flight.Seat;
+import apap.ti._5.flight_2306165660_be.repository.flight.PassengerRepository;
+import apap.ti._5.flight_2306165660_be.service.flight.PassengerServiceImplementation;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

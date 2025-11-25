@@ -1,0 +1,422 @@
+package apap.ti._5.flight_2306165660_be.service.flight;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.TextStyle;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.BookingStatisticsDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.PassengerSeatDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.AddBookingDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.UpdateBookingDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.BookingResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.PassengerResponseDTO;
+import apap.ti._5.flight_2306165660_be.model.flight.Booking;
+import apap.ti._5.flight_2306165660_be.model.flight.BookingPassenger;
+import apap.ti._5.flight_2306165660_be.model.flight.ClassFlight;
+import apap.ti._5.flight_2306165660_be.model.flight.Flight;
+import apap.ti._5.flight_2306165660_be.model.flight.Passenger;
+import apap.ti._5.flight_2306165660_be.model.flight.Seat;
+import apap.ti._5.flight_2306165660_be.repository.flight.BookingPassengerRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.BookingRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.ClassFlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.PassengerRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.SeatRepository;
+import lombok.AllArgsConstructor;
+
+@Service
+@AllArgsConstructor
+public class BookingServiceImplementation implements BookingService {
+    private BookingRepository bookingRepository;
+    private FlightRepository flightRepository;
+    private ClassFlightRepository classFlightRepository;
+    private PassengerRepository passengerRepository;
+    private SeatRepository seatRepository;
+    private BookingPassengerRepository bookingPassengerRepository;
+    private PassengerService passengerService;
+
+    public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
+        // validasi flight
+        Flight flight = flightRepository.findById(addBookingDTO.getFlightId()).orElse(null);
+        if (flight == null) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " not found.").build();
+        } else if (flight.getStatus() != 1) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " is not scheduled.").build();
+        } else if (flight.isDeleted()) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " is cancelled/deleted.").build();
+        }
+
+        // validasi classFlight
+        ClassFlight classFlight = classFlightRepository.findById(addBookingDTO.getClassFlightId()).orElse(null);
+        if (classFlight == null) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Flight class associated with this booking (" + addBookingDTO.getClassFlightId() + " not found.").build();
+        }
+
+        // validasi jumlah passenger
+        if (addBookingDTO.getPassangerSeatList().size() <= 0) {
+            return BookingResponseDTO.builder().message("Failed to create booking. There must be minimum 1 passenger associated with this booking.").build();
+        } else if (addBookingDTO.getPassangerSeatList().size() > 10) {
+            return BookingResponseDTO.builder().message("Failed to create booking. There must be maximum 10 passenger associated with this booking.").build();
+        }
+
+        // validasi passenger
+        for (UUID passengerId : addBookingDTO.getPassangerSeatList().stream()
+                .map(ps -> ps.getPassengerId()).toArray(UUID[]::new)) {
+            Passenger passenger = passengerRepository.findById(passengerId).orElse(null);
+
+            if (passenger == null) {
+                return BookingResponseDTO.builder().message("Failed to create booking. Passenger associated with this booking (" + passengerId + " not found.").build();
+            }
+        }
+
+        // Validasi kursi yang dipilih
+        for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
+            int seatId = pair.getSeatId();
+            Seat seat = seatRepository.findById(seatId).orElse(null);
+            if (seat == null) {
+                return BookingResponseDTO.builder().message("Failed to update booking. Seat selected is not found.").build();
+            } else if (seat.isBooked()) {
+                return BookingResponseDTO.builder().message("Failed to create booking. Seat " + seat.getSeatCode() + " is already booked.").build();
+            }
+        }
+
+        // Mark seat yang dipilih dan tambahkan ke passenger seat list
+        for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
+            int seatId = pair.getSeatId();
+            Seat seat = seatRepository.findById(seatId).orElse(null);
+            Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);
+            seat.setBooked(true);
+            seat.setPassenger(passenger);
+            seatRepository.save(seat);
+
+            passenger.getSeatList().add(seat);
+            passengerRepository.save(passenger);
+
+            // kurangin available seat di class
+            int available = seat.getClassFlight().getAvailableSeats();
+            seat.getClassFlight().setAvailableSeats(available-1);
+        }
+
+        // buat booking id
+        String bookingId = "";
+        bookingId += addBookingDTO.getFlightId();
+        bookingId += "-";
+        bookingId += flight.getOriginAirport().getCode();
+        bookingId += "-";
+        bookingId += flight.getDestinationAirport().getCode();
+        bookingId += "-";
+
+        List<Booking> bookingsExisting = bookingRepository.findByIdStartingWith(bookingId);
+        int maxNumber = bookingsExisting.stream()
+            .mapToInt(book -> Integer.parseInt(book.getId().substring(book.getId().length()-2)))
+            .max()
+            .orElse(0);
+        bookingId += String.format("%03d", maxNumber+1);
+
+        // buat booking
+        Booking booking = Booking.builder()
+                    .id(bookingId)
+                    .flight(flight)
+                    .classFlight(classFlight)
+                    .email(addBookingDTO.getContactEmail())
+                    .phone(addBookingDTO.getContactPhone())
+                    .passengerCount(addBookingDTO.getPassengerCount())
+                    .status(1)
+                    .totalPrice(classFlight.getPrice()*addBookingDTO.getPassengerCount())
+                    .build();
+        Booking bookingSaved = bookingRepository.save(booking);
+        
+        // buat booking passenger
+        for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
+            Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);
+            BookingPassenger bookingPassenger = BookingPassenger.builder()
+                        .booking(bookingSaved)
+                        .passenger(passenger)
+                        .build();
+            bookingPassengerRepository.save(bookingPassenger);
+        }
+        return convertToBookingResponseDTO(bookingSaved, "Successfully create a new booking.");
+    }
+
+    public List<BookingResponseDTO> getAllBooking(){
+        List<Booking> allBookings = bookingRepository.findAll();
+
+        return allBookings.stream()
+                .map(booking -> convertToBookingResponseDTO(booking))
+                .collect(Collectors.toList());
+    }
+
+    public BookingResponseDTO getBooking(String id){
+        Booking booking = bookingRepository.findById(id).orElse(null);
+        
+        if (booking == null) {
+            return BookingResponseDTO.builder().message("Failed to find booking. Booking with id " + id + " is not found.").build();
+        }
+        
+        return convertToBookingResponseDTO(booking, "Booking data retrieved successfully");
+    }
+
+    public BookingResponseDTO updateBooking(UpdateBookingDTO updateBookingDTO){
+        // cek booking
+        Booking booking = bookingRepository.findById(updateBookingDTO.getId()).orElse(null);
+        if (booking == null) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is not found.")
+                .build();
+        }
+
+        // cek status booking
+        if (!(booking.getStatus() == 1 || booking.getStatus() == 2)) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is cancelled/rescheduled.")
+                .build();
+        }
+
+        // cek status flight
+        Flight flight = booking.getFlight();
+        if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is already in flight/finished/cancelled.")
+                .build();
+        }
+
+        // cek class flight
+        ClassFlight classFlight = classFlightRepository.findById(updateBookingDTO.getClassFlightId()).orElse(null);
+        if (classFlight == null) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Flight class with id " + updateBookingDTO.getClassFlightId() + " not found.")
+                .build();
+        }
+
+        // cek jumlah penumpang
+        int newPassengerCount = updateBookingDTO.getPassangerSeatList().size();
+        if (newPassengerCount <= 0) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. There must be minimum 1 passenger.")
+                .build();
+        } else if (newPassengerCount > 10) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Maximum 10 passengers allowed.")
+                .build();
+        }
+
+        // cek ketersediaan kursi
+        int currentBookedSeats = booking.getPassengerCount();
+        int seatDiff = newPassengerCount - currentBookedSeats;
+        if (classFlight.getAvailableSeats() < seatDiff) {
+            return BookingResponseDTO.builder()
+                .message("Failed to update booking. Not enough seats available in this class.")
+                .build();
+        }
+
+        // cek semua passenger ada
+        for (UUID passengerId : updateBookingDTO.getPassangerSeatList().stream().map(PassengerSeatDTO::getPassengerId).toList()) {
+            if (!passengerRepository.existsById(passengerId)) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Passenger with id " + passengerId + " not found.")
+                    .build();
+            }
+        }
+
+        // hapus kursi lama yang sudah dibooking
+        List<BookingPassenger> oldBookingPassengers = bookingPassengerRepository.findByBooking_Id(booking.getId());
+        for (BookingPassenger bp : oldBookingPassengers) {
+            Seat seat = bp.getPassenger().getSeatList().stream()
+                            .filter(s -> s.getClassFlight().getId() == classFlight.getId())
+                            .findFirst().orElse(null);
+            if (seat != null) {
+                seat.setBooked(false);
+                seat.setPassenger(null);
+                seatRepository.save(seat);
+
+                Passenger passenger = bp.getPassenger();
+                passenger.getSeatList().remove(seat);
+                passengerRepository.save(passenger);
+            }
+            bookingPassengerRepository.delete(bp);
+        }
+
+        // mark kursi baru
+        for (PassengerSeatDTO psd : updateBookingDTO.getPassangerSeatList()) {
+            Seat seat = seatRepository.findById(psd.getSeatId()).orElse(null);
+            Passenger passenger = passengerRepository.findById(psd.getPassengerId()).orElse(null);
+
+            if (seat == null) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Seat with id " + psd.getSeatId() + " not found.")
+                    .build();
+            }
+            if (seat.isBooked()) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Seat " + seat.getSeatCode() + " is already booked.")
+                    .build();
+            }
+
+            seat.setBooked(true);
+            seat.setPassenger(passenger);
+            seatRepository.save(seat);
+
+            passenger.getSeatList().add(seat);
+            passengerRepository.save(passenger);
+
+            BookingPassenger newBp = BookingPassenger.builder()
+                                        .booking(booking)
+                                        .passenger(passenger)
+                                        .build();
+            bookingPassengerRepository.save(newBp);
+        }
+
+        // update booking
+        booking.setClassFlight(classFlight);
+        booking.setEmail(updateBookingDTO.getContactEmail());
+        booking.setPhone(updateBookingDTO.getContactPhone());
+        booking.setPassengerCount(newPassengerCount);
+        booking.setTotalPrice(classFlight.getPrice() * newPassengerCount);
+
+        Booking updatedBooking = bookingRepository.save(booking);
+        return convertToBookingResponseDTO(updatedBooking, "Successfully updated booking with id " + booking.getId());
+    }
+
+    public BookingResponseDTO deleteBooking(String id) {
+        try {
+            Booking booking = bookingRepository.findById(id).orElse(null);
+            if (booking == null) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to delete booking. Booking with id " + id + " is not found.")
+                    .build();
+            }
+
+            if (!(booking.getStatus() == 1 || booking.getStatus() == 2)) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to delete booking. Booking is cancelled/rescheduled.")
+                    .build();
+            }
+
+            Flight flight = booking.getFlight();
+            if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to delete booking. Flight is already in air (flight must be scheduled/delayed to be deleted).")
+                    .build();
+            }
+
+            booking.setStatus(3);
+            booking.setDeleted(true);
+            bookingRepository.save(booking);
+
+            String message = "Successfully cancel booking with id " + booking.getId();
+            return convertToBookingResponseDTO(booking, message);
+
+        } catch (Exception e) {
+            e.printStackTrace(); 
+            return BookingResponseDTO.builder()
+                .message("Server error: " + e.getMessage())
+                .build();
+        }
+    }
+
+
+    public BookingStatisticsDTO generateBookingStatistics(int month, int year) {
+        LocalDateTime start = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime end = start.plusMonths(1).minusNanos(1);
+        
+        List<Booking> bookings = bookingRepository.findByCreatedAtBetween(start, end);
+
+        int totalRevenue = 0;
+        Map<String, Integer> mapFlightBookingCount = new HashMap<>();
+        
+        for (Booking booking: bookings) {
+            if (booking.getStatus() == 1 || booking.getStatus() == 2) {
+                String flightId = booking.getFlight().getId();
+                mapFlightBookingCount.put(flightId, mapFlightBookingCount.getOrDefault(flightId, 0) + 1);
+                totalRevenue += booking.getTotalPrice();
+            }
+        }
+
+        Optional<Map.Entry<String, Integer>> maxEntry = mapFlightBookingCount.entrySet()
+            .stream()
+            .max(Map.Entry.comparingByValue());
+
+        String mostBookedFlight = maxEntry
+            .map(Map.Entry::getKey)
+            .orElse("Tidak ada data");
+
+        int mostBookedFlightBookings = maxEntry
+            .map(Map.Entry::getValue)
+            .orElse(0);
+
+        return BookingStatisticsDTO.builder()
+                    .totalBooking(bookings.size()) // totalBooking (termasuk yg cancel)
+                    .totalRevenue(totalRevenue) // totalRevenue (hanya paid/unpaid)
+                    .topPerformanceFlight(mostBookedFlight)
+                    .topPerformanceFlightBookings(mostBookedFlightBookings)
+                    .month(start.getMonth().getDisplayName(TextStyle.FULL, Locale.of("en", "EN")))
+                    .build();
+    }
+
+    @Override
+    public BookingResponseDTO paymentCallback(String id) {
+        Booking booking = bookingRepository.findById(id).orElse(null);
+        if (booking == null) {
+            return BookingResponseDTO.builder().message("Failed to process payment callback. Booking with id " + id + " is not found.").build();
+        }
+        booking.setStatus(1); // set status to paid
+        Booking updatedBooking = bookingRepository.save(booking);
+        return convertToBookingResponseDTO(updatedBooking, "Payment callback processed successfully.");
+    }
+
+    @Override
+    public int getBookingCreatedTodayQty() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.atTime(LocalTime.MAX);
+
+        return bookingRepository.countByCreatedAtBetween(startOfDay, endOfDay);
+    }
+
+
+    private BookingResponseDTO convertToBookingResponseDTO(Booking booking) {
+        return convertToBookingResponseDTO(booking, "");
+    }
+
+    private BookingResponseDTO convertToBookingResponseDTO(Booking booking, String message) {
+        if (booking == null) {
+            return null;
+        }
+
+        List<BookingPassenger> bookingPassengers = bookingPassengerRepository.findByBooking_Id(booking.getId());
+        List<Passenger> passengers = bookingPassengers.stream().map(b -> b.getPassenger()).toList();
+        List<PassengerResponseDTO> passengerDtos = passengers.stream().map(p -> passengerService.convertToPassengerResponseDTO(p, "")).toList();
+
+        BookingResponseDTO bookingDto = BookingResponseDTO.builder()
+            .id(booking.getId())
+            .flightId(booking.getFlight().getId())
+            .originAirportCode(booking.getFlight().getOriginAirport().getCode())
+            .destinationAirportCode(booking.getFlight().getDestinationAirport().getCode())
+            .departureTime(booking.getFlight().getDepartureTime())
+            .arrivalTime(booking.getFlight().getArrivalTime())
+            .terminal(booking.getFlight().getTerminal())
+            .gate(booking.getFlight().getGate())
+            .classFlight(booking.getClassFlight().getClassType())
+            .contactEmail(booking.getEmail())
+            .contactPhone(booking.getPhone())
+            .passengerCount(booking.getPassengerCount())
+            .status(booking.getStatus())
+            .totalPrice(booking.getTotalPrice())
+            .passengerList(passengerDtos)
+            .message(message)
+            .createdAt(booking.getCreatedAt())
+            .updatedAt(booking.getUpdatedAt())
+            .build();
+        return bookingDto;
+    }
+}

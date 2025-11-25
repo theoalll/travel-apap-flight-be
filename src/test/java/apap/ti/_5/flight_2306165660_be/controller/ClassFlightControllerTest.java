@@ -1,10 +1,11 @@
 package apap.ti._5.flight_2306165660_be.controller;
 
-import apap.ti._5.flight_2306165660_be.dto.request.classFlight.AddClassFlightDTO;
-import apap.ti._5.flight_2306165660_be.dto.request.classFlight.UpdateClassFlightDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.BaseResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.response.ClassFlightResponseDTO;
-import apap.ti._5.flight_2306165660_be.service.ClassFlightService;
+import apap.ti._5.flight_2306165660_be.controller.flight.ClassFlightController;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.classFlight.AddClassFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.request.classFlight.UpdateClassFlightDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.ClassFlightResponseDTO;
+import apap.ti._5.flight_2306165660_be.service.flight.ClassFlightService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
