@@ -1,20 +1,27 @@
 package apap.ti._5.flight_2306165660_be.service.bill;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import apap.ti._5.flight_2306165660_be.dto.bill.external.BaseResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.bill.external.CustomerCouponDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.request.DeductSaldoDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerCouponDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
 
 @Service
 public class ExternalApiService {
@@ -53,17 +60,6 @@ public class ExternalApiService {
         return headers;
     }
 
-    // ======= GET SALDO CUSTOMER =======
-    public Float getCustomerSaldo() {
-        // try {
-            
-        // } catch (Exception e) {
-        //     // TODO: handle exception
-        // }
-        // return null;
-        return 100000f;
-    }
-
     // ======= GET PROMO FROM COUPONS =======
     public int getPromoFromCoupons(String couponCode) {
         try {
@@ -86,6 +82,63 @@ public class ExternalApiService {
         } catch (Exception e) {
             System.err.println("Error fetching coupon from vehicle BE for code " + couponCode + ": " + e.getMessage());
             return -1;
+        }
+    }
+
+    // ======== GET SALDO ==========
+    public Long getCustomerSaldo(UUID id) {
+        try {
+            String url = tourBeUrl + "/api/profile/customers/" + id;
+            HttpEntity<CustomerResponseDTO> entity = new HttpEntity<>(createHeaders());
+
+            ResponseEntity<BaseResponseDTO<CustomerResponseDTO>> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                entity,
+                new ParameterizedTypeReference<BaseResponseDTO<CustomerResponseDTO>>() {}
+            );
+
+            if (response.getBody() != null && response.getBody().getData() != null) {
+                return response.getBody().getData().getBalance();
+            }
+
+            System.err.println("Customer saldo response body is null for id: " + id);
+            return Long.valueOf(-1);
+        } catch (Exception e) {
+            System.err.println("Error fetching customer saldo from tour BE for id " + id + ": " + e.getMessage());
+            return Long.valueOf(-1);
+        }
+    }
+
+    public Long deductCustomerSaldo(UUID id, Long dBalance) {
+        try {
+            String url = tourBeUrl + "/api/profile/customers/" + id + "/balance";
+
+            DeductSaldoDTO dto = DeductSaldoDTO.builder()
+                .dBalance(0-dBalance)
+                .build();
+
+            HttpHeaders headers = createHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            HttpEntity<DeductSaldoDTO> entity = new HttpEntity<>(dto, headers);
+
+            ResponseEntity<BaseResponseDTO<CustomerResponseDTO>> response = restTemplate.exchange(
+                url,
+                HttpMethod.POST,
+                entity,
+                new ParameterizedTypeReference<BaseResponseDTO<CustomerResponseDTO>>() {}
+            );
+
+            if (response.getBody() != null && response.getBody().getData() != null) {
+                return response.getBody().getData().getBalance();
+            }
+
+            System.err.println("Customer saldo response body is null for id: " + id);
+            return Long.valueOf(-1);
+        } catch (Exception e) {
+            System.err.println("Error fetching customer saldo from tour BE for id " + id + ": " + e.getMessage());
+            return Long.valueOf(-1);
         }
     }
 
@@ -114,16 +167,37 @@ public class ExternalApiService {
         }
     }
 
-    public void callbackFlightPaymentStatus(String flightBookingId, int status) {
+    public void callbackPaymentStatus(String serviceName, String flightBookingId) {
         try {
-            String url = flightBeUrl + "/api/bookings/" + flightBookingId + "/payment-callback";
+            String url = "";
+
+            switch (serviceName) {
+                case "Flight":
+                    url = flightBeUrl + "/api/bookings/" + flightBookingId + "/payment-callback";
+                    break;
+                case "Accommodation":
+                    url = accommodationBeUrl + "/api/accommodations/bookings/" + flightBookingId + "/payment-callback";
+                    break;
+                case "Insurance":
+                    url = insuranceBeUrl + "/api/insurances/bookings/" + flightBookingId + "/payment-callback";
+                    break;
+                case "VehicleRental":
+                    url = vehicleBeUrl + "/api/vehicles/rentals/" + flightBookingId + "/payment-callback";
+                    break;
+                case "TourPackage":
+                    url = tourBeUrl + "/api/tours/bookings/" + flightBookingId + "/payment-callback";
+                    break;
+                default:
+                    break;
+            }
+
             HttpEntity<?> entity = new HttpEntity<>(createHeaders());
 
             restTemplate.exchange(
                 url,
                 HttpMethod.POST,
                 entity,
-                Void.class  
+                Void.class
             );
         } catch (Exception e) {
             System.err.println("Error sending payment status callback to flight BE for booking id " + flightBookingId + ": " + e.getMessage());
