@@ -28,7 +28,37 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   name: flight-config
-                  key: DATABASE_USERNAME
+                  key: PUBLIC_KEY_URL
+            - name: PUBLIC_KEY_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: flight-config
+                  key: EXTERNAL_FLIGHT_SERVICE_URL
+            - name: EXTERNAL_FLIGHT_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: flight-config
+                  key: EXTERNAL_ACCOMMODATION_SERVICE_URL
+            - name: EXTERNAL_ACCOMMODATION_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: flight-config
+                  key: EXTERNAL_INSURANCE_SERVICE_URL
+            - name: EXTERNAL_INSURANCE_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: flight-config
+                  key: EXTERNAL_VEHICLE_SERVICE_URL
+            - name: EXTERNAL_VEHICLE_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: flight-config
+                  key: EXTERNAL_TOUR_SERVICE_URL
+            - name: EXTERNAL_TOUR_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: flight-config
+                  key: EXTERNAL_TOUR_SERVICE_URL
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
