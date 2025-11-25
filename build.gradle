@@ -70,3 +70,11 @@ jacocoTestReport {
 test {
     finalizedBy jacocoTestReport
 }
+
+bootJar {
+	enabled = true
+}
+
+jar {
+	enabled = false
+}
