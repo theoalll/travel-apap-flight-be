@@ -56,9 +56,9 @@ deploy:
   script:
     - echo "Generating Kubernetes ConfigMap & Secret via printf..."
     - |
-      printf "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: flight-config\n  namespace: default\ndata:\n  DATABASE_URL_PROD: \"$DATABASE_URL_PROD\"\n  DATABASE_USERNAME: \"$DATABASE_USERNAME\"\n" > configmap.yaml
+      printf "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: flight-config\n  namespace: default\ndata:\n  DATABASE_URL_PROD: \"$DATABASE_URL_PROD\"\n  DATABASE_USERNAME: \"$DATABASE_USERNAME\"\n  PUBLIC_KEY_URL: \"$PUBLIC_KEY_URL\"\n  EXTERNAL_FLIGHT_SERVICE_URL: \"$EXTERNAL_FLIGHT_SERVICE_URL\"\n  EXTERNAL_ACCOMMODATION_SERVICE_URL: \"$EXTERNAL_ACCOMMODATION_SERVICE_URL\"\n  EXTERNAL_INSURANCE_SERVICE_URL: \"$EXTERNAL_INSURANCE_SERVICE_URL\"\n  EXTERNAL_VEHICLE_SERVICE_URL: \"$EXTERNAL_VEHICLE_SERVICE_URL\"\n  EXTERNAL_TOUR_SERVICE_URL: \"$EXTERNAL_TOUR_SERVICE_URL\"\n" > configmap.yaml
     - |
-      printf "apiVersion: v1\nkind: Secret\nmetadata:\n  name: flight-secret\n  namespace: default\ntype: Opaque\nstringData:\n  DATABASE_PASSWORD: \"$DATABASE_PASSWORD\"\n  JWT_SECRET_KEY: \"$JWT_SECRET_KEY\"\n  CORS_ALLOWED_ORIGINS: \"$CORS_ALLOWED_ORIGINS\"\n" PUBLIC_KEY_URL: \"$PUBLIC_KEY_URL\"\n" EXTERNAL_FLIGHT_SERVICE_URL: \"$EXTERNAL_FLIGHT_SERVICE_URL\"\n" EXTERNAL_ACCOMMODATION_SERVICE_URL: \"$EXTERNAL_ACCOMMODATION_SERVICE_URL\"\n" EXTERNAL_INSURANCE_SERVICE_URL: \"$EXTERNAL_INSURANCE_SERVICE_URL\"\n" EXTERNAL_VEHICLE_SERVICE_URL: \"$EXTERNAL_VEHICLE_SERVICE_URL\"\n" EXTERNAL_TOUR_SERVICE_URL: \"$EXTERNAL_TOUR_SERVICE_URL\"\n"> secret.yaml
+      printf "apiVersion: v1\nkind: Secret\nmetadata:\n  name: flight-secret\n  namespace: default\ntype: Opaque\nstringData:\n  DATABASE_PASSWORD: \"$DATABASE_PASSWORD\"\n  JWT_SECRET_KEY: \"$JWT_SECRET_KEY\"\n  CORS_ALLOWED_ORIGINS: \"$CORS_ALLOWED_ORIGINS\"\n" > secret.yaml
     - sed "s|REPLACE_ME_TAG|$IMAGE_TAG|g" k8s/deployment.yaml > deployment.yaml
     - echo "Creating -> deployment.yaml, configmap.yaml, secret.yaml, service.yaml, ingress.yaml"
     - ssh $EC2_USER@$EC2_HOST "mkdir -p ~/app/flight/k8s"
