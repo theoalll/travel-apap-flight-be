@@ -17,14 +17,13 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import apap.ti._5.flight_2306165660_be.dto.bill.external.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.request.DeductSaldoDTO;
-import apap.ti._5.flight_2306165660_be.dto.bill.external.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerCouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
 
 @Service
-public class ExternalApiService {
+public class ExternalApiService_Bill {
 
     @Autowired
     private RestTemplate restTemplate;
@@ -148,12 +147,19 @@ public class ExternalApiService {
             String url = flightBeUrl + "/api/bookings/" + flightBookingId;
             HttpEntity<?> entity = new HttpEntity<>(createHeaders());
 
+            System.out.println("=====================");
+            System.out.println("URL: " + url);
+            System.out.println("Request Headers: " + entity.getHeaders());
+            System.out.println("=====================");
+
             ResponseEntity<BaseResponseDTO<?>> response = restTemplate.exchange(
                 url,
                 HttpMethod.GET,
                 entity,
                 new ParameterizedTypeReference<BaseResponseDTO<?>>() {}
             );
+
+            System.out.println("Response from flight BE: " + response);
 
             if (response.getBody() != null && response.getBody().getData() != null) {
                 return true;

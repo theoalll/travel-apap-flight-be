@@ -17,7 +17,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class BillServiceImplementation implements BillService {
     private BillRepository billRepository;
-    private ExternalApiService externalApiService;
+    private ExternalApiService_Bill externalApiService;
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     public BillResponseDTO createBill(AddBillDTO addBillDTO){

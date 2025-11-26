@@ -14,6 +14,9 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import apap.ti._5.flight_2306165660_be.dto.flight.external.request.AddBillDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.external.response.BillResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.external.response.CustomerResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.helper.BookingStatisticsDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.helper.PassengerSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.AddBookingDTO;
@@ -44,8 +47,15 @@ public class BookingServiceImplementation implements BookingService {
     private SeatRepository seatRepository;
     private BookingPassengerRepository bookingPassengerRepository;
     private PassengerService passengerService;
+    private ExternalApiService externalApiService;
 
     public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
+        // validasi customer
+        // CustomerResponseDTO customer = externalApiService.getCustomerByEmail(addBookingDTO.getContactEmail());
+        // if (customer == null) {
+        //     return BookingResponseDTO.builder().message("Failed to create booking. Customer associated with this booking (" + addBookingDTO.getContactEmail() + " not found in profile Service.").build();
+        // }
+        
         // validasi flight
         Flight flight = flightRepository.findById(addBookingDTO.getFlightId()).orElse(null);
         if (flight == null) {
@@ -123,6 +133,8 @@ public class BookingServiceImplementation implements BookingService {
             .orElse(0);
         bookingId += String.format("%03d", maxNumber+1);
 
+        float totalPrice = classFlight.getPrice()*addBookingDTO.getPassengerCount();
+
         // buat booking
         Booking booking = Booking.builder()
                     .id(bookingId)
@@ -135,7 +147,21 @@ public class BookingServiceImplementation implements BookingService {
                     .totalPrice(classFlight.getPrice()*addBookingDTO.getPassengerCount())
                     .build();
         Booking bookingSaved = bookingRepository.save(booking);
+
+                AddBillDTO addBillDTO = AddBillDTO.builder()
+            // .customerId(customer.getId())
+            .customerId(UUID.randomUUID())
+            .serviceName("Flight")
+            .serviceReferenceId(bookingId)
+            .description("Payment for flight booking with id " +  bookingId)
+            .amount((long)totalPrice)
+            .build();
+        BillResponseDTO response = externalApiService.createBill(addBillDTO);
         
+        if (response == null) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Error creating bill for this booking.").build();
+        }
+
         // buat booking passenger
         for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
             Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);

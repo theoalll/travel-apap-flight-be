@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import apap.ti._5.flight_2306165660_be.dto.bill.external.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;
 import apap.ti._5.flight_2306165660_be.service.bill.BillService;
 import jakarta.validation.Valid;
@@ -162,7 +162,7 @@ public class BillController {
 
         BillResponseDTO billResponseDTO = billService.payBill(billId, couponCode);
 
-        if (billResponseDTO.getStatus() < 0) {
+        if (billResponseDTO.getId() == null) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
             baseResponseDTO.setMessage(billResponseDTO.getMessage());
             baseResponseDTO.setTimestamp(new Date());
