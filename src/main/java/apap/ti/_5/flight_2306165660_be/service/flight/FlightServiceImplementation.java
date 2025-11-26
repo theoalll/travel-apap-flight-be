@@ -25,7 +25,6 @@ import apap.ti._5.flight_2306165660_be.model.flight.Seat;
 import apap.ti._5.flight_2306165660_be.repository.flight.AirlineRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.AirplaneRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.BookingRepository;
-import apap.ti._5.flight_2306165660_be.repository.flight.ClassFlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.SeatRepository;
 import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;
@@ -294,6 +293,7 @@ public class FlightServiceImplementation implements FlightService {
 
         // handle ubah status
         flight.setStatus(5);
+        flight.setDeleted(true);
         flightRepository.save(flight);
 
         return convertToFlightResponseDTO(flight);
