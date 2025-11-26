@@ -90,10 +90,12 @@ public class AirplaneServiceImplementation implements AirplaneService {
     @Override
     public AirplaneResponseDTO updateAirplane(UpdateAirplaneDTO updateAirplaneDTO) {
         Airplane airplane = airplaneRepository.findById(updateAirplaneDTO.getId()).orElse(null);
-        if (airplane == null) return null; // <-- langsung stop di sini
+        if (airplane == null) return null;
 
         Airline airline = airlineRepository.findById(updateAirplaneDTO.getAirlineId()).orElse(null);
         if (airline == null) return null;
+
+        if (airplane.isDeleted()) return null;
 
         airplane = airplane.toBuilder()
             .id(updateAirplaneDTO.getId())
