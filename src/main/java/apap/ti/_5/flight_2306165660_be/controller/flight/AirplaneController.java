@@ -48,7 +48,7 @@ public class AirplaneController {
 
         List<AirplaneResponseDTO> filtered = airplanes.stream()
         .filter(a -> {
-            if (isActive == null) return true;
+            if (isActive == null) return a.getStatus().equalsIgnoreCase("Active");
             if (isActive.equalsIgnoreCase("y")) return a.getStatus().equalsIgnoreCase("Active");
             if (isActive.equalsIgnoreCase("n")) return a.getStatus().equalsIgnoreCase("Inactive");
             return true;

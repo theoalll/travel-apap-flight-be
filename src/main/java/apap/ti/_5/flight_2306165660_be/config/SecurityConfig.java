@@ -31,7 +31,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() 
                         
                         .requestMatchers("/api").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
-                        .requestMatchers("/api/airplanes/**").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE", "CUSTOMER")
+                        .requestMatchers("/api/airplanes/**").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
 
                         .requestMatchers("/api/flights/all").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE", "CUSTOMER")
                         .requestMatchers("/api/flights/*").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE", "CUSTOMER")
