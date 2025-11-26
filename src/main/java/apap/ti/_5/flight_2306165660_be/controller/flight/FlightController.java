@@ -61,17 +61,24 @@ public class FlightController {
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> getFlightsById(@PathVariable String id) {
         var baseResponseDTO = new BaseResponseDTO<FlightResponseDTO>();
 
-        FlightResponseDTO flights = flightService.getFlight(id);
-        if (flights.getFlightNumber() == null) {
+        FlightResponseDTO flight = flightService.getFlight(id);
+        if (flight.getFlightNumber() == null) {
             baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
-            baseResponseDTO.setMessage(flights.getMessage());
+            baseResponseDTO.setMessage(flight.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
         }
 
+        if (flight.isInactive()) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage("Flight selected is inactive, detailed info can not be displayed.");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
         baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setData(flights);
-        baseResponseDTO.setMessage(flights.getMessage());
+        baseResponseDTO.setData(flight);
+        baseResponseDTO.setMessage(flight.getMessage());
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }    
