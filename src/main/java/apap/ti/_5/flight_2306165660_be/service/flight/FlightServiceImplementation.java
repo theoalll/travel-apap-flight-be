@@ -232,9 +232,11 @@ public class FlightServiceImplementation implements FlightService {
         }
 
         // cek time validity
-        if (updateFlightDTO.getArrivalTime().isBefore(updateFlightDTO.getDepartureTime())) {
+        if (updateFlightDTO.getDepartureTime().isAfter(updateFlightDTO.getArrivalTime()) || updateFlightDTO.getDepartureTime() == updateFlightDTO.getArrivalTime()) {
             return FlightResponseDTO.builder().message("Failed to update flight. Departure time must be before arrival time.").build();
-
+        }
+        if (updateFlightDTO.getDepartureTime().isBefore(LocalDateTime.now())) {
+            return FlightResponseDTO.builder().message("Failed to update flight. Departure time must be later than current time.").build();
         }
         // handle ubah status delayed
         LocalDateTime departureOld = flight.getDepartureTime();
