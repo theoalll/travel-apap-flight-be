@@ -146,6 +146,12 @@ public class AirplaneServiceImplementation implements AirplaneService {
             return convertToAirplaneResponseDTO(airplane, message);
         }
 
+        for (Flight flight : flights) {
+            flight.setStatus(5);
+            flight.setDeleted(true);
+            flightRepository.save(flight);
+        }
+
         flightRepository.deleteAll(flights);
         airplaneRepository.delete(airplane);
 
