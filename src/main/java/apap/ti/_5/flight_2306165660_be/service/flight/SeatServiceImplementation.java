@@ -170,6 +170,10 @@ public class SeatServiceImplementation implements SeatService {
             return SeatResponseDTO.builder().message("Seat with id " + id + " is not found.").build();
         }
 
+        if (seat.getPassenger() != null) {
+            return SeatResponseDTO.builder().message("Failed to delete seat: Seat with id " + id + " is already booked.").build();
+        }
+
         seatRepository.delete(seat);
 
         return convertToSeatResponseDTO(seat, "Seat with id " + seat.getId() + " deleted successfully.");
