@@ -223,6 +223,10 @@ public class FlightServiceImplementation implements FlightService {
             return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is not found.").build();
         }
 
+        if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
+            return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is not scheduled/delayed.").build();
+        }
+
         if (flight.isDeleted()) {
             return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is deleted/cancelled.").build();
         }
