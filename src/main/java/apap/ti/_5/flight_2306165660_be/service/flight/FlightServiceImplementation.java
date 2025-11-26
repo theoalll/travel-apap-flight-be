@@ -242,9 +242,24 @@ public class FlightServiceImplementation implements FlightService {
         LocalDateTime departureOld = flight.getDepartureTime();
         LocalDateTime departureNew = updateFlightDTO.getDepartureTime();
 
-        if (departureNew.isAfter(departureOld)) {
+        if (flight.getStatus() == 1 && departureNew.isAfter(departureOld)) {
             flight.setStatus(4);
         }
+
+        // handle ubah status in flight
+        boolean flightIsScheduledOrDelayed = flight.getStatus() == 1 || flight.getStatus() == 4;
+        boolean nowIsAfterDepartureTime = LocalDateTime.now().isAfter(flight.getDepartureTime()) || LocalDateTime.now().isEqual(flight.getDepartureTime());
+        boolean isNowBeforeArrivalTime = LocalDateTime.now().isBefore(flight.getArrivalTime());
+        if (flightIsScheduledOrDelayed && nowIsAfterDepartureTime && isNowBeforeArrivalTime) {
+            flight.setStatus(2);
+        }
+
+        // handle ubah status finished
+        boolean flightIsInFlight = flight.getStatus() == 2;
+        boolean nowIsAfterArrivalTime = LocalDateTime.now().isAfter(flight.getArrivalTime()) || LocalDateTime.now().isEqual(flight.getArrivalTime());
+        if (flightIsInFlight && nowIsAfterArrivalTime) {
+            flight.setStatus(3);
+        }  
 
         flight = flight.toBuilder()
             .id(updateFlightDTO.getId())
