@@ -59,6 +59,44 @@ public class BillServiceImplementation implements BillService {
         for (Bill bill : bills) {
             billDtos.add(convertToBillResponseDTO(bill));
         }
+
+        String userRole = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
+
+        switch(userRole) {
+            case "CUSTOMER":
+                return null;
+            case "FLIGHT_AIRLINE":
+                if (!serviceName.equals("Flight")) {
+                    return null;
+                }
+                break;
+            case "ACCOMODATION_OWNER":
+                if (!serviceName.equals("Accommodation")) {
+                    return null;
+                }
+                break;
+            case "RENTAL_VENDOR":
+                if (!serviceName.equals("VehicleRental")) {
+                    return null;
+                }
+                break;
+            case "INSURANCE_PROVIDER":
+                if (!serviceName.equals("Insurance")) {
+                    return null;
+                }
+                break;
+            case "TOUR_PACKAGE_VENDOR":
+                if (!serviceName.equals("TourPackage")) {
+                    return null;
+                }
+                break;
+            case "SUPERADMIN":
+                // SUPERADMzIN can access all bills
+                break;
+            default:
+                return null;
+        }
+
         return billDtos;
     }
 
@@ -78,10 +116,10 @@ public class BillServiceImplementation implements BillService {
             return BillResponseDTO.builder().message("Bill with id " + billId + " not found").build();
         }
 
-        String customerRole = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
+        String userRole = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
         String serviceName = bill.getServiceName();
 
-        switch(customerRole) {
+        switch(userRole) {
             case "CUSTOMER":
                 UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
                 if (!bill.getCustomerId().equals(customerId)) {
@@ -89,27 +127,27 @@ public class BillServiceImplementation implements BillService {
                 }
                 break;
             case "FLIGHT_AIRLINE":
-                if (serviceName.equals("Flight")) {
+                if (!serviceName.equals("Flight")) {
                     return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
                 }
                 break;
             case "ACCOMODATION_OWNER":
-                if (serviceName.equals("Accommodation")) {
+                if (!serviceName.equals("Accommodation")) {
                     return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
                 }
                 break;
             case "RENTAL_VENDOR":
-                if (serviceName.equals("VehicleRental")) {
+                if (!serviceName.equals("VehicleRental")) {
                     return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
                 }
                 break;
             case "INSURANCE_PROVIDER":
-                if (serviceName.equals("Insurance")) {
+                if (!serviceName.equals("Insurance")) {
                     return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
                 }
                 break;
             case "TOUR_PACKAGE_VENDOR":
-                if (serviceName.equals("TourPackage")) {
+                if (!serviceName.equals("TourPackage")) {
                     return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
                 }
                 break;
@@ -117,7 +155,7 @@ public class BillServiceImplementation implements BillService {
                 // SUPERADMIN can access all bills
                 break;
             default:
-                return BillResponseDTO.builder().message("Unauthorized: Role " + customerRole + " cannot access bill details").build();
+                return BillResponseDTO.builder().message("Unauthorized: Role " + userRole + " cannot access bill details").build();
         }
 
         return convertToBillResponseDTO(bill);
