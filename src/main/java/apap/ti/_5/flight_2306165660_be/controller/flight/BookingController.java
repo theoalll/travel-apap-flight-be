@@ -132,6 +132,10 @@ public class BookingController {
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setData(booking);
         baseResponseDTO.setMessage(booking.getMessage());
+
+        if (booking.getStatus() == 3) {
+            baseResponseDTO.setMessage("WARNING: Booking is cancelled");
+        }
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
