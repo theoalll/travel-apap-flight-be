@@ -17,14 +17,13 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import apap.ti._5.flight_2306165660_be.dto.bill.external.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.request.DeductSaldoDTO;
-import apap.ti._5.flight_2306165660_be.dto.bill.external.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerCouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
 
 @Service
-public class ExternalApiService {
+public class ExternalApiService_Bill {
 
     @Autowired
     private RestTemplate restTemplate;
@@ -141,32 +140,7 @@ public class ExternalApiService {
             return Long.valueOf(-1);
         }
     }
-
-    // ======= FLIGHT SERVICE =======
-    public boolean getFlightBooking(String flightBookingId) {
-        try {
-            String url = flightBeUrl + "/api/bookings/" + flightBookingId;
-            HttpEntity<?> entity = new HttpEntity<>(createHeaders());
-
-            ResponseEntity<BaseResponseDTO<?>> response = restTemplate.exchange(
-                url,
-                HttpMethod.GET,
-                entity,
-                new ParameterizedTypeReference<BaseResponseDTO<?>>() {}
-            );
-
-            if (response.getBody() != null && response.getBody().getData() != null) {
-                return true;
-            }
-
-            System.err.println("Flight booking response body is null for userId: " + flightBookingId);
-            return false;
-        } catch (Exception e) {
-            System.err.println("Error fetching flight booking from BE for id " + flightBookingId + ": " + e.getMessage());
-            return false;
-        }
-    }
-
+    
     public void callbackPaymentStatus(String serviceName, String flightBookingId) {
         try {
             String url = "";

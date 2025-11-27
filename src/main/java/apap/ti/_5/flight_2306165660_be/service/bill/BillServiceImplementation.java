@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Sort;
 
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
@@ -17,36 +18,10 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class BillServiceImplementation implements BillService {
     private BillRepository billRepository;
-    private ExternalApiService externalApiService;
+    private ExternalApiService_Bill externalApiService;
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     public BillResponseDTO createBill(AddBillDTO addBillDTO){
-        String serviceName = addBillDTO.getServiceName();
-
-        // cek apakah tagihan exists
-        switch (serviceName) {
-            case "Flight":
-                boolean flightBookingExists = externalApiService.getFlightBooking(addBillDTO.getServiceReferenceId());
-                if (!flightBookingExists) {
-                    return new BillResponseDTO().builder().message("Flight booking with id " + addBillDTO.getServiceReferenceId() + " not found").build();
-                }
-                break;
-            case "Accommodation":
-                
-                break;
-            case "Insurance":
-                
-                break;
-            case "VehicleRental":
-                
-                break;
-            case "TourPackage":
-                
-                break;
-            default:
-                return new BillResponseDTO().builder().message("Service name is not valid").build();
-        }
-
         Bill bill = Bill.builder()
             .id(UUID.randomUUID())
             .customerId(addBillDTO.getCustomerId())
@@ -79,17 +54,65 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
-    public List<BillResponseDTO> getBillByServiceName(String serviceName){
-        List<Bill> bills = billRepository.findByServiceNameIgnoreCase(serviceName);
+    public List<BillResponseDTO> getBillByServiceName(String serviceName, Integer status, UUID customerId){
+        List<Bill> bills = billRepository.findAllByFilter(customerId, serviceName, status);
         List<BillResponseDTO> billDtos = new ArrayList<>();
         for (Bill bill : bills) {
             billDtos.add(convertToBillResponseDTO(bill));
         }
+
+        String userRole = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
+
+        switch(userRole) {
+            case "CUSTOMER":
+                return null;
+            case "FLIGHT_AIRLINE":
+                if (!serviceName.equals("Flight")) {
+                    return null;
+                }
+                break;
+            case "ACCOMODATION_OWNER":
+                if (!serviceName.equals("Accommodation")) {
+                    return null;
+                }
+                break;
+            case "RENTAL_VENDOR":
+                if (!serviceName.equals("VehicleRental")) {
+                    return null;
+                }
+                break;
+            case "INSURANCE_PROVIDER":
+                if (!serviceName.equals("Insurance")) {
+                    return null;
+                }
+                break;
+            case "TOUR_PACKAGE_VENDOR":
+                if (!serviceName.equals("TourPackage")) {
+                    return null;
+                }
+                break;
+            case "SUPERADMIN":
+                // SUPERADMzIN can access all bills
+                break;
+            default:
+                return null;
+        }
+
         return billDtos;
     }
 
-    public List<BillResponseDTO> getBillsByCustomerId(UUID customerId){
-        List<Bill> bills = billRepository.findByCustomerId(customerId);
+    @Override
+    public List<BillResponseDTO> getBillsByCustomerId(UUID customerId, Integer status, String sortBy, String sortDirection) {
+        String sortField = (sortBy == null || sortBy.isEmpty()) ? "createdDate" : sortBy;
+
+        Sort.Direction direction = (sortDirection != null && sortDirection.equalsIgnoreCase("asc")) 
+                                    ? Sort.Direction.ASC 
+                                    : Sort.Direction.DESC;
+
+        Sort sort = Sort.by(direction, sortField);
+
+        List<Bill> bills = billRepository.findByCustomerIdAndStatus(customerId, status, sort);
+
         List<BillResponseDTO> billDtos = new ArrayList<>();
         for (Bill bill : bills) {
             billDtos.add(convertToBillResponseDTO(bill));
@@ -99,37 +122,95 @@ public class BillServiceImplementation implements BillService {
 
     public BillResponseDTO getDetailBills(UUID billId){
         Bill bill = billRepository.findById(billId).orElse(null);
+
+        if (bill == null) {
+            return BillResponseDTO.builder().message("Bill with id " + billId + " not found").build();
+        }
+
+        String userRole = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
+        String serviceName = bill.getServiceName();
+
+        switch(userRole) {
+            case "CUSTOMER":
+                UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
+                if (!bill.getCustomerId().equals(customerId)) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated customer").build();
+                }
+                break;
+            case "FLIGHT_AIRLINE":
+                if (!serviceName.equals("Flight")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "ACCOMODATION_OWNER":
+                if (!serviceName.equals("Accommodation")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "RENTAL_VENDOR":
+                if (!serviceName.equals("VehicleRental")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "INSURANCE_PROVIDER":
+                if (!serviceName.equals("Insurance")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "TOUR_PACKAGE_VENDOR":
+                if (!serviceName.equals("TourPackage")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "SUPERADMIN":
+                // SUPERADMIN can access all bills
+                break;
+            default:
+                return BillResponseDTO.builder().message("Unauthorized: Role " + userRole + " cannot access bill details").build();
+        }
+
         return convertToBillResponseDTO(bill);
     }
 
     public BillResponseDTO payBill(UUID billId, String couponCode){
+        UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
+
+        if (customerId == null) {
+            return BillResponseDTO.builder().message("Unauthorized: Customer ID not found in JWT token").build();
+        }
+
+        Long saldo = externalApiService.getCustomerSaldo(customerId);
+        // Long saldo = 1000000L; // Hardcoded for testing purposes
+
         Bill bill = billRepository.findById(billId).orElse(null);
         if (bill == null) {
-            return new BillResponseDTO().builder().message("Bill with id " + billId + " not found").build();
+            return BillResponseDTO.builder().message("Bill with id " + billId + " not found").build();
         }
         if (bill.getStatus() == 1) {
             return convertToBillResponseDTO(bill, "Bill with id " + billId + " is already paid");
         }
 
-        UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
+        if (!bill.getCustomerId().equals(customerId)) {
+            return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated customer").build();
+        }
 
-        Long saldo = externalApiService.getCustomerSaldo(customerId);
         Long harga = bill.getAmount();
 
         if (couponCode != null && !couponCode.isEmpty()) {
             int percentOff = externalApiService.getPromoFromCoupons(couponCode);
+            // int percentOff = 0;
             if (percentOff < 0) {
-                return new BillResponseDTO().builder().message("Failed to retrieve coupon details").build();
+                return BillResponseDTO.builder().message("Failed to retrieve coupon details").build();
             }
             Long discountAmount = bill.getAmount() * percentOff / 100;
             harga -= discountAmount;
         }
 
         if (saldo < 0) {
-            return new BillResponseDTO().builder().message("Failed to retrieve customer saldo").build();
+            return BillResponseDTO.builder().message("Failed to retrieve customer saldo").build();
         }
         if (saldo < harga) {
-            return new BillResponseDTO().builder().message("Insufficient saldo to pay the bill").build();
+            return BillResponseDTO.builder().message("User balance insufficient, please Top Up balance").build();
         }
 
         externalApiService.deductCustomerSaldo(bill.getCustomerId(), (long) harga);
