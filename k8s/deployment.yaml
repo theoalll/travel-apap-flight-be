@@ -39,6 +39,11 @@ spec:
                 configMapKeyRef:
                   name: flight-config
                   key: EXTERNAL_FLIGHT_SERVICE_URL
+            - name: EXTERNAL_BILL_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: flight-config
+                  key: EXTERNAL_BILL_SERVICE_URL
             - name: EXTERNAL_ACCOMMODATION_SERVICE_URL
               valueFrom:
                 configMapKeyRef:
