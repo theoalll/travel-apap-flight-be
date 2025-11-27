@@ -26,7 +26,6 @@ import apap.ti._5.flight_2306165660_be.dto.flight.request.classFlight.AddClassFl
 import apap.ti._5.flight_2306165660_be.dto.flight.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.passenger.AddPassangerDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.AirplaneResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.flight.response.FlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.flight.Flight;
 import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
 import apap.ti._5.flight_2306165660_be.service.flight.AirlineService;

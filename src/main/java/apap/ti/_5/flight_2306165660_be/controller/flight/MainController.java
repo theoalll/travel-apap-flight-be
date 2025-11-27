@@ -2,20 +2,16 @@ package apap.ti._5.flight_2306165660_be.controller.flight;
 
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 
-import apap.ti._5.flight_2306165660_be.dto.flight.external.response.CustomerResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.helper.HomeDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.AirlineResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.flight.response.FlightResponseDTO;
 import apap.ti._5.flight_2306165660_be.security.jwt.AuthPrincipal;
 import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;
 import apap.ti._5.flight_2306165660_be.service.flight.AirlineService;

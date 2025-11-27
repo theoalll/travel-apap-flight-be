@@ -145,7 +145,7 @@ public class SeatController {
         try {
             SeatResponseDTO seat = seatService.deleteSeat(id);
 
-            if (seat == null) {
+            if (seat.getId() == null) {
                 baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
                 baseResponseDTO.setMessage(seat.getMessage());
                 baseResponseDTO.setTimestamp(new Date());
