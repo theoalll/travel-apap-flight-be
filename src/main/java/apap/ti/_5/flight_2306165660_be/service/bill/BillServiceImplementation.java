@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Sort;
 
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
@@ -53,8 +54,8 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
-    public List<BillResponseDTO> getBillByServiceName(String serviceName){
-        List<Bill> bills = billRepository.findByServiceNameIgnoreCase(serviceName);
+    public List<BillResponseDTO> getBillByServiceName(String serviceName, Integer status, UUID customerId){
+        List<Bill> bills = billRepository.findAllByFilter(customerId, serviceName, status);
         List<BillResponseDTO> billDtos = new ArrayList<>();
         for (Bill bill : bills) {
             billDtos.add(convertToBillResponseDTO(bill));
@@ -100,8 +101,18 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
-    public List<BillResponseDTO> getBillsByCustomerId(UUID customerId){
-        List<Bill> bills = billRepository.findByCustomerId(customerId);
+    @Override
+    public List<BillResponseDTO> getBillsByCustomerId(UUID customerId, Integer status, String sortBy, String sortDirection) {
+        String sortField = (sortBy == null || sortBy.isEmpty()) ? "createdDate" : sortBy;
+
+        Sort.Direction direction = (sortDirection != null && sortDirection.equalsIgnoreCase("asc")) 
+                                    ? Sort.Direction.ASC 
+                                    : Sort.Direction.DESC;
+
+        Sort sort = Sort.by(direction, sortField);
+
+        List<Bill> bills = billRepository.findByCustomerIdAndStatus(customerId, status, sort);
+
         List<BillResponseDTO> billDtos = new ArrayList<>();
         for (Bill bill : bills) {
             billDtos.add(convertToBillResponseDTO(bill));
