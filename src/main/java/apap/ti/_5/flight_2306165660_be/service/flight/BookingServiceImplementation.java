@@ -51,16 +51,16 @@ public class BookingServiceImplementation implements BookingService {
 
     public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
         // validasi customer
-        // CustomerResponseDTO customer = externalApiService.getCustomerByEmail(addBookingDTO.getContactEmail());
-        // if (customer == null) {
-        //     return BookingResponseDTO.builder().message("Failed to create booking. Customer associated with this booking (" + addBookingDTO.getContactEmail() + " not found in profile Service.").build();
-        // }
+        CustomerResponseDTO customer = externalApiService.getCustomerByEmail(addBookingDTO.getContactEmail());
+        if (customer == null) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Customer associated with this booking (" + addBookingDTO.getContactEmail() + " not found in profile Service.").build();
+        }
         
         // validasi flight
         Flight flight = flightRepository.findById(addBookingDTO.getFlightId()).orElse(null);
         if (flight == null) {
             return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " not found.").build();
-        } else if (flight.getStatus() != 1) {
+        } else if (! (flight.getStatus() == 1 || flight.getStatus() == 4)) { // scheduled or delayed, sesuai backlog 186
             return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " is not scheduled.").build();
         } else if (flight.isDeleted()) {
             return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " is cancelled/deleted.").build();
@@ -70,6 +70,10 @@ public class BookingServiceImplementation implements BookingService {
         ClassFlight classFlight = classFlightRepository.findById(addBookingDTO.getClassFlightId()).orElse(null);
         if (classFlight == null) {
             return BookingResponseDTO.builder().message("Failed to create booking. Flight class associated with this booking (" + addBookingDTO.getClassFlightId() + " not found.").build();
+        }
+
+        if (classFlight.getAvailableSeats() < addBookingDTO.getPassengerCount()) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Not enough available seats in class " + classFlight.getClassType() + ".").build();
         }
 
         // validasi jumlah passenger
