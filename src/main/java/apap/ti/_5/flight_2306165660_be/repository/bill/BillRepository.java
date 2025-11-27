@@ -26,14 +26,13 @@ public interface BillRepository extends JpaRepository<Bill, UUID> {
 
     @Query("SELECT b FROM Bill b WHERE " +
            "(:customerId IS NULL OR b.customerId = :customerId) AND " +
-           "(:serviceName IS NULL OR LOWER(b.serviceName) = LOWER(:serviceName)) AND " +
+           "(:serviceName IS NULL OR LOWER(b.serviceName) = LOWER(CAST(:serviceName AS String))) AND " +
            "(:status IS NULL OR b.status = :status)")
     List<Bill> findAllByFilter(
         @Param("customerId") UUID customerId, 
         @Param("serviceName") String serviceName, 
         @Param("status") Integer status
     );
-
     @Query("SELECT b FROM Bill b WHERE b.customerId = :customerId AND (:status IS NULL OR b.status = :status)")
     List<Bill> findByCustomerIdAndStatus(
         @Param("customerId") UUID customerId, 
