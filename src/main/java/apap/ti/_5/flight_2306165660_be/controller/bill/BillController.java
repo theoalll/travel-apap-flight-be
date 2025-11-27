@@ -108,7 +108,6 @@ public class BillController {
 
         var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
 
-        // UPDATE DI SINI: Teruskan parameter sortBy dan sortDirection ke service
         List<BillResponseDTO> bills = billService.getBillsByCustomerId(customerId, status, sortBy, sortDirection);
         
         if (bills.isEmpty()) {

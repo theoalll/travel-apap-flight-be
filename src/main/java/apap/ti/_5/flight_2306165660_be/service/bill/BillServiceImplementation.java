@@ -103,7 +103,7 @@ public class BillServiceImplementation implements BillService {
 
     @Override
     public List<BillResponseDTO> getBillsByCustomerId(UUID customerId, Integer status, String sortBy, String sortDirection) {
-        String sortField = (sortBy == null || sortBy.isEmpty()) ? "createdDate" : sortBy;
+        String sortField = (sortBy == null || sortBy.isEmpty()) ? "createdAt" : sortBy;
 
         Sort.Direction direction = (sortDirection != null && sortDirection.equalsIgnoreCase("asc")) 
                                     ? Sort.Direction.ASC 
