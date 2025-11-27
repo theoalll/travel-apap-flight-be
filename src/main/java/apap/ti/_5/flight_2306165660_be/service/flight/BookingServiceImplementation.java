@@ -121,6 +121,10 @@ public class BookingServiceImplementation implements BookingService {
             seat.getClassFlight().setAvailableSeats(available-1);
         }
 
+        if (classFlight.getAvailableSeats() < 0) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Not enough available seats in class " + classFlight.getClassType() + ".").build();
+        }
+
         // buat booking id
         String bookingId = "";
         bookingId += addBookingDTO.getFlightId();
