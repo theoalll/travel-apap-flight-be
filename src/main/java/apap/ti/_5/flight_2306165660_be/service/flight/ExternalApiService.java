@@ -61,11 +61,6 @@ public class ExternalApiService {
 
             HttpEntity<AddBillDTO> requestEntity = new HttpEntity<>(addBillDTO, headers);
 
-            // System.out.println("====================");
-            // System.out.println("Request Headers: " + requestEntity.getHeaders());
-            // System.out.println("Request Body: " + requestEntity.getBody());
-            // System.out.println("====================");
-
             ResponseEntity<BaseResponseDTO<BillResponseDTO>> response = restTemplate.exchange(
                 url,
                 HttpMethod.POST,

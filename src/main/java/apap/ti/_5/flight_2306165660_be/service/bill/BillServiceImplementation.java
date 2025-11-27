@@ -21,32 +21,6 @@ public class BillServiceImplementation implements BillService {
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     public BillResponseDTO createBill(AddBillDTO addBillDTO){
-        String serviceName = addBillDTO.getServiceName();
-
-        // cek apakah tagihan exists
-        switch (serviceName) {
-            case "Flight":
-                boolean flightBookingExists = externalApiService.getFlightBooking(addBillDTO.getServiceReferenceId());
-                if (!flightBookingExists) {
-                    return new BillResponseDTO().builder().message("Flight booking with id " + addBillDTO.getServiceReferenceId() + " not found").build();
-                }
-                break;
-            case "Accommodation":
-                
-                break;
-            case "Insurance":
-                
-                break;
-            case "VehicleRental":
-                
-                break;
-            case "TourPackage":
-                
-                break;
-            default:
-                return new BillResponseDTO().builder().message("Service name is not valid").build();
-        }
-
         Bill bill = Bill.builder()
             .id(UUID.randomUUID())
             .customerId(addBillDTO.getCustomerId())
@@ -103,6 +77,11 @@ public class BillServiceImplementation implements BillService {
     }
 
     public BillResponseDTO payBill(UUID billId, String couponCode){
+        UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
+
+        Long saldo = externalApiService.getCustomerSaldo(customerId);
+        // Long saldo = 1000000L; // Hardcoded for testing purposes
+
         Bill bill = billRepository.findById(billId).orElse(null);
         if (bill == null) {
             return new BillResponseDTO().builder().message("Bill with id " + billId + " not found").build();
@@ -111,13 +90,11 @@ public class BillServiceImplementation implements BillService {
             return convertToBillResponseDTO(bill, "Bill with id " + billId + " is already paid");
         }
 
-        UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
-
-        Long saldo = externalApiService.getCustomerSaldo(customerId);
         Long harga = bill.getAmount();
 
         if (couponCode != null && !couponCode.isEmpty()) {
             int percentOff = externalApiService.getPromoFromCoupons(couponCode);
+            // int percentOff = 0;
             if (percentOff < 0) {
                 return new BillResponseDTO().builder().message("Failed to retrieve coupon details").build();
             }

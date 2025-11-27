@@ -140,39 +140,7 @@ public class ExternalApiService_Bill {
             return Long.valueOf(-1);
         }
     }
-
-    // ======= FLIGHT SERVICE =======
-    public boolean getFlightBooking(String flightBookingId) {
-        try {
-            String url = flightBeUrl + "/api/bookings/" + flightBookingId;
-            HttpEntity<?> entity = new HttpEntity<>(createHeaders());
-
-            System.out.println("=====================");
-            System.out.println("URL: " + url);
-            System.out.println("Request Headers: " + entity.getHeaders());
-            System.out.println("=====================");
-
-            ResponseEntity<BaseResponseDTO<?>> response = restTemplate.exchange(
-                url,
-                HttpMethod.GET,
-                entity,
-                new ParameterizedTypeReference<BaseResponseDTO<?>>() {}
-            );
-
-            System.out.println("Response from flight BE: " + response);
-
-            if (response.getBody() != null && response.getBody().getData() != null) {
-                return true;
-            }
-
-            System.err.println("Flight booking response body is null for userId: " + flightBookingId);
-            return false;
-        } catch (Exception e) {
-            System.err.println("Error fetching flight booking from BE for id " + flightBookingId + ": " + e.getMessage());
-            return false;
-        }
-    }
-
+    
     public void callbackPaymentStatus(String serviceName, String flightBookingId) {
         try {
             String url = "";
