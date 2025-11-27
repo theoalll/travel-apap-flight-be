@@ -79,15 +79,23 @@ public class BillServiceImplementation implements BillService {
     public BillResponseDTO payBill(UUID billId, String couponCode){
         UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
 
+        if (customerId == null) {
+            return BillResponseDTO.builder().message("Unauthorized: Customer ID not found in JWT token").build();
+        }
+
         Long saldo = externalApiService.getCustomerSaldo(customerId);
         // Long saldo = 1000000L; // Hardcoded for testing purposes
 
         Bill bill = billRepository.findById(billId).orElse(null);
         if (bill == null) {
-            return new BillResponseDTO().builder().message("Bill with id " + billId + " not found").build();
+            return BillResponseDTO.builder().message("Bill with id " + billId + " not found").build();
         }
         if (bill.getStatus() == 1) {
             return convertToBillResponseDTO(bill, "Bill with id " + billId + " is already paid");
+        }
+
+        if (!bill.getCustomerId().equals(customerId)) {
+            return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated customer").build();
         }
 
         Long harga = bill.getAmount();
@@ -96,17 +104,17 @@ public class BillServiceImplementation implements BillService {
             int percentOff = externalApiService.getPromoFromCoupons(couponCode);
             // int percentOff = 0;
             if (percentOff < 0) {
-                return new BillResponseDTO().builder().message("Failed to retrieve coupon details").build();
+                return BillResponseDTO.builder().message("Failed to retrieve coupon details").build();
             }
             Long discountAmount = bill.getAmount() * percentOff / 100;
             harga -= discountAmount;
         }
 
         if (saldo < 0) {
-            return new BillResponseDTO().builder().message("Failed to retrieve customer saldo").build();
+            return BillResponseDTO.builder().message("Failed to retrieve customer saldo").build();
         }
         if (saldo < harga) {
-            return new BillResponseDTO().builder().message("Insufficient saldo to pay the bill").build();
+            return BillResponseDTO.builder().message("User balance insufficient, please Top Up balance").build();
         }
 
         externalApiService.deductCustomerSaldo(bill.getCustomerId(), (long) harga);
