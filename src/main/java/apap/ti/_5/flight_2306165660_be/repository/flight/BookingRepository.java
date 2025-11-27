@@ -15,4 +15,6 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
     List<Booking> findByCreatedAtBetween(LocalDateTime startOfMonth, LocalDateTime endOfMonth);
 
     int countByCreatedAtBetween(LocalDateTime start, LocalDateTime end);
+
+    int countByFlight_IdAndStatus(String flightId, int status);
 }

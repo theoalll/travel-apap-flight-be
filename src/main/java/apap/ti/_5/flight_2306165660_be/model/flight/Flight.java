@@ -77,7 +77,7 @@ public class Flight {
     @Column(name = "baggage_allowance", nullable = false)
     private int baggageAllowance;
 
-    @Column(name = "facilities", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "facilitieFlightResponseDTOs", nullable = false, columnDefinition = "TEXT")
     private String facilities;
 
     @Column(name = "status", nullable = false)

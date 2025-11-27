@@ -64,7 +64,7 @@ public class PassengerController {
 
         PassengerResponseDTO passenger = passengerService.createPassenger(addPassengerDTO);
 
-        if (passenger == null) {
+        if (passenger.getId() == null) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
             baseResponseDTO.setMessage(passenger.getMessage());
             baseResponseDTO.setTimestamp(new Date());
@@ -101,7 +101,7 @@ public class PassengerController {
 
         PassengerResponseDTO passenger = passengerService.updatePassenger(updatePassengerDTO);
 
-        if (passenger == null) {
+        if (passenger.getId() == null) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
             baseResponseDTO.setMessage(passenger.getMessage());
             baseResponseDTO.setTimestamp(new Date());

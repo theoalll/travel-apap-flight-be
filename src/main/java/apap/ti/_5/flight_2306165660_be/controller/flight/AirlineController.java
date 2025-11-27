@@ -27,7 +27,7 @@ public class AirlineController {
     public ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> getAllAirlines() {
         var baseResponseDTO = new BaseResponseDTO<List<AirlineResponseDTO>>();
 
-        List<AirlineResponseDTO> airlines = airlineService.getAllAirlines();
+        List<AirlineResponseDTO> airlines = airlineService.getActiveAirlines();
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setData(airlines);

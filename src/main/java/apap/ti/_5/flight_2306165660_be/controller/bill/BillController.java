@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import apap.ti._5.flight_2306165660_be.dto.bill.external.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;
 import apap.ti._5.flight_2306165660_be.service.bill.BillService;
 import jakarta.validation.Valid;
@@ -32,10 +32,14 @@ public class BillController {
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     @GetMapping("")
-    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getAllBills() {
+    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getAllBills(
+        @RequestParam(required = false) UUID customerId,
+        @RequestParam(required = false) String serviceName,
+        @RequestParam(required = false) Integer status
+    ) {
         var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
 
-        List<BillResponseDTO> bills = billService.getAllBills();
+        List<BillResponseDTO> bills = billService.getBillByServiceName(serviceName, status, customerId);
 
         if (bills.isEmpty()) {
             baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
@@ -87,7 +91,11 @@ public class BillController {
     }
 
     @GetMapping("/customer")
-    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getBillsByCustomerId() {
+    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getBillsByCustomerId(
+        @RequestParam(required = false) Integer status,
+        @RequestParam(required = false) String sortBy,
+        @RequestParam(required = false) String sortDirection
+    ) {
         UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
 
         if (customerId == null) {
@@ -100,13 +108,15 @@ public class BillController {
 
         var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
 
-        List<BillResponseDTO> bills = billService.getBillsByCustomerId(customerId);
+        // UPDATE DI SINI: Teruskan parameter sortBy dan sortDirection ke service
+        List<BillResponseDTO> bills = billService.getBillsByCustomerId(customerId, status, sortBy, sortDirection);
+        
         if (bills.isEmpty()) {
             baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
             baseResponseDTO.setData(bills);
             baseResponseDTO.setMessage("No bills found");
             baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND); // Atau OK tergantung spec
         }
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
@@ -117,10 +127,18 @@ public class BillController {
     }
 
     @GetMapping("/{serviceName}")
-    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getBillByServiceName(@PathVariable String serviceName) {
+    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getBillByServiceName(
+           @PathVariable String serviceName,
+           @RequestParam(required = false) Integer status,
+           @RequestParam(required = false) UUID customerId
+        ) {
         var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
-        List<BillResponseDTO> bills = billService.getBillByServiceName(serviceName);
-        if (bills.isEmpty()) {
+        List<BillResponseDTO> bills = billService.getBillByServiceName(
+            serviceName,
+            status,
+            customerId
+        );
+        if (bills == null || bills.isEmpty()) {
             baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
             baseResponseDTO.setData(bills);
             baseResponseDTO.setMessage("No bills found for service: " + serviceName);
@@ -162,7 +180,7 @@ public class BillController {
 
         BillResponseDTO billResponseDTO = billService.payBill(billId, couponCode);
 
-        if (billResponseDTO.getStatus() < 0) {
+        if (billResponseDTO.getId() == null) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
             baseResponseDTO.setMessage(billResponseDTO.getMessage());
             baseResponseDTO.setTimestamp(new Date());

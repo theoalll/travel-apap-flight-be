@@ -42,11 +42,14 @@ public class Airline {
     @ToString.Exclude
     @OneToMany(mappedBy = "airline", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Flight> flights;
+
+    private boolean isDeleted;
     
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        this.isDeleted = false;
     }
 
     @PreUpdate

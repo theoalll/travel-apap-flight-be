@@ -8,19 +8,19 @@ import org.springframework.stereotype.Service;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.AirlineResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.flight.Airline;
+import apap.ti._5.flight_2306165660_be.model.flight.Airplane;
 import apap.ti._5.flight_2306165660_be.model.flight.Flight;
 import apap.ti._5.flight_2306165660_be.repository.flight.AirlineRepository;
+import apap.ti._5.flight_2306165660_be.repository.flight.AirplaneRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
+import lombok.AllArgsConstructor;
 
 @Service
+@AllArgsConstructor
 public class AirlineServiceImplementation implements AirlineService {
     private AirlineRepository airlineRepository;
     private FlightRepository flightRepository;
-
-    public AirlineServiceImplementation(AirlineRepository airlineRepository, FlightRepository flightRepository) {
-        this.airlineRepository = airlineRepository;
-        this.flightRepository = flightRepository;
-    }
+    private AirplaneRepository airplaneRepository;
 
     @Override
     public AirlineResponseDTO createAirline(AddUpdateAirlineDTO addAirlineDTO) {
@@ -46,7 +46,7 @@ public class AirlineServiceImplementation implements AirlineService {
 
     @Override
     public List<AirlineResponseDTO> getActiveAirlines() {
-        List<Airline> allAirlines = airlineRepository.findAll();
+        List<Airline> allAirlines = airlineRepository.findByIsDeleted(false);
 
         return allAirlines.stream()
                 .map(airline -> convertToAirlineResponseDTO(airline))
@@ -75,7 +75,7 @@ public class AirlineServiceImplementation implements AirlineService {
         return convertToAirlineResponseDTO(airlineRepository.save(airline));
     }
 
-    @Override
+@Override
     public AirlineResponseDTO deleteAirline(String id) {
         Airline airline = airlineRepository.findById(id).orElse(null);
 
@@ -83,15 +83,32 @@ public class AirlineServiceImplementation implements AirlineService {
             return null;
         }
 
-        // hapus smeua flight
-        List<Flight> flights = flightRepository.findByAirline_Id(id);
+        // menghapus flight
+        List<Flight> flights = airline.getFlights();
+        
+        if (flights != null && !flights.isEmpty()) {
+            for (Flight flight : flights) {
+                flight.setDeleted(true);
+                flight.setStatus(5); 
+            }
+            flightRepository.saveAll(flights);
+        }
 
-        flightRepository.deleteAll(flights);
-        airlineRepository.delete(airline);
+        //  pesawat dianggap Inactive (isDeleted = TRUE)
+        List<Airplane> airplanes = airline.getAirplanes();
+
+        if (airplanes != null && !airplanes.isEmpty()) {
+            for (Airplane airplane : airplanes) {
+                airplane.setDeleted(true);
+            }
+            airplaneRepository.saveAll(airplanes);
+        }
+
+        airline.setDeleted(true);
+        airlineRepository.save(airline);
 
         return convertToAirlineResponseDTO(airline);
     }
-
     private AirlineResponseDTO convertToAirlineResponseDTO(Airline airline) {
         if (airline == null) {
             return null;

@@ -15,6 +15,7 @@ import apap.ti._5.flight_2306165660_be.dto.flight.request.flight.AddFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.flight.UpdateFlightDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.FlightResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.response.FlightScheduleReminderDTO;
 import apap.ti._5.flight_2306165660_be.service.flight.FlightService;
 
 import java.io.IOException;
@@ -22,8 +23,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import java.util.UUID;
 
 
 @RestController
@@ -61,17 +61,24 @@ public class FlightController {
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> getFlightsById(@PathVariable String id) {
         var baseResponseDTO = new BaseResponseDTO<FlightResponseDTO>();
 
-        FlightResponseDTO flights = flightService.getFlight(id);
-        if (flights.getFlightNumber() == null) {
+        FlightResponseDTO flight = flightService.getFlight(id);
+        if (flight.getFlightNumber() == null) {
             baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
-            baseResponseDTO.setMessage(flights.getMessage());
+            baseResponseDTO.setMessage(flight.getMessage());
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
         }
 
+        if (flight.isInactive()) {
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage("Flight selected is inactive, detailed info can not be displayed.");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
         baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setData(flights);
-        baseResponseDTO.setMessage(flights.getMessage());
+        baseResponseDTO.setData(flight);
+        baseResponseDTO.setMessage(flight.getMessage());
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }    
@@ -240,6 +247,28 @@ public class FlightController {
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @GetMapping("/reminder")
+    public ResponseEntity<BaseResponseDTO<List<FlightScheduleReminderDTO>>> getFlightReminder(
+        @RequestParam(required = true) Integer interval,
+        @RequestParam(required = false) UUID customerId
+    ) {
+        var baseResponseDTO = new BaseResponseDTO<List<FlightScheduleReminderDTO>>();
+        List<FlightScheduleReminderDTO> reminder = flightService.getFlightReminder(interval, customerId);
+
+        if (reminder.size() == 0) {
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("No upcoming flights found.");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setMessage("Upcoming flights retrieved successfully.");
+        baseResponseDTO.setTimestamp(new Date());
+        baseResponseDTO.setData(reminder);
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
 }
