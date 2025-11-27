@@ -170,7 +170,7 @@ public class Flight2306165660BeApplication {
 
 				char gate = (char) ('A' + random.nextInt(26));
 
-				AddFlightDTO dto = AddFlightDTO.builder()
+				AddFlightDTO dtoDeparture = AddFlightDTO.builder()
 					.airlineId(airlineId.get(i % airlineId.size()))
 					.airplaneId(airplaneId.get(i % airplaneId.size()))
 					.originAirportCode(originCode)
@@ -187,35 +187,33 @@ public class Flight2306165660BeApplication {
 					.gate("Gate " + gate + (i % 5 + 1))
 					.baggageAllowance(random.nextInt(10) + 1)
 					.facilities(facilities[random.nextInt(facilities.length)])
-					.status(i % 5 + 1)
+					.status(i % 4 + 1)
 					.build();
 
-				flightService.createFlight(dto);
-			}
+				flightService.createFlight(dtoDeparture);
 
-			// buat return flights
-			List<FlightResponseDTO> flightDtos = flightService.getAllFlights(null, null, null, null, null, null);
-			for (FlightResponseDTO flight: flightDtos) {
-				AddFlightDTO dto = AddFlightDTO.builder()
-					.airlineId(airlineId.get(random.nextInt(100) % airlineId.size()))
-					.airplaneId(airplaneId.get(random.nextInt(100) % airplaneId.size()))
-					.originAirportCode(flight.getDestinationAirport().getCode())
-					.originAirportName(flight.getDestinationAirport().getName())
-					.originAirportCity(flight.getDestinationAirport().getCity())
-					.originAirportCountry(flight.getDestinationAirport().getCountry())
-					.destinationAirportCode(flight.getOriginAirport().getCode())
-					.destinationAirportName(flight.getOriginAirport().getName())
-					.destinationAirportCity(flight.getOriginAirport().getCity())
-					.destinationAirportCountry(flight.getOriginAirport().getCountry())
-					.departureTime(time)
-					.arrivalTime(time.plusHours(random.nextInt(6) + 1))
-					.terminal("Terminal " + (random.nextInt(6) + 1) + (char) ('A' + random.nextInt(26)))
-					.gate("Gate " + (char) ('A' + random.nextInt(26)) + (random.nextInt(6) + 1))
+				//  return flight
+				AddFlightDTO dtoReturn = AddFlightDTO.builder()
+					.airlineId(airlineId.get(i % airlineId.size()))
+					.airplaneId(airplaneId.get(i % airplaneId.size()))
+					.originAirportCode(destCode)
+					.originAirportName(destName)
+					.originAirportCity(destCity)
+					.originAirportCountry(destCountry)
+					.destinationAirportCode(originCode)
+					.destinationAirportName(originName)
+					.destinationAirportCity(originCity)
+					.destinationAirportCountry(originCountry)
+					.departureTime(time.plusHours(24))
+					.arrivalTime(time.plusHours(random.nextInt(6) + 24))
+					.terminal("Terminal " + (i % 5 + 1) + gate)
+					.gate("Gate " + gate + (i % 5 + 1))
 					.baggageAllowance(random.nextInt(10) + 1)
 					.facilities(facilities[random.nextInt(facilities.length)])
-					.status(1)
+					.status(i % 4 + 1)
 					.build();
-				flightService.createFlight(dto);
+
+				flightService.createFlight(dtoReturn);
 			}
 
 			System.out.println("Dummy flights generation complete.");
