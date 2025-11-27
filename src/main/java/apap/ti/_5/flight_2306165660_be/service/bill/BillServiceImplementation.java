@@ -73,6 +73,53 @@ public class BillServiceImplementation implements BillService {
 
     public BillResponseDTO getDetailBills(UUID billId){
         Bill bill = billRepository.findById(billId).orElse(null);
+
+        if (bill == null) {
+            return BillResponseDTO.builder().message("Bill with id " + billId + " not found").build();
+        }
+
+        String customerRole = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
+        String serviceName = bill.getServiceName();
+
+        switch(customerRole) {
+            case "CUSTOMER":
+                UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
+                if (!bill.getCustomerId().equals(customerId)) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated customer").build();
+                }
+                break;
+            case "FLIGHT_AIRLINE":
+                if (serviceName.equals("Flight")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "ACCOMODATION_OWNER":
+                if (serviceName.equals("Accommodation")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "RENTAL_VENDOR":
+                if (serviceName.equals("VehicleRental")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "INSURANCE_PROVIDER":
+                if (serviceName.equals("Insurance")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "TOUR_PACKAGE_VENDOR":
+                if (serviceName.equals("TourPackage")) {
+                    return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated service provider").build();
+                }
+                break;
+            case "SUPERADMIN":
+                // SUPERADMIN can access all bills
+                break;
+            default:
+                return BillResponseDTO.builder().message("Unauthorized: Role " + customerRole + " cannot access bill details").build();
+        }
+
         return convertToBillResponseDTO(bill);
     }
 
