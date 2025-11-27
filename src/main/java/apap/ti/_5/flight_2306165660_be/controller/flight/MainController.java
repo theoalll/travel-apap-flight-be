@@ -62,8 +62,8 @@ public class MainController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @GetMapping("api/profile/customers/{id}")
-    public ResponseEntity<BaseResponseDTO<AuthPrincipal>> getCustomerById(@PathVariable UUID id) {
+    @GetMapping("/api/profile/customers")
+    public ResponseEntity<BaseResponseDTO<AuthPrincipal>> getCustomerById() {
         var baseResponseDTO = new BaseResponseDTO<AuthPrincipal>();
 
         if (SecurityContextHolder.getContext().getAuthentication() != null &&

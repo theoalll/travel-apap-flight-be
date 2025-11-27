@@ -1,5 +1,7 @@
 package apap.ti._5.flight_2306165660_be.service.flight;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -53,16 +55,24 @@ public class ExternalApiService {
 
     public BillResponseDTO createBill(AddBillDTO addBillDTO) {
         try{
-            // String url = billBeUrl + "/api/bill/create";
-            String url = "http://localhost:8080/api/bill/create";
-
             HttpHeaders headers = createHeaders();
             headers.set("Content-Type", "application/json");
+            headers.set("API-KEY", apiKey);
+
+            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            if (attributes != null) {
+                HttpServletRequest request = attributes.getRequest();
+                String authHeader = request.getHeader("Authorization");
+                
+                if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                    headers.set("Authorization", authHeader);
+                }
+            }
 
             HttpEntity<AddBillDTO> requestEntity = new HttpEntity<>(addBillDTO, headers);
 
             ResponseEntity<BaseResponseDTO<BillResponseDTO>> response = restTemplate.exchange(
-                url,
+                billBeUrl + "/api/bill/create",
                 HttpMethod.POST,
                 requestEntity,
                 new ParameterizedTypeReference<BaseResponseDTO<BillResponseDTO>>() {}
@@ -77,17 +87,17 @@ public class ExternalApiService {
 
     public CustomerResponseDTO getCustomerByEmail(String email) {
         try {
-            String url = tourBeUrl + "/api/customers?email=" + email;
-            HttpEntity<CustomerResponseDTO> entity = new HttpEntity<>(createHeaders());
+            String url = tourBeUrl + "/api/profile/customers?email=" + email;
+            HttpEntity<List<CustomerResponseDTO>> entity = new HttpEntity<>(createHeaders());
 
-            ResponseEntity<BaseResponseDTO<CustomerResponseDTO>> response = restTemplate.exchange(
+            ResponseEntity<BaseResponseDTO<List<CustomerResponseDTO>>> response = restTemplate.exchange(
                 url,
                 HttpMethod.GET,
                 entity,
-                new ParameterizedTypeReference<BaseResponseDTO<CustomerResponseDTO>>() {}
+                new ParameterizedTypeReference<BaseResponseDTO<List<CustomerResponseDTO>>>() {}
             );
 
-            return response.getBody().getData();
+            return response.getBody().getData().get(0);
         } catch (Exception e) {
             e.printStackTrace(); // handle errornya sesuai yang kalian mau 
             return null;
