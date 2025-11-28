@@ -249,8 +249,7 @@ public class BookingServiceImplementation implements BookingService {
 
         // cek ketersediaan kursi
         int currentBookedSeats = booking.getPassengerCount();
-        int seatDiff = newPassengerCount - currentBookedSeats;
-        if (classFlight.getAvailableSeats() < seatDiff) {
+        if (classFlight.getAvailableSeats() < currentBookedSeats) {
             return BookingResponseDTO.builder()
                 .message("Failed to update booking. Not enough seats available in this class.")
                 .build();
