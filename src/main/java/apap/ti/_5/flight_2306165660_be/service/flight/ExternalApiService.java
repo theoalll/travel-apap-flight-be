@@ -57,17 +57,6 @@ public class ExternalApiService {
         try{
             HttpHeaders headers = createHeaders();
             headers.set("Content-Type", "application/json");
-
-            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-            if (attributes != null) {
-                HttpServletRequest request = attributes.getRequest();
-                String authHeader = request.getHeader("Authorization");
-                
-                if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                    headers.set("Authorization", authHeader);
-                }
-            }
-
             HttpEntity<AddBillDTO> requestEntity = new HttpEntity<>(addBillDTO, headers);
 
             ResponseEntity<BaseResponseDTO<BillResponseDTO>> response = restTemplate.exchange(
