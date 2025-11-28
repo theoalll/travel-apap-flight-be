@@ -3,12 +3,9 @@ package apap.ti._5.flight_2306165660_be.service.flight;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.TextStyle;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -17,7 +14,8 @@ import org.springframework.stereotype.Service;
 import apap.ti._5.flight_2306165660_be.dto.flight.external.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.external.response.BillResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.external.response.CustomerResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.flight.helper.BookingStatisticsDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.BookingChartItemDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.BookingChartResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.helper.PassengerSeatDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.UpdateBookingDTO;
@@ -52,9 +50,6 @@ public class BookingServiceImplementation implements BookingService {
     public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
         // validasi customer
         CustomerResponseDTO customer = externalApiService.getCustomerByEmail(addBookingDTO.getContactEmail());
-
-        System.out.println(" ========= CUST ===========");
-        System.out.println(customer);
 
         if (customer == null) {
             return BookingResponseDTO.builder().message("Failed to create booking. Customer associated with this booking (" + addBookingDTO.getContactEmail() + " not found in profile Service.").build();
@@ -168,9 +163,24 @@ public class BookingServiceImplementation implements BookingService {
             .amount((long)totalPrice)
             .build();
         BillResponseDTO response = externalApiService.createBill(addBillDTO);
+
+        System.out.println(response);
         
-        if (response == null) {
-            return BookingResponseDTO.builder().message("Failed to create booking. Error creating bill for this booking.").build();
+        if (response.getId() == null) {
+            this.deleteBooking(bookingSaved.getId());
+
+            for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
+                int seatId = pair.getSeatId();
+                Seat seat = seatRepository.findById(seatId).orElse(null);
+                if (seat == null) {
+                    return BookingResponseDTO.builder().message("Failed to create booking. Seat selected is not found.").build();
+                } else if (seat.isBooked()) {
+                    seat.setBooked(false);
+                    seat.setPassenger(null);
+                    seatRepository.save(seat);
+                }
+            }
+            return BookingResponseDTO.builder().message("Failed to create booking. Error creating bill for this booking: " + response.getMessage()).build();
         }
 
         // buat booking passenger
@@ -249,8 +259,7 @@ public class BookingServiceImplementation implements BookingService {
 
         // cek ketersediaan kursi
         int currentBookedSeats = booking.getPassengerCount();
-        int seatDiff = newPassengerCount - currentBookedSeats;
-        if (classFlight.getAvailableSeats() < seatDiff) {
+        if (classFlight.getAvailableSeats() < currentBookedSeats) {
             return BookingResponseDTO.builder()
                 .message("Failed to update booking. Not enough seats available in this class.")
                 .build();
@@ -362,44 +371,58 @@ public class BookingServiceImplementation implements BookingService {
     }
 
 
-    public BookingStatisticsDTO generateBookingStatistics(int month, int year) {
+@Override
+    public BookingChartResponseDTO getBookingChartData(int month, int year) {
         LocalDateTime start = LocalDateTime.of(year, month, 1, 0, 0);
         LocalDateTime end = start.plusMonths(1).minusNanos(1);
-        
-        List<Booking> bookings = bookingRepository.findByCreatedAtBetween(start, end);
 
-        int totalRevenue = 0;
-        Map<String, Integer> mapFlightBookingCount = new HashMap<>();
-        
-        for (Booking booking: bookings) {
-            if (booking.getStatus() == 1 || booking.getStatus() == 2) {
-                String flightId = booking.getFlight().getId();
-                mapFlightBookingCount.put(flightId, mapFlightBookingCount.getOrDefault(flightId, 0) + 1);
-                totalRevenue += booking.getTotalPrice();
+        // Ambil raw data dari repository (Group by Flight)
+        List<Object[]> results = bookingRepository.findBookingStatisticsPerFlight(start, end);
+
+        List<BookingChartItemDTO> flightStats = new ArrayList<>();
+        long totalBookingsAll = 0;
+        double totalRevenueAll = 0;
+
+        for (Object[] row : results) {
+            Flight flight = (Flight) row[0];
+            Long count = (Long) row[1];
+            Double revenue = (Double) row[2]; // Sum totalPrice (float di DB, jadi double di JPQL sum)
+
+            if (revenue == null) revenue = 0.0;
+
+            flightStats.add(BookingChartItemDTO.builder()
+                .flightId(flight.getId())
+                .airlineName(flight.getAirline().getName())
+                .origin(flight.getOriginAirport().getCode())
+                .destination(flight.getDestinationAirport().getCode())
+                .totalBookings(count)
+                .totalRevenue(revenue)
+                .build());
+
+            totalBookingsAll += count;
+            totalRevenueAll += revenue;
+        }
+
+        // Cari Top Performer berdasarkan jumlah booking
+        String topPerformer = "No Data";
+        if (!flightStats.isEmpty()) {
+            BookingChartItemDTO top = flightStats.stream()
+                .max(Comparator.comparing(BookingChartItemDTO::getTotalBookings))
+                .orElse(null);
+            
+            if (top != null) {
+                topPerformer = top.getFlightId() + " (" + top.getOrigin() + "-" + top.getDestination() + ")";
             }
         }
 
-        Optional<Map.Entry<String, Integer>> maxEntry = mapFlightBookingCount.entrySet()
-            .stream()
-            .max(Map.Entry.comparingByValue());
-
-        String mostBookedFlight = maxEntry
-            .map(Map.Entry::getKey)
-            .orElse("Tidak ada data");
-
-        int mostBookedFlightBookings = maxEntry
-            .map(Map.Entry::getValue)
-            .orElse(0);
-
-        return BookingStatisticsDTO.builder()
-                    .totalBooking(bookings.size()) // totalBooking (termasuk yg cancel)
-                    .totalRevenue(totalRevenue) // totalRevenue (hanya paid/unpaid)
-                    .topPerformanceFlight(mostBookedFlight)
-                    .topPerformanceFlightBookings(mostBookedFlightBookings)
-                    .month(start.getMonth().getDisplayName(TextStyle.FULL, Locale.of("en", "EN")))
-                    .build();
+        return BookingChartResponseDTO.builder()
+            .flights(flightStats)
+            .summaryTotalBookings(totalBookingsAll)
+            .summaryTotalRevenue(totalRevenueAll)
+            .topPerformer(topPerformer)
+            .build();
     }
-
+    
     @Override
     public BookingResponseDTO paymentCallback(String id) {
         Booking booking = bookingRepository.findById(id).orElse(null);

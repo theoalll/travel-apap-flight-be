@@ -69,7 +69,7 @@ public class ExternalApiService {
             return response.getBody().getData();
         } catch (Exception e){
             e.printStackTrace(); // handle errornya sesuai yang kalian mau 
-            return null;
+            return BillResponseDTO.builder().message(e.getMessage()).build();
         }
     }
 

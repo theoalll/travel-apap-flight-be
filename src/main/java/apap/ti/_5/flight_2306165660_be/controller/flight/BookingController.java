@@ -3,7 +3,7 @@ package apap.ti._5.flight_2306165660_be.controller.flight;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import apap.ti._5.flight_2306165660_be.dto.flight.helper.BookingStatisticsDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.helper.BookingChartResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.AddBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.booking.UpdateBookingDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
@@ -213,28 +213,28 @@ public class BookingController {
     }
 
     @GetMapping("/statistics")
-    public ResponseEntity<BaseResponseDTO<BookingStatisticsDTO>> getBookingStatistics(
+    public ResponseEntity<BaseResponseDTO<BookingChartResponseDTO>> getBookingChart(
         @RequestParam int month,
         @RequestParam int year
     ) {
-        var baseResponseDTO = new BaseResponseDTO<BookingStatisticsDTO>();
+        var baseResponseDTO = new BaseResponseDTO<BookingChartResponseDTO>();
 
-        if (month < 1 || month > 12 || year < 2020 || year > 2100) {
+        if (month < 1 || month > 12 || year < 2000 || year > 2100) {
             baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
-            baseResponseDTO.setMessage("Month or year is not valid");
+            baseResponseDTO.setMessage("Invalid month or year parameter");
             baseResponseDTO.setTimestamp(new Date());
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
 
-        BookingStatisticsDTO stat = bookingService.generateBookingStatistics(month, year); 
+        BookingChartResponseDTO chartData = bookingService.getBookingChartData(month, year);
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setData(stat);
-        baseResponseDTO.setMessage("Statistics data retrieved successfully");
+        baseResponseDTO.setData(chartData);
+        baseResponseDTO.setMessage("Chart statistics retrieved successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
-    }
-    
+    }    
+
     @PostMapping("/{id}/payment-callback")
     public ResponseEntity<BaseResponseDTO<BookingResponseDTO>> paymentCallback(
         @PathVariable String id

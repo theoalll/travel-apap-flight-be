@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Sort;
 
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.request.UpdateBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
@@ -95,7 +96,7 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
-    public List<BillResponseDTO> getBillByServiceName(String serviceName, Integer status, UUID customerId, String sortBy, String sortDirection) {
+    public List<BillResponseDTO> getBill(String serviceName, Integer status, UUID customerId, String sortBy, String sortDirection) {
         List<Bill> bills = billRepository.findAllByFilter(customerId, serviceName, status);
         List<BillResponseDTO> billDtos = new ArrayList<>();
         for (Bill bill : bills) {
@@ -104,13 +105,10 @@ public class BillServiceImplementation implements BillService {
 
         String userRole = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
 
+        System.out.println(customerId);
+
         switch(userRole) {
             case "CUSTOMER":
-                System.out.println("MASUK SINI 1");
-                System.out.println("Customer ID: " + jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId());
-                System.out.println("Status: " + status);
-                System.out.println("Sort By: " + sortBy);
-                System.out.println("Sort Direction: " + sortDirection);
                 return getBillsByCustomerId(jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId(), status, sortBy, sortDirection);
             case "FLIGHT_AIRLINE":
                 if (!serviceName.equals("Flight")) {
@@ -149,7 +147,6 @@ public class BillServiceImplementation implements BillService {
 
     @Override
     public List<BillResponseDTO> getBillsByCustomerId(UUID customerId, Integer status, String sortBy, String sortDirection) {
-        System.out.println("MASUK SINI 2");
         String sortField = (sortBy == null || sortBy.isEmpty()) ? "createdDate" : sortBy;
 
         Sort.Direction direction = (sortDirection != null && sortDirection.equalsIgnoreCase("asc")) 
@@ -157,11 +154,6 @@ public class BillServiceImplementation implements BillService {
                                     : Sort.Direction.DESC;
 
         Sort sort = Sort.by(direction, sortField);
-
-        System.out.println("Customer ID: " + customerId);
-        System.out.println("Status: " + status);
-        System.out.println("Sort By: " + sortBy);
-        System.out.println("Sort Direction: " + sortDirection);
 
         List<Bill> bills = billRepository.findByCustomerIdAndStatus(customerId, status, sort);
 
@@ -251,12 +243,25 @@ public class BillServiceImplementation implements BillService {
         Long harga = bill.getAmount();
 
         if (couponCode != null && !couponCode.isEmpty()) {
-            int percentOff = externalApiService.getPromoFromCoupons(couponCode);
+            CouponDTO couponDTO = externalApiService.getPromoFromCoupons(couponCode);
+
+            if (couponDTO.getName() == null) {
+                return BillResponseDTO.builder().message("Error while using coupon: " + couponDTO.getMessage()).build();
+            }
+
+            int percentOff = couponDTO.getPercentOff();
+
             if (percentOff < 0) {
                 return BillResponseDTO.builder().message("Failed to retrieve coupon details").build();
             }
             Long discountAmount = bill.getAmount() * percentOff / 100;
             harga -= discountAmount;
+
+            bill = bill.toBuilder()
+                .amount(harga)
+                .updatedDate(java.time.LocalDateTime.now())
+                .build();
+            billRepository.save(bill);
         }
 
         if (saldo < 0) {
@@ -271,7 +276,11 @@ public class BillServiceImplementation implements BillService {
             return BillResponseDTO.builder().message("Failed to deduct customer saldo").build();
         }
         
-        this.callbackPayment(billId, harga, bill.getServiceName());
+        String callbackStatus = this.callbackPayment(billId, harga, bill.getServiceName());
+
+        if (!callbackStatus.equals("success")) {
+            return BillResponseDTO.builder().message("Failed to sent callback to service").build();
+        } 
 
         bill = bill.toBuilder()
             .status(1)
@@ -281,9 +290,9 @@ public class BillServiceImplementation implements BillService {
         return convertToBillResponseDTO(billRepository.save(bill), "Bill paid successfully");
     }
 
-    private void callbackPayment(UUID billId, float amount, String serviceName) {
+    private String callbackPayment(UUID billId, float amount, String serviceName) {
         Bill bill = billRepository.findById(billId).orElse(null);
-        externalApiService.callbackPaymentStatus(serviceName, bill.getServiceReferenceId());
+        return externalApiService.callbackPaymentStatus(serviceName, bill.getServiceReferenceId());
     }
 
     private BillResponseDTO convertToBillResponseDTO (Bill bill) {

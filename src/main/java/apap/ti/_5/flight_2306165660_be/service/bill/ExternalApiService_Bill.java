@@ -19,6 +19,8 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import apap.ti._5.flight_2306165660_be.dto.bill.external.BaseResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.request.UseCouponRequestDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerCouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.external.request.AddBillDTO;
@@ -66,27 +68,34 @@ public class ExternalApiService_Bill {
     }
 
     // ======= GET PROMO FROM COUPONS =======
-    public int getPromoFromCoupons(String couponCode) {
+    public CouponDTO getPromoFromCoupons(String couponCode) {
         try {
+            UseCouponRequestDTO useCouponRequestDTO = new UseCouponRequestDTO(couponCode);
+
+            HttpHeaders headers = createHeaders();
+            headers.set("Content-Type", "application/json");
+            HttpEntity<UseCouponRequestDTO> requestEntity = new HttpEntity<>(useCouponRequestDTO, headers);
+
             String url = vehicleBeUrl + "/api/loyalty/coupons/use";
-            HttpEntity<CustomerCouponDTO> entity = new HttpEntity<>(createHeaders());
 
             ResponseEntity<BaseResponseDTO<CustomerCouponDTO>> response = restTemplate.exchange(
                 url,
                 HttpMethod.POST,
-                entity,
+                requestEntity,
                 new ParameterizedTypeReference<BaseResponseDTO<CustomerCouponDTO>>() {}
             );
 
             if (response.getBody() != null && response.getBody().getData() != null) {
-                return response.getBody().getData().getCoupon().getPercentOff();
+                System.out.println("BERHASIL MENDAPATKAN COUPON");
+                System.out.println(response.getBody().getData().getCoupon());
+                return response.getBody().getData().getCoupon();
             }
 
             System.err.println("Coupon response body is null for couponCode: " + couponCode);
-            return -1;
+            return CouponDTO.builder().message("Coupon response body is null for couponCode: " + couponCode).build();
         } catch (Exception e) {
             System.err.println("Error fetching coupon from vehicle BE for code " + couponCode + ": " + e.getMessage());
-            return -1;
+            return CouponDTO.builder().message(e.getMessage()).build();
         }
     }
 
@@ -148,7 +157,7 @@ public class ExternalApiService_Bill {
         }
     }
     
-    public void callbackPaymentStatus(String serviceName, String flightBookingId) {
+    public String callbackPaymentStatus(String serviceName, String flightBookingId) {
         try {
             String url = "";
 
@@ -180,8 +189,12 @@ public class ExternalApiService_Bill {
                 entity,
                 Void.class
             );
+
+            return "success";
         } catch (Exception e) {
-            System.err.println("Error sending payment status callback to flight BE for booking id " + flightBookingId + ": " + e.getMessage());
+            String error = "Error sending payment status callback to flight BE for booking id " + flightBookingId + ": " + e.getMessage();
+            System.err.println(error);
+            return error;
         }
     }
 }
