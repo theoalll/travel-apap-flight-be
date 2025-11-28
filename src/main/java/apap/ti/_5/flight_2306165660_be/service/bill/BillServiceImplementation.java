@@ -95,7 +95,7 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
-    public List<BillResponseDTO> getBillByServiceName(String serviceName, Integer status, UUID customerId, String sortBy, String sortDirection) {
+    public List<BillResponseDTO> getBill(String serviceName, Integer status, UUID customerId, String sortBy, String sortDirection) {
         List<Bill> bills = billRepository.findAllByFilter(customerId, serviceName, status);
         List<BillResponseDTO> billDtos = new ArrayList<>();
         for (Bill bill : bills) {
@@ -103,6 +103,8 @@ public class BillServiceImplementation implements BillService {
         }
 
         String userRole = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
+
+        System.out.println(customerId);
 
         switch(userRole) {
             case "CUSTOMER":

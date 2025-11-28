@@ -163,9 +163,24 @@ public class BookingServiceImplementation implements BookingService {
             .amount((long)totalPrice)
             .build();
         BillResponseDTO response = externalApiService.createBill(addBillDTO);
+
+        System.out.println(response);
         
-        if (response == null) {
-            return BookingResponseDTO.builder().message("Failed to create booking. Error creating bill for this booking.").build();
+        if (response.getId() == null) {
+            this.deleteBooking(bookingSaved.getId());
+
+            for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
+                int seatId = pair.getSeatId();
+                Seat seat = seatRepository.findById(seatId).orElse(null);
+                if (seat == null) {
+                    return BookingResponseDTO.builder().message("Failed to create booking. Seat selected is not found.").build();
+                } else if (seat.isBooked()) {
+                    seat.setBooked(false);
+                    seat.setPassenger(null);
+                    seatRepository.save(seat);
+                }
+            }
+            return BookingResponseDTO.builder().message("Failed to create booking. Error creating bill for this booking: " + response.getMessage()).build();
         }
 
         // buat booking passenger

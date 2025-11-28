@@ -50,7 +50,7 @@ public class BillController {
         
         var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
 
-        List<BillResponseDTO> bills = billService.getBillByServiceName(serviceName, status, customerId, sortBy, sortDirection);
+        List<BillResponseDTO> bills = billService.getBill(serviceName, status, customerId, sortBy, sortDirection);
 
         if (bills == null || bills.isEmpty()) {
             baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
@@ -66,6 +66,69 @@ public class BillController {
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
+
+    @GetMapping("{serviceName}")
+    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getServiceBills(
+        @PathVariable String serviceName,
+        @RequestParam(required = false) UUID customerId,
+        @RequestParam(required = false) Integer status
+
+    ) {
+        System.out.println("MASUK SINI SERVICE");
+        System.out.println("Customer ID: " + customerId);
+        System.out.println("Service Name: " + serviceName);
+        System.out.println("Status: " + status);
+        
+        var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
+
+        List<BillResponseDTO> bills = billService.getBill(serviceName, status, customerId, null, null);
+
+        if (bills == null || bills.isEmpty()) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setData(bills);
+            baseResponseDTO.setMessage("No bills found");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(bills);
+        baseResponseDTO.setMessage("Bills data retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
+    @GetMapping("/customer")
+    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getCustomerBills(
+        @RequestParam(required = false) Integer status,
+        @RequestParam(required = false) String sortBy,
+        @RequestParam(required = false) String sortDirection
+
+    ) {
+        System.out.println("MASUK CUST");
+        System.out.println("Status: " + status);
+        System.out.println("Sort By: " + sortBy);
+        System.out.println("Sort Direction: " + sortDirection);
+        
+        var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
+
+        List<BillResponseDTO> bills = billService.getBill(null, status, null, sortBy, sortDirection);
+
+        if (bills == null || bills.isEmpty()) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setData(bills);
+            baseResponseDTO.setMessage("No bills found");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.OK.value());
+        baseResponseDTO.setData(bills);
+        baseResponseDTO.setMessage("Bills data retrieved successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
 
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<BillResponseDTO>> createBill(

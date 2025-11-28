@@ -16,7 +16,7 @@ public interface BillService {
 
     List<BillResponseDTO> getAllBills();
 
-    List<BillResponseDTO> getBillByServiceName(String serviceName, Integer status, UUID customerId, String sortBy, String sortDirection);
+    List<BillResponseDTO> getBill(String serviceName, Integer status, UUID customerId, String sortBy, String sortDirection);
 
     List<BillResponseDTO> getBillsByCustomerId(UUID customerId, Integer status, String sortBy, String sortDirection);
 
