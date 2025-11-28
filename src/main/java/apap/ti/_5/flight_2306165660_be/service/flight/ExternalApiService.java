@@ -57,7 +57,6 @@ public class ExternalApiService {
         try{
             HttpHeaders headers = createHeaders();
             headers.set("Content-Type", "application/json");
-            headers.set("API-KEY", apiKey);
 
             ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             if (attributes != null) {
