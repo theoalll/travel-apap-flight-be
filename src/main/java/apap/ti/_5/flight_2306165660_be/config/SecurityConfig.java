@@ -54,7 +54,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/bill").hasAnyRole("SUPERADMIN", "CUSTOMER", "FLIGHT_AIRLINE", "ACCOMODATION_OWNER", "RENTAL_VENDOR", "INSURANCE_PROVIDER", "TOUR_PACKAGE_VENDOR")
                         .requestMatchers("/api/bill/create").permitAll()
                         .requestMatchers("/api/bill/detail/*").permitAll()
-                        .requestMatchers("/api/bill/*").hasAnyRole("FLIGHT_AIRLINE", "ACCOMODATION_OWNER", "RENTAL_VENDOR", "INSURANCE_PROVIDER", "TOUR_PACKAGE_VENDOR")
+                        .requestMatchers("/api/bill/*").hasAnyRole("FLIGHT_AIRLINE", "ACCOMODATION_OWNER", "RENTAL_VENDOR", "INSURANCE_PROVIDER", "TOUR_PACKAGE_VENDOR", "CUSTOMER")
                         .requestMatchers("/api/bill/*/pay").hasAnyRole("CUSTOMER")
 
                         .requestMatchers("/api/profile/customers").authenticated()

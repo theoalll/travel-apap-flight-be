@@ -29,19 +29,28 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class BillController {
     private BillService billService;
-    private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     @GetMapping("")
     public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getAllBills(
         @RequestParam(required = false) UUID customerId,
         @RequestParam(required = false) String serviceName,
-        @RequestParam(required = false) Integer status
+        @RequestParam(required = false) Integer status,
+        @RequestParam(required = false) String sortBy,
+        @RequestParam(required = false) String sortDirection
+
     ) {
+        System.out.println("MASUK SINI 0");
+        System.out.println("Customer ID: " + customerId);
+        System.out.println("Service Name: " + serviceName);
+        System.out.println("Status: " + status);
+        System.out.println("Sort By: " + sortBy);
+        System.out.println("Sort Direction: " + sortDirection);
+        
         var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
 
-        List<BillResponseDTO> bills = billService.getBillByServiceName(serviceName, status, customerId);
+        List<BillResponseDTO> bills = billService.getBillByServiceName(serviceName, status, customerId, sortBy, sortDirection);
 
-        if (bills.isEmpty()) {
+        if (bills == null || bills.isEmpty()) {
             baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
             baseResponseDTO.setData(bills);
             baseResponseDTO.setMessage("No bills found");
@@ -88,68 +97,6 @@ public class BillController {
         baseResponseDTO.setMessage("Bill created successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
-    }
-
-    @GetMapping("/customer")
-    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getBillsByCustomerId(
-        @RequestParam(required = false) Integer status,
-        @RequestParam(required = false) String sortBy,
-        @RequestParam(required = false) String sortDirection
-    ) {
-        UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
-
-        if (customerId == null) {
-            var errorResponse = new BaseResponseDTO<List<BillResponseDTO>>();
-            errorResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
-            errorResponse.setMessage("Unauthorized: Customer ID not found in token");
-            errorResponse.setTimestamp(new Date());
-            return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
-        }
-
-        var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
-
-        List<BillResponseDTO> bills = billService.getBillsByCustomerId(customerId, status, sortBy, sortDirection);
-        
-        if (bills.isEmpty()) {
-            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
-            baseResponseDTO.setData(bills);
-            baseResponseDTO.setMessage("No bills found");
-            baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND); // Atau OK tergantung spec
-        }
-
-        baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setData(bills);
-        baseResponseDTO.setMessage("Bills data for customer " + customerId + " retrieved successfully");
-        baseResponseDTO.setTimestamp(new Date());
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
-    }
-
-    @GetMapping("/{serviceName}")
-    public ResponseEntity<BaseResponseDTO<List<BillResponseDTO>>> getBillByServiceName(
-           @PathVariable String serviceName,
-           @RequestParam(required = false) Integer status,
-           @RequestParam(required = false) UUID customerId
-        ) {
-        var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
-        List<BillResponseDTO> bills = billService.getBillByServiceName(
-            serviceName,
-            status,
-            customerId
-        );
-        if (bills == null || bills.isEmpty()) {
-            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
-            baseResponseDTO.setData(bills);
-            baseResponseDTO.setMessage("No bills found for service: " + serviceName);
-            baseResponseDTO.setTimestamp(new Date());
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
-        }
-
-        baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setData(bills);
-        baseResponseDTO.setMessage("Bills for service " + serviceName + " retrieved successfully");
-        baseResponseDTO.setTimestamp(new Date());
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
     @GetMapping("/details/{billId}")

@@ -43,6 +43,9 @@ public class ExternalApiService_Bill {
     @Value("${external.tour-service-url}")
     private String tourBeUrl;
 
+    @Value("${flight-be.app.coupon-api-key}")
+    private String couponApiKey;
+
     private HttpHeaders createHeaders() {
         HttpHeaders headers = new HttpHeaders();
 
@@ -54,6 +57,8 @@ public class ExternalApiService_Bill {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
                 headers.set("Authorization", authHeader);
             }
+
+            headers.set("API-KEY", couponApiKey);
         }
 
         return headers;
@@ -117,6 +122,8 @@ public class ExternalApiService_Bill {
                 .dBalance(0-dBalance)
                 .build();
 
+            System.out.println("Deduct Saldo DTO: " + dto);
+
             HttpHeaders headers = createHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
 
@@ -131,7 +138,7 @@ public class ExternalApiService_Bill {
 
             if (response.getBody() != null && response.getBody().getData() != null) {
                 return response.getBody().getData().getBalance();
-            }
+            } 
 
             System.err.println("Customer saldo response body is null for id: " + id);
             return Long.valueOf(-1);

@@ -23,6 +23,7 @@ flight-be:
         jwtSecret: ${JWT_SECRET_KEY}
         jwtExpirationMs: 86400000
         api-key: ${API_KEY}
+        coupon-api-key: ${COUPON_API_KEY}
 
 external:
     flight-service-url: ${EXTERNAL_FLIGHT_SERVICE_URL}
