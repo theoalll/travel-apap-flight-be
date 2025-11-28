@@ -106,11 +106,6 @@ public class BillServiceImplementation implements BillService {
 
         switch(userRole) {
             case "CUSTOMER":
-                System.out.println("MASUK SINI 1");
-                System.out.println("Customer ID: " + jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId());
-                System.out.println("Status: " + status);
-                System.out.println("Sort By: " + sortBy);
-                System.out.println("Sort Direction: " + sortDirection);
                 return getBillsByCustomerId(jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId(), status, sortBy, sortDirection);
             case "FLIGHT_AIRLINE":
                 if (!serviceName.equals("Flight")) {
@@ -149,7 +144,6 @@ public class BillServiceImplementation implements BillService {
 
     @Override
     public List<BillResponseDTO> getBillsByCustomerId(UUID customerId, Integer status, String sortBy, String sortDirection) {
-        System.out.println("MASUK SINI 2");
         String sortField = (sortBy == null || sortBy.isEmpty()) ? "createdDate" : sortBy;
 
         Sort.Direction direction = (sortDirection != null && sortDirection.equalsIgnoreCase("asc")) 
@@ -157,11 +151,6 @@ public class BillServiceImplementation implements BillService {
                                     : Sort.Direction.DESC;
 
         Sort sort = Sort.by(direction, sortField);
-
-        System.out.println("Customer ID: " + customerId);
-        System.out.println("Status: " + status);
-        System.out.println("Sort By: " + sortBy);
-        System.out.println("Sort Direction: " + sortDirection);
 
         List<Bill> bills = billRepository.findByCustomerIdAndStatus(customerId, status, sort);
 
@@ -271,7 +260,11 @@ public class BillServiceImplementation implements BillService {
             return BillResponseDTO.builder().message("Failed to deduct customer saldo").build();
         }
         
-        this.callbackPayment(billId, harga, bill.getServiceName());
+        String callbackStatus = this.callbackPayment(billId, harga, bill.getServiceName());
+
+        if (!callbackStatus.equals("success")) {
+            return BillResponseDTO.builder().message("Failed to sent callback to service").build();
+        } 
 
         bill = bill.toBuilder()
             .status(1)
@@ -281,9 +274,9 @@ public class BillServiceImplementation implements BillService {
         return convertToBillResponseDTO(billRepository.save(bill), "Bill paid successfully");
     }
 
-    private void callbackPayment(UUID billId, float amount, String serviceName) {
+    private String callbackPayment(UUID billId, float amount, String serviceName) {
         Bill bill = billRepository.findById(billId).orElse(null);
-        externalApiService.callbackPaymentStatus(serviceName, bill.getServiceReferenceId());
+        return externalApiService.callbackPaymentStatus(serviceName, bill.getServiceReferenceId());
     }
 
     private BillResponseDTO convertToBillResponseDTO (Bill bill) {

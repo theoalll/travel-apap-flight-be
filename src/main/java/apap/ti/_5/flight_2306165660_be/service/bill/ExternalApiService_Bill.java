@@ -148,7 +148,7 @@ public class ExternalApiService_Bill {
         }
     }
     
-    public void callbackPaymentStatus(String serviceName, String flightBookingId) {
+    public String callbackPaymentStatus(String serviceName, String flightBookingId) {
         try {
             String url = "";
 
@@ -180,8 +180,12 @@ public class ExternalApiService_Bill {
                 entity,
                 Void.class
             );
+
+            return "success";
         } catch (Exception e) {
-            System.err.println("Error sending payment status callback to flight BE for booking id " + flightBookingId + ": " + e.getMessage());
+            String error = "Error sending payment status callback to flight BE for booking id " + flightBookingId + ": " + e.getMessage();
+            System.err.println(error);
+            return error;
         }
     }
 }
