@@ -52,6 +52,10 @@ public class BookingServiceImplementation implements BookingService {
     public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
         // validasi customer
         CustomerResponseDTO customer = externalApiService.getCustomerByEmail(addBookingDTO.getContactEmail());
+
+        System.out.println(" ========= CUST ===========");
+        System.out.println(customer);
+
         if (customer == null) {
             return BookingResponseDTO.builder().message("Failed to create booking. Customer associated with this booking (" + addBookingDTO.getContactEmail() + " not found in profile Service.").build();
         }

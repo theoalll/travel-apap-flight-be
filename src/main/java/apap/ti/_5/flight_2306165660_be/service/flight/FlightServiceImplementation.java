@@ -166,8 +166,6 @@ public class FlightServiceImplementation implements FlightService {
 
         if ("true".equalsIgnoreCase(isInactive)) {
             flightStream = flightStream.filter(Flight::isDeleted);
-        } else {
-            flightStream = flightStream.filter(f -> !f.isDeleted());
         }
 
 
