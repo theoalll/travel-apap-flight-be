@@ -12,15 +12,16 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import apap.ti._5.flight_2306165660_be.dto.bill.external.BaseResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.bill.external.request.DeductSaldoDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerCouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.flight.external.request.AddBillDTO;
 
 @Service
 public class ExternalApiService_Bill {
@@ -72,7 +73,7 @@ public class ExternalApiService_Bill {
 
             ResponseEntity<BaseResponseDTO<CustomerCouponDTO>> response = restTemplate.exchange(
                 url,
-                HttpMethod.GET,
+                HttpMethod.POST,
                 entity,
                 new ParameterizedTypeReference<BaseResponseDTO<CustomerCouponDTO>>() {}
             );
@@ -118,20 +119,19 @@ public class ExternalApiService_Bill {
         try {
             String url = tourBeUrl + "/api/profile/customers/" + id + "/balance";
 
-            DeductSaldoDTO dto = DeductSaldoDTO.builder()
-                .dBalance(0-dBalance)
-                .build();
-
-            System.out.println("Deduct Saldo DTO: " + dto);
-
             HttpHeaders headers = createHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
+                        headers.set("Content-Type", "application/json");
+            
+            Long payload = 0-dBalance;
+            HttpEntity<Long> entity = new HttpEntity<>(payload, headers);
 
-            HttpEntity<DeductSaldoDTO> entity = new HttpEntity<>(dto, headers);
+            RestTemplate restTemplate = new RestTemplate();
+            restTemplate.setRequestFactory(new HttpComponentsClientHttpRequestFactory());
 
             ResponseEntity<BaseResponseDTO<CustomerResponseDTO>> response = restTemplate.exchange(
                 url,
-                HttpMethod.POST,
+                HttpMethod.PATCH,
                 entity,
                 new ParameterizedTypeReference<BaseResponseDTO<CustomerResponseDTO>>() {}
             );

@@ -267,7 +267,7 @@ public class Flight2306165660BeApplication {
 				for (int i = 0; i < numClasses; i++) {
 					String classType = classTypes[i % classTypes.length];
 					int seatCapacity = random.nextInt(20) + 20;
-					float price = (i + 1) * ((10+random.nextInt(5)) * 500000);
+					Long price = (long) ((i + 1) * ((5+random.nextInt(3)) * 500000));
 
 					AddClassFlightDTO dto = AddClassFlightDTO.builder()
 							.flightId(flight.getId())
