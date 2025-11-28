@@ -1,5 +1,6 @@
 package apap.ti._5.flight_2306165660_be.service.bill;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Sort;
 
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.request.UpdateBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
 import apap.ti._5.flight_2306165660_be.model.bill.Bill;
 import apap.ti._5.flight_2306165660_be.repository.bill.BillRepository;
@@ -22,6 +24,13 @@ public class BillServiceImplementation implements BillService {
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     public BillResponseDTO createBill(AddBillDTO addBillDTO){
+        // cek service name
+        String serviceName = addBillDTO.getServiceName();
+        String[] validServiceNames = {"Flight", "Accommodation", "VehicleRental", "Insurance", "TourPackage"};
+        if (!java.util.Arrays.asList(validServiceNames).contains(serviceName)) {
+            return BillResponseDTO.builder().message("Invalid service name: " + serviceName).build();
+        }
+
         Bill bill = Bill.builder()
             .id(UUID.randomUUID())
             .customerId(addBillDTO.getCustomerId())
@@ -34,6 +43,38 @@ public class BillServiceImplementation implements BillService {
         bill = billRepository.save(bill);
 
         return convertToBillResponseDTO(bill, "Bill created successfully");
+    }
+
+    public BillResponseDTO updateBill(UUID billId, UpdateBillDTO updateBillDTO){
+        Bill bill = billRepository.findById(billId).orElse(null);
+        
+        // cek bill ada atau tidak
+        if (bill == null) {
+            return null;
+        }
+
+        // cek status bill
+        if (bill.getStatus() == 1) {
+            return BillResponseDTO.builder().message("Cannot update paid bill with id " + billId).build();
+        }
+
+        // cek service name
+        String serviceName = updateBillDTO.getServiceName();
+        String[] validServiceNames = {"Flight", "Accommodation", "VehicleRental", "Insurance", "TourPackage"};
+        if (!java.util.Arrays.asList(validServiceNames).contains(serviceName)) {
+            return BillResponseDTO.builder().message("Invalid service name: " + serviceName).build();
+        }
+
+        Bill updatedBill = bill.toBuilder()
+            .customerId(updateBillDTO.getCustomerId())
+            .serviceName(updateBillDTO.getServiceName())
+            .serviceReferenceId(updateBillDTO.getServiceReferenceId())
+            .amount(updateBillDTO.getAmount())
+            .updatedDate(LocalDateTime.now())
+            .build();
+        updatedBill = billRepository.save(updatedBill);
+
+        return convertToBillResponseDTO(updatedBill, "Bill updated successfully");
     }
 
     public List<BillResponseDTO> getAllUnpaidBills(){

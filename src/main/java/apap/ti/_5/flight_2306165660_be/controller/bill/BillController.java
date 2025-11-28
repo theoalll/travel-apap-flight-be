@@ -17,12 +17,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.request.UpdateBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
-import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;
 import apap.ti._5.flight_2306165660_be.service.bill.BillService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 @RestController
 @RequestMapping("/api/bill")
@@ -121,8 +123,9 @@ public class BillController {
     @PostMapping("{billId}/pay")
     public ResponseEntity<BaseResponseDTO<BillResponseDTO>> payBill(
         @PathVariable UUID billId,
-        @RequestParam(required = false) String couponCode) {
-    var baseResponseDTO = new BaseResponseDTO<BillResponseDTO>();
+        @RequestParam(required = false) String couponCode
+    ) {
+        var baseResponseDTO = new BaseResponseDTO<BillResponseDTO>();
 
         BillResponseDTO billResponseDTO = billService.payBill(billId, couponCode);
 
@@ -138,5 +141,47 @@ public class BillController {
         baseResponseDTO.setMessage("Bill payment processed successfully");
         baseResponseDTO.setTimestamp(new Date());
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+    }
+
+    @PutMapping("update/{billId}")
+    public ResponseEntity<BaseResponseDTO<BillResponseDTO>> updateBill(
+        @PathVariable UUID billId, 
+        @Valid @RequestBody UpdateBillDTO updateBillDto,
+        BindingResult bindingResult
+    ) {
+        var baseResponseDTO = new BaseResponseDTO<BillResponseDTO>();
+
+        if (bindingResult.hasFieldErrors()) {
+            StringBuilder errorMessages = new StringBuilder();
+            for (var error : bindingResult.getFieldErrors()) {
+                errorMessages.append(error.getDefaultMessage()).append("; ");
+            }
+            baseResponseDTO.setStatus(HttpStatus.BAD_REQUEST.value());
+            baseResponseDTO.setMessage("Validation errors: " + errorMessages.toString());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
+        }
+
+        BillResponseDTO updatedBill = billService.updateBill(billId, updateBillDto);
+
+        if (updatedBill == null) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage("Bill with id " + billId + " not found");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+
+        if (updatedBill.getId() == null) {
+            baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+            baseResponseDTO.setMessage(updatedBill.getMessage());
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+        baseResponseDTO.setStatus(HttpStatus.CREATED.value());
+        baseResponseDTO.setData(updatedBill);
+        baseResponseDTO.setMessage("Bill updated successfully");
+        baseResponseDTO.setTimestamp(new Date());
+        return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 }
