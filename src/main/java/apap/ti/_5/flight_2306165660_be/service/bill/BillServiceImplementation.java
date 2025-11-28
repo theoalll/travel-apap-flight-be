@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Sort;
 
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.request.AddBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.request.UpdateBillDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.response.BillResponseDTO;
@@ -242,12 +243,25 @@ public class BillServiceImplementation implements BillService {
         Long harga = bill.getAmount();
 
         if (couponCode != null && !couponCode.isEmpty()) {
-            int percentOff = externalApiService.getPromoFromCoupons(couponCode);
+            CouponDTO couponDTO = externalApiService.getPromoFromCoupons(couponCode);
+
+            if (couponDTO.getName() == null) {
+                return BillResponseDTO.builder().message("Error while using coupon: " + couponDTO.getMessage()).build();
+            }
+
+            int percentOff = couponDTO.getPercentOff();
+
             if (percentOff < 0) {
                 return BillResponseDTO.builder().message("Failed to retrieve coupon details").build();
             }
             Long discountAmount = bill.getAmount() * percentOff / 100;
             harga -= discountAmount;
+
+            bill = bill.toBuilder()
+                .amount(harga)
+                .updatedDate(java.time.LocalDateTime.now())
+                .build();
+            billRepository.save(bill);
         }
 
         if (saldo < 0) {
