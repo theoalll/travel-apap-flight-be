@@ -129,14 +129,7 @@ public class Flight2306165660BeApplication {
 				"USB Charging Port", "Window Seat"
 			};
 
-			LocalDateTime time = LocalDateTime.of(
-				2025,
-				random.nextInt(11) + 1,
-				random.nextInt(28) + 1,
-				random.nextInt(12),
-				random.nextInt(60),
-				random.nextInt(60)
-			);
+			LocalDateTime time = LocalDateTime.now();
 
 			for (int i = 0; i < 15; i++) {
 				JsonNode originNode;
@@ -180,8 +173,8 @@ public class Flight2306165660BeApplication {
 					.destinationAirportName(destName)
 					.destinationAirportCity(destCity)
 					.destinationAirportCountry(destCountry)
-					.departureTime(time)
-					.arrivalTime(time.plusHours(random.nextInt(6) + 1))
+					.departureTime(time.plusHours(random.nextInt(6) + 1))
+					.arrivalTime(time.plusHours(random.nextInt(6) + 2))
 					.terminal("Terminal " + (i % 5 + 1) + gate)
 					.gate("Gate " + gate + (i % 5 + 1))
 					.baggageAllowance(random.nextInt(10) + 1)
@@ -203,8 +196,8 @@ public class Flight2306165660BeApplication {
 					.destinationAirportName(originName)
 					.destinationAirportCity(originCity)
 					.destinationAirportCountry(originCountry)
-					.departureTime(time.plusHours(24))
-					.arrivalTime(time.plusHours(random.nextInt(6) + 24))
+					.departureTime(time.plusHours(random.nextInt(6) + 24))
+					.arrivalTime(time.plusHours(random.nextInt(6) + 26))
 					.terminal("Terminal " + (i % 5 + 1) + gate)
 					.gate("Gate " + gate + (i % 5 + 1))
 					.baggageAllowance(random.nextInt(10) + 1)

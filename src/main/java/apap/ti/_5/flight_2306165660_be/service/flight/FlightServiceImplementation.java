@@ -63,6 +63,9 @@ public class FlightServiceImplementation implements FlightService {
                 .message("Failed to create flight. Departure time must be before arrival time.")
                 .build();
         }
+        if (depart.isBefore(LocalDateTime.now())) {
+            return FlightResponseDTO.builder().message("Failed to create flight. Departure time must be in the future.").build();
+        }
 
         // cek airport
         String originAirportId = addFlightDTO.getOriginAirportCode();
