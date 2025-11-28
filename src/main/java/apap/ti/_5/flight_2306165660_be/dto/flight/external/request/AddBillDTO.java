@@ -19,7 +19,7 @@ public class AddBillDTO {
     private UUID customerId;
 
     @NotBlank(message = "Service name is required")
-    private String serviceName;
+    private String serviceName; // "Flight", "Accommodation", "Insurance", "VehicleRental", "TourPackage"
 
     @NotBlank(message = "Service reference id is required")
     private String serviceReferenceId;

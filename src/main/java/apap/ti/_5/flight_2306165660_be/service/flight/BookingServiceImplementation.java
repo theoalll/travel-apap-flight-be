@@ -156,9 +156,8 @@ public class BookingServiceImplementation implements BookingService {
                     .build();
         Booking bookingSaved = bookingRepository.save(booking);
 
-                AddBillDTO addBillDTO = AddBillDTO.builder()
-            // .customerId(customer.getId())
-            .customerId(UUID.randomUUID())
+        AddBillDTO addBillDTO = AddBillDTO.builder()
+            .customerId(customer.getId())
             .serviceName("Flight")
             .serviceReferenceId(bookingId)
             .description("Payment for flight booking with id " +  bookingId)
