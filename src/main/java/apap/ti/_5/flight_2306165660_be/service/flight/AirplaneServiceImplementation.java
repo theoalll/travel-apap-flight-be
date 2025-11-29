@@ -39,9 +39,12 @@ public class AirplaneServiceImplementation implements AirplaneService {
             airplaneId = airplaneIdGenerator(addAirplaneDTO.getAirlineId());
         } while (airplaneId!= null && airplaneRepository.existsById(airplaneId));
 
-        if (airplaneId == null) return AirplaneResponseDTO.builder().message("Failed to create airplane. Airline id is null.").build();
+        if (airplaneId == null) return AirplaneResponseDTO.builder().message("Failed to create airplane. AirplaneId generation is failed.").build();
 
-        Airline airline = airlineRepository.findById(airplaneId).orElse(null);
+        String airlineId = addAirplaneDTO.getAirlineId();
+        if (airlineId == null) return AirplaneResponseDTO.builder().message("Failed to create airplane. Airline id is null.").build();
+
+        Airline airline = airlineRepository.findById(airlineId).orElse(null);
         if (airline == null) return AirplaneResponseDTO.builder().message("Failed to create airplane. Airline not found.").build();
         
         Airplane airplane = Airplane.builder()
