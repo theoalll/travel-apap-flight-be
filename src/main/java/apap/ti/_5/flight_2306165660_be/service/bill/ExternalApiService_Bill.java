@@ -23,7 +23,7 @@ import apap.ti._5.flight_2306165660_be.dto.bill.external.request.UseCouponReques
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerCouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.bill.external.response.OrderedPlanDetailResponseDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.PolicyResponseDTO;
 
 @Service
 public class ExternalApiService_Bill {
@@ -158,27 +158,27 @@ public class ExternalApiService_Bill {
     }
 
     // CEK ORDERED PLAN STATUS
-    public OrderedPlanDetailResponseDTO getOrderedPlanDetail(String orderedPlanId) {
+    public PolicyResponseDTO getPolicy(String policyId) {
         try {
-            String url = insuranceBeUrl + "/api/ordered-plans/" + orderedPlanId;
-            HttpEntity<OrderedPlanDetailResponseDTO> entity = new HttpEntity<>(createHeaders());
+            String url = insuranceBeUrl + "/api/policies/" + policyId;
+            HttpEntity<PolicyResponseDTO> entity = new HttpEntity<>(createHeaders());
 
-            ResponseEntity<BaseResponseDTO<OrderedPlanDetailResponseDTO>> response = restTemplate.exchange(
+            ResponseEntity<BaseResponseDTO<PolicyResponseDTO>> response = restTemplate.exchange(
                 url,
                 HttpMethod.GET,
                 entity,
-                new ParameterizedTypeReference<BaseResponseDTO<OrderedPlanDetailResponseDTO>>() {}
+                new ParameterizedTypeReference<BaseResponseDTO<PolicyResponseDTO>>() {}
             );
 
             if (response.getBody() != null && response.getBody().getData() != null) {
                 return response.getBody().getData();
             }
 
-            System.err.println("Ordered plan detail response body is null for id: " + orderedPlanId);
-            return OrderedPlanDetailResponseDTO.builder().message("Ordered plan detail response body is null for id: " + orderedPlanId).build();
+            System.err.println("Ordered plan detail response body is null for id: " + policyId);
+            return PolicyResponseDTO.builder().message("Ordered plan detail response body is null for id: " + policyId).build();
         } catch (Exception e) {
-            System.err.println("Error fetching ordered plan detail from insurance BE for id " + orderedPlanId + ": " + e.getMessage());
-            return OrderedPlanDetailResponseDTO.builder().message("Error fetching ordered plan detail from insurance BE for id " + orderedPlanId + ": " + e.getMessage()).build();
+            System.err.println("Error fetching ordered plan detail from insurance BE for id " + policyId + ": " + e.getMessage());
+            return PolicyResponseDTO.builder().message("Error fetching ordered plan detail from insurance BE for id " + policyId + ": " + e.getMessage()).build();
         }
     }
     
