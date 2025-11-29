@@ -429,7 +429,7 @@ public class BookingServiceImplementation implements BookingService {
         if (booking == null) {
             return BookingResponseDTO.builder().message("Failed to process payment callback. Booking with id " + id + " is not found.").build();
         }
-        booking.setStatus(1); // set status to paid
+        booking.setStatus(2); // set status to paid
         Booking updatedBooking = bookingRepository.save(booking);
         return convertToBookingResponseDTO(updatedBooking, "Payment callback processed successfully.");
     }

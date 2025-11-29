@@ -157,25 +157,25 @@ public class ExternalApiService_Bill {
         }
     }
     
-    public String callbackPaymentStatus(String serviceName, String flightBookingId) {
+    public String callbackPaymentStatus(String serviceName, String serviceReferenceId) {
         try {
             String url = "";
 
             switch (serviceName) {
                 case "Flight":
-                    url = flightBeUrl + "/api/bookings/" + flightBookingId + "/payment-callback";
+                    url = flightBeUrl + "/api/bookings/" + serviceReferenceId + "/payment-callback";
                     break;
                 case "Accommodation":
-                    url = accommodationBeUrl + "/api/accommodations/bookings/" + flightBookingId + "/payment-callback";
+                    url = accommodationBeUrl + "/api/accommodations/bookings/" + serviceReferenceId + "/payment-callback";
                     break;
                 case "Insurance":
-                    url = insuranceBeUrl + "/api/insurances/bookings/" + flightBookingId + "/payment-callback";
+                    url = insuranceBeUrl + "/api/policies/" + serviceReferenceId + "/payment-callback";
                     break;
                 case "VehicleRental":
-                    url = vehicleBeUrl + "/api/vehicles/rentals/" + flightBookingId + "/payment-callback";
+                    url = vehicleBeUrl + "/api/vehicles/rentals/" + serviceReferenceId + "/payment-callback";
                     break;
                 case "TourPackage":
-                    url = tourBeUrl + "/api/tours/bookings/" + flightBookingId + "/payment-callback";
+                    url = tourBeUrl + "/api/tours/bookings/" + serviceReferenceId + "/payment-callback";
                     break;
                 default:
                     break;
@@ -183,16 +183,23 @@ public class ExternalApiService_Bill {
 
             HttpEntity<?> entity = new HttpEntity<>(createHeaders());
 
-            restTemplate.exchange(
+            ResponseEntity<BaseResponseDTO<?>> response = restTemplate.exchange(
                 url,
                 HttpMethod.POST,
                 entity,
-                Void.class
+                new ParameterizedTypeReference<BaseResponseDTO<?>>() {}
             );
 
-            return "success";
+            if (response.getStatusCode().is2xxSuccessful()) {
+                System.out.println("Successfully sent payment status callback to service BE for reference id " + serviceReferenceId);
+                return "success";
+            } else {
+                String error = "Failed to send payment status callback to service BE for reference id " + serviceReferenceId + ". Status code: " + response.getStatusCode();
+                System.err.println(error);
+                return error;
+            }
         } catch (Exception e) {
-            String error = "Error sending payment status callback to flight BE for booking id " + flightBookingId + ": " + e.getMessage();
+            String error = "Error sending payment status callback to service BE for reference id " + serviceReferenceId + ": " + e.getMessage();
             System.err.println(error);
             return error;
         }

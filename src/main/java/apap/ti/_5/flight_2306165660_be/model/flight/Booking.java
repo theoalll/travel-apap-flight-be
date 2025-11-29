@@ -60,8 +60,8 @@ public class Booking {
     @Min(1)
     @Max(4)
     /*
-     * 1: paid
-     * 2: unpaid
+     * 1: unpaid
+     * 2: paid
      * 3: cancelled
      * 4: rescheduled
      */
