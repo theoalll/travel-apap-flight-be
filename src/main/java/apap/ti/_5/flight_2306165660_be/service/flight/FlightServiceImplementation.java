@@ -232,33 +232,36 @@ public class FlightServiceImplementation implements FlightService {
             return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is deleted/cancelled.").build();
         }
 
-        // cek time validity
-        if (updateFlightDTO.getDepartureTime().isAfter(updateFlightDTO.getArrivalTime()) || updateFlightDTO.getDepartureTime() == updateFlightDTO.getArrivalTime()) {
+        if (updateFlightDTO.getDepartureTime().isAfter(updateFlightDTO.getArrivalTime()) || updateFlightDTO.getDepartureTime().isEqual(updateFlightDTO.getArrivalTime())) {
             return FlightResponseDTO.builder().message("Failed to update flight. Departure time must be before arrival time.").build();
         }
-        if (updateFlightDTO.getDepartureTime().isBefore(LocalDateTime.now())) {
-            return FlightResponseDTO.builder().message("Failed to update flight. Departure time must be later than current time.").build();
-        }
-        // handle ubah status delayed
+        
+        LocalDateTime now = LocalDateTime.now();
         LocalDateTime departureOld = flight.getDepartureTime();
         LocalDateTime departureNew = updateFlightDTO.getDepartureTime();
+        LocalDateTime arrivalNew = updateFlightDTO.getArrivalTime();
 
+        // handle ubah status delayed
         if (flight.getStatus() == 1 && departureNew.isAfter(departureOld)) {
             flight.setStatus(4);
         }
 
         // handle ubah status in flight
         boolean flightIsScheduledOrDelayed = flight.getStatus() == 1 || flight.getStatus() == 4;
-        boolean nowIsAfterDepartureTime = LocalDateTime.now().isAfter(flight.getDepartureTime()) || LocalDateTime.now().isEqual(flight.getDepartureTime());
-        boolean isNowBeforeArrivalTime = LocalDateTime.now().isBefore(flight.getArrivalTime());
+        boolean nowIsAfterDepartureTime = now.isAfter(departureNew) || now.isEqual(departureNew);
+        boolean isNowBeforeArrivalTime = now.isBefore(arrivalNew);
+        
         if (flightIsScheduledOrDelayed && nowIsAfterDepartureTime && isNowBeforeArrivalTime) {
             flight.setStatus(2);
         }
 
         // handle ubah status finished
         boolean flightIsInFlight = flight.getStatus() == 2;
-        boolean nowIsAfterArrivalTime = LocalDateTime.now().isAfter(flight.getArrivalTime()) || LocalDateTime.now().isEqual(flight.getArrivalTime());
-        if (flightIsInFlight && nowIsAfterArrivalTime) {
+        boolean flightWasScheduledOrDelayed = flight.getStatus() == 1 || flight.getStatus() == 4;
+        
+        boolean nowIsAfterArrivalTime = now.isAfter(arrivalNew) || now.isEqual(arrivalNew);
+        
+        if ((flightIsInFlight || flightWasScheduledOrDelayed) && nowIsAfterArrivalTime) {
             flight.setStatus(3);
         }  
 
@@ -270,10 +273,9 @@ public class FlightServiceImplementation implements FlightService {
             .gate(updateFlightDTO.getGate())
             .baggageAllowance(updateFlightDTO.getBaggageAllowance())
             .facilities(updateFlightDTO.getFacilities())
-            .status(flight.getStatus())
+            .status(flight.getStatus()) // Status yang sudah diupdate logika di atas
             .build();
 
-        
         return convertToFlightResponseDTO(flightRepository.save(flight));
     }
 

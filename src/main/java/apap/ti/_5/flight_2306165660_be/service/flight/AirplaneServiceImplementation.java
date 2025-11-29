@@ -112,16 +112,16 @@ public class AirplaneServiceImplementation implements AirplaneService {
     @Override
     public AirplaneResponseDTO deleteAirplane(String id){
         Airplane airplane = airplaneRepository.findById(id).orElse(null);
-        List<Flight> flights = flightRepository.findByAirplane_Id(airplane.getId());
         
         String message = "Failed to delete airplane.\n";
         boolean inUse = false;
-
+        
         if (airplane == null || airplane.isDeleted()) {
             message = "Airplane with ID " + id + " does not exists/already deleted.";
             return AirplaneResponseDTO.builder().message(message).build();
         }
-
+        
+        List<Flight> flights = flightRepository.findByAirplane_Id(airplane.getId());
         for (Flight flight : flights) {
             String statusText = null;
 

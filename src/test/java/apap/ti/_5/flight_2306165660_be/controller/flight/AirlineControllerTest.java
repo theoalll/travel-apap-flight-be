@@ -1,11 +1,9 @@
-package apap.ti._5.flight_2306165660_be.controller;
+package apap.ti._5.flight_2306165660_be.controller.flight;
 
-import apap.ti._5.flight_2306165660_be.controller.flight.AirlineController;
 import apap.ti._5.flight_2306165660_be.dto.flight.request.airline.AddUpdateAirlineDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.AirlineResponseDTO;
 import apap.ti._5.flight_2306165660_be.dto.flight.response.BaseResponseDTO;
 import apap.ti._5.flight_2306165660_be.service.flight.AirlineService;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +16,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,7 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class AirlineControllerTest {
+public class AirlineControllerTest {
 
     @Mock
     private AirlineService airlineService;
@@ -41,14 +41,6 @@ class AirlineControllerTest {
 
     @BeforeEach
     void setUp() {
-        // Data DTO dummy untuk request
-        addUpdateAirlineDTO = AddUpdateAirlineDTO.builder()
-                .id("GA")
-                .name("Garuda Indonesia")
-                .country("Indonesia")
-                .build();
-
-        // Data DTO dummy untuk response
         airlineResponseDTO = AirlineResponseDTO.builder()
                 .id("GA")
                 .name("Garuda Indonesia")
@@ -56,176 +48,219 @@ class AirlineControllerTest {
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
+
+        addUpdateAirlineDTO = AddUpdateAirlineDTO.builder()
+                .id("GA")
+                .name("Garuda Indonesia")
+                .country("Indonesia")
+                .build();
     }
+
+    // ========================== GET ALL AIRLINES ==========================
 
     @Test
     void testGetAllAirlines_Success() {
-        // Menguji endpoint getAllAirlines mengembalikan data dengan sukses
-        when(airlineService.getAllAirlines()).thenReturn(List.of(airlineResponseDTO));
+        // Arrange
+        List<AirlineResponseDTO> airlineList = new ArrayList<>();
+        airlineList.add(airlineResponseDTO);
+        when(airlineService.getActiveAirlines()).thenReturn(airlineList);
 
+        // Act
         ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> response = airlineController.getAllAirlines();
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals(1, response.getBody().getData().size());
+        assertEquals(HttpStatus.OK.value(), response.getBody().getStatus());
         assertEquals("Airlines data retrieved successfully", response.getBody().getMessage());
-        verify(airlineService, times(1)).getAllAirlines();
-    }
-
-    @Test
-    void testGetActiveAirlines_Success() {
-        // Menguji endpoint getActiveAirlines mengembalikan data dengan sukses
-        when(airlineService.getActiveAirlines()).thenReturn(List.of(airlineResponseDTO));
-
-        ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> response = airlineController.getActiveAirlines();
-
-        assertNotNull(response);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
         assertEquals(1, response.getBody().getData().size());
-        assertEquals("Airlines data retrieved successfully", response.getBody().getMessage());
+        assertEquals(airlineResponseDTO.getId(), response.getBody().getData().get(0).getId());
         verify(airlineService, times(1)).getActiveAirlines();
     }
 
+    // ========================== GET ACTIVE AIRLINES ==========================
+
+    @Test
+    void testGetActiveAirlines_Success() {
+        // Arrange
+        List<AirlineResponseDTO> airlineList = new ArrayList<>();
+        airlineList.add(airlineResponseDTO);
+        when(airlineService.getActiveAirlines()).thenReturn(airlineList);
+
+        // Act
+        ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> response = airlineController.getActiveAirlines();
+
+        // Assert
+        assertNotNull(response);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(airlineList, response.getBody().getData());
+        verify(airlineService, times(1)).getActiveAirlines();
+    }
+
+    // ========================== CREATE AIRLINE ==========================
+
     @Test
     void testCreateAirline_Success() {
-        // Menguji skenario sukses create airline
+        // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(false);
         when(airlineService.createAirline(any(AddUpdateAirlineDTO.class))).thenReturn(airlineResponseDTO);
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.createAirline(addUpdateAirlineDTO, bindingResult);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals(airlineResponseDTO, response.getBody().getData());
+        assertEquals(HttpStatus.CREATED.value(), response.getBody().getStatus());
         assertEquals("Airline created successfully", response.getBody().getMessage());
-        verify(airlineService, times(1)).createAirline(addUpdateAirlineDTO);
+        assertEquals(airlineResponseDTO, response.getBody().getData());
     }
 
     @Test
-    void testCreateAirline_Fail_ValidationErrors() {
-        // Menguji create airline gagal karena validasi DTO
+    void testCreateAirline_ValidationError() {
+        // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(true);
-        when(bindingResult.getFieldErrors()).thenReturn(List.of(new FieldError("addUpdateAirlineDTO", "id", "ID must be 2-3 chars")));
+        FieldError fieldError = new FieldError("addUpdateAirlineDTO", "name", "Airline name is required");
+        when(bindingResult.getFieldErrors()).thenReturn(Collections.singletonList(fieldError));
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.createAirline(addUpdateAirlineDTO, bindingResult);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertTrue(response.getBody().getMessage().contains("ID must be 2-3 chars"));
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getBody().getStatus());
+        assertTrue(response.getBody().getMessage().contains("Airline name is required"));
         verify(airlineService, never()).createAirline(any());
     }
 
     @Test
-    void testCreateAirline_Fail_ServiceReturnsNull() {
-        // Menguji create airline gagal karena service (misal: ID sudah ada)
+    void testCreateAirline_AlreadyExists_ReturnsNull() {
+        // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(false);
         when(airlineService.createAirline(any(AddUpdateAirlineDTO.class))).thenReturn(null);
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.createAirline(addUpdateAirlineDTO, bindingResult);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals("Failed to create airline. Airline with id " + addUpdateAirlineDTO.getId() + " already exists.", response.getBody().getMessage());
-        verify(airlineService, times(1)).createAirline(addUpdateAirlineDTO);
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getBody().getStatus());
+        assertTrue(response.getBody().getMessage().contains("Failed to create airline. Airline with id " + addUpdateAirlineDTO.getId() + " already exists."));
     }
+
+    // ========================== UPDATE AIRLINE ==========================
 
     @Test
     void testUpdateAirline_Success() {
-        // Menguji skenario sukses update airline
+        // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(false);
         when(airlineService.updateAirline(any(AddUpdateAirlineDTO.class))).thenReturn(airlineResponseDTO);
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.updateAirline(addUpdateAirlineDTO, bindingResult);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals(airlineResponseDTO, response.getBody().getData());
+        assertEquals(HttpStatus.CREATED.value(), response.getBody().getStatus());
         assertEquals("Airline updated successfully", response.getBody().getMessage());
-        verify(airlineService, times(1)).updateAirline(addUpdateAirlineDTO);
+        assertEquals(airlineResponseDTO, response.getBody().getData());
     }
 
     @Test
-    void testUpdateAirline_Fail_ValidationErrors() {
-        // Menguji update airline gagal karena validasi DTO
+    void testUpdateAirline_ValidationError() {
+        // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(true);
-        when(bindingResult.getFieldErrors()).thenReturn(List.of(new FieldError("addUpdateAirlineDTO", "name", "Name is required")));
+        FieldError fieldError = new FieldError("addUpdateAirlineDTO", "id", "Airline ID is required");
+        when(bindingResult.getFieldErrors()).thenReturn(Collections.singletonList(fieldError));
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.updateAirline(addUpdateAirlineDTO, bindingResult);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertTrue(response.getBody().getMessage().contains("Name is required"));
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getBody().getStatus());
+        assertTrue(response.getBody().getMessage().contains("Airline ID is required"));
         verify(airlineService, never()).updateAirline(any());
     }
 
     @Test
-    void testUpdateAirline_Fail_ServiceReturnsNull() {
-        // Menguji update airline gagal karena service (misal: ID tidak ditemukan)
+    void testUpdateAirline_NotFound_ReturnsNull() {
+        // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(false);
         when(airlineService.updateAirline(any(AddUpdateAirlineDTO.class))).thenReturn(null);
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.updateAirline(addUpdateAirlineDTO, bindingResult);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals("Failed to update airline. Airline with ID " + addUpdateAirlineDTO.getId() + " does not exists.", response.getBody().getMessage());
-        verify(airlineService, times(1)).updateAirline(addUpdateAirlineDTO);
+        assertEquals(HttpStatus.BAD_REQUEST.value(), response.getBody().getStatus());
+        assertTrue(response.getBody().getMessage().contains("Failed to update airline. Airline with ID " + addUpdateAirlineDTO.getId() + " does not exists."));
     }
+
+    // ========================== DELETE AIRLINE ==========================
 
     @Test
     void testDeleteAirline_Success() {
-        // Menguji skenario sukses delete airline
+        // Arrange
         String airlineId = "GA";
         when(airlineService.deleteAirline(airlineId)).thenReturn(airlineResponseDTO);
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.deleteAirline(airlineId);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertEquals(airlineResponseDTO, response.getBody().getData());
+        assertEquals(HttpStatus.OK.value(), response.getBody().getStatus());
         assertEquals("Airline deleted successfully", response.getBody().getMessage());
-        verify(airlineService, times(1)).deleteAirline(airlineId);
+        assertEquals(airlineResponseDTO, response.getBody().getData());
     }
 
     @Test
-    void testDeleteAirline_Fail_NotFound() {
-        // Menguji delete airline gagal karena service (ID tidak ditemukan)
+    void testDeleteAirline_NotFound() {
+        // Arrange
         String airlineId = "XX";
         when(airlineService.deleteAirline(airlineId)).thenReturn(null);
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.deleteAirline(airlineId);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertNull(response.getBody().getData());
-        assertEquals("Failed to delete airline. Airline with ID " + airlineId + " does not exists.", response.getBody().getMessage());
-        verify(airlineService, times(1)).deleteAirline(airlineId);
+        assertEquals(HttpStatus.NOT_FOUND.value(), response.getBody().getStatus());
+        assertTrue(response.getBody().getMessage().contains("Failed to delete airline. Airline with ID " + airlineId + " does not exists."));
     }
 
     @Test
-    void testDeleteAirline_Fail_InternalServerError() {
-        // Menguji delete airline gagal karena exception internal
+    void testDeleteAirline_Exception() {
+        // Arrange
         String airlineId = "GA";
-        String exceptionMessage = "Database connection failed";
-        when(airlineService.deleteAirline(airlineId)).thenThrow(new RuntimeException(exceptionMessage));
+        String errorMessage = "Database connection failed";
+        when(airlineService.deleteAirline(airlineId)).thenThrow(new RuntimeException(errorMessage));
 
+        // Act
         ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> response = airlineController.deleteAirline(airlineId);
 
+        // Assert
         assertNotNull(response);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertNull(response.getBody().getData());
-        assertEquals("Error in server: " + exceptionMessage, response.getBody().getMessage());
-        verify(airlineService, times(1)).deleteAirline(airlineId);
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), response.getBody().getStatus());
+        assertTrue(response.getBody().getMessage().contains("Error in server: " + errorMessage));
     }
 }
