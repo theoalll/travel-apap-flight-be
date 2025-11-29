@@ -32,7 +32,7 @@ public class UpdateFlightDTO {
     private String gate;
 
     @NotNull(message = "Baggage allowance is required")
-    @Min(0)
+    @Min(value = 0, message = "Baggage allowance must be positive")
     private int baggageAllowance;
 
     @NotBlank(message = "Flight facilities is required")

@@ -60,14 +60,14 @@ public class AddFlightDTO {
     private String gate;
 
     @NotNull(message = "Baggage allowance is required")
-    @Min(0)
+    @Min(value = 0, message = "Baggage allowance must be positive")
     private int baggageAllowance;
 
     @NotBlank(message = "Flight facilities is required")
     private String facilities;
 
     @NotNull(message = "Flight status is required")
-    @Min(1)
-    @Max(5)
+    @Min(value = 1, message = "Flight status must be between 1 and 5")
+    @Max(value = 5, message = "Flight status must be between 1 and 5")
     private int status;
 }

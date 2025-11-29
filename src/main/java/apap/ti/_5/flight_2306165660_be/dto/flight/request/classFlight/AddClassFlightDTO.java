@@ -19,11 +19,11 @@ public class AddClassFlightDTO {
     @NotBlank(message = "Class type is required")
     private String classType;
 
-    @Min(1)
+    @Min(value = 1, message = "Seat capacity must be greater than 0")
     @NotNull(message = "Seat Capacity is required")
     private int seatCapacity;
 
-    @Min(1)
+    @Min(value = 1, message = "Price must be greater than 0")
     @NotNull(message = "Price is required")
     private float price;
 }
