@@ -364,6 +364,27 @@ public class BookingServiceImplementation implements BookingService {
                     .build();
             }
 
+            // hapus kursi lama yang sudah dibooking
+            List<BookingPassenger> oldBookingPassengers = bookingPassengerRepository.findByBooking_Id(booking.getId());
+            for (BookingPassenger bp : oldBookingPassengers) {
+                Seat seat = bp.getPassenger().getSeatList().stream()
+                                .filter(s -> s.getClassFlight().getId() == booking.getClassFlight().getId())
+                                .findFirst().orElse(null);
+                if (seat != null) {
+                    seat.setBooked(false);
+                    seat.setPassenger(null);
+                    seatRepository.save(seat);
+
+                    Passenger passenger = bp.getPassenger();
+                    passenger.getSeatList().remove(seat);
+                    passengerRepository.save(passenger);
+                    booking.getClassFlight().setAvailableSeats(booking.getClassFlight().getAvailableSeats()+1);
+                }
+                bookingPassengerRepository.delete(bp);
+            }
+
+
+
             booking.setStatus(3);
             booking.setDeleted(true);
             bookingRepository.save(booking);
