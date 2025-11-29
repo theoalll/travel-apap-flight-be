@@ -56,9 +56,9 @@ public class BookingController {
         
         List<BookingResponseDTO> filtered = bookings.stream()
         .filter(b -> {
-            if (showInactive == null) return b.isDeleted() == false;
+            if (showInactive == null) return (b.isDeleted() == false || b.getStatus() != 3);
             if (showInactive.equalsIgnoreCase("y")) return true;
-            if (showInactive.equalsIgnoreCase("n")) return b.isDeleted() == false;
+            if (showInactive.equalsIgnoreCase("n")) return (b.isDeleted() == false || b.getStatus() != 3);
             return true;
         })
         .filter(b -> keyword == null ||

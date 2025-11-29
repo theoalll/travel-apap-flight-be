@@ -33,6 +33,7 @@ import apap.ti._5.flight_2306165660_be.repository.flight.ClassFlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.FlightRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.PassengerRepository;
 import apap.ti._5.flight_2306165660_be.repository.flight.SeatRepository;
+import apap.ti._5.flight_2306165660_be.security.jwt.JwtToAuthPrincipalConverter;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -46,6 +47,7 @@ public class BookingServiceImplementation implements BookingService {
     private BookingPassengerRepository bookingPassengerRepository;
     private PassengerService passengerService;
     private ExternalApiService externalApiService;
+    private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
     public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
         // validasi customer
@@ -196,7 +198,14 @@ public class BookingServiceImplementation implements BookingService {
     }
 
     public List<BookingResponseDTO> getAllBooking(){
+        String role = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
+        String email = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getEmail();
+
         List<Booking> allBookings = bookingRepository.findAll();
+
+        if (role.equals("CUSTOMER")) {
+            allBookings = bookingRepository.findByEmail(email);
+        }
 
         return allBookings.stream()
                 .map(booking -> convertToBookingResponseDTO(booking))
