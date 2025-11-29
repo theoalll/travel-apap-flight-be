@@ -23,7 +23,7 @@ import apap.ti._5.flight_2306165660_be.dto.bill.external.request.UseCouponReques
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerCouponDTO;
 import apap.ti._5.flight_2306165660_be.dto.bill.external.response.CustomerResponseDTO;
-import apap.ti._5.flight_2306165660_be.dto.flight.external.request.AddBillDTO;
+import apap.ti._5.flight_2306165660_be.dto.bill.external.response.OrderedPlanDetailResponseDTO;
 
 @Service
 public class ExternalApiService_Bill {
@@ -154,6 +154,31 @@ public class ExternalApiService_Bill {
         } catch (Exception e) {
             System.err.println("Error fetching customer saldo from tour BE for id " + id + ": " + e.getMessage());
             return Long.valueOf(-1);
+        }
+    }
+
+    // CEK ORDERED PLAN STATUS
+    public OrderedPlanDetailResponseDTO getOrderedPlanDetail(String orderedPlanId) {
+        try {
+            String url = insuranceBeUrl + "/api/ordered-plans/" + orderedPlanId;
+            HttpEntity<OrderedPlanDetailResponseDTO> entity = new HttpEntity<>(createHeaders());
+
+            ResponseEntity<BaseResponseDTO<OrderedPlanDetailResponseDTO>> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                entity,
+                new ParameterizedTypeReference<BaseResponseDTO<OrderedPlanDetailResponseDTO>>() {}
+            );
+
+            if (response.getBody() != null && response.getBody().getData() != null) {
+                return response.getBody().getData();
+            }
+
+            System.err.println("Ordered plan detail response body is null for id: " + orderedPlanId);
+            return OrderedPlanDetailResponseDTO.builder().message("Ordered plan detail response body is null for id: " + orderedPlanId).build();
+        } catch (Exception e) {
+            System.err.println("Error fetching ordered plan detail from insurance BE for id " + orderedPlanId + ": " + e.getMessage());
+            return OrderedPlanDetailResponseDTO.builder().message("Error fetching ordered plan detail from insurance BE for id " + orderedPlanId + ": " + e.getMessage()).build();
         }
     }
     

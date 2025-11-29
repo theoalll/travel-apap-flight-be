@@ -236,6 +236,18 @@ public class BillServiceImplementation implements BillService {
             return convertToBillResponseDTO(bill, "Bill with id " + billId + " is already paid");
         }
 
+        // cek apakah ordered plan sudah dibayar
+        if (bill.getServiceName().equals("Insurance")) {
+            String orderedPlanId = bill.getServiceReferenceId();
+            var orderedPlanDetail = externalApiService.getOrderedPlanDetail(orderedPlanId);
+            if (orderedPlanDetail.getId() == null) {
+                return BillResponseDTO.builder().message(orderedPlanDetail.getMessage()).build();
+            }
+            if (orderedPlanDetail.getStatus().equals("EXPIRED")) {
+                return BillResponseDTO.builder().message("Ordered plan with id " + orderedPlanId + " is already expired").build();
+            }
+        }
+
         if (!bill.getCustomerId().equals(customerId)) {
             return BillResponseDTO.builder().message("Unauthorized: Bill does not belong to the authenticated customer").build();
         }
