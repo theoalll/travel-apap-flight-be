@@ -46,10 +46,10 @@ public class SecurityConfig {
 
                         .requestMatchers("/api/bookings").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE", "CUSTOMER")
                         .requestMatchers("/api/bookings/create").hasAnyRole("SUPERADMIN", "CUSTOMER")
+                        .requestMatchers("/api/bookings/statistics").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
                         .requestMatchers("/api/bookings/*").hasAnyRole("SUPERADMIN", "CUSTOMER")
                         .requestMatchers("/api/bookings/*/update").hasAnyRole("SUPERADMIN", "CUSTOMER")
                         .requestMatchers("/api/bookings/*/delete").hasAnyRole("SUPERADMIN", "CUSTOMER")
-                        .requestMatchers("/api/bookings/statistics").hasAnyRole("SUPERADMIN", "FLIGHT_AIRLINE")
 
                         .requestMatchers("/api/bill").hasAnyRole("SUPERADMIN")
                         .requestMatchers("/api/bill/customer").hasAnyRole("CUSTOMER")
