@@ -41,13 +41,6 @@ public class BillController {
         @RequestParam(required = false) String sortDirection
 
     ) {
-        System.out.println("MASUK SINI 0");
-        System.out.println("Customer ID: " + customerId);
-        System.out.println("Service Name: " + serviceName);
-        System.out.println("Status: " + status);
-        System.out.println("Sort By: " + sortBy);
-        System.out.println("Sort Direction: " + sortDirection);
-        
         var baseResponseDTO = new BaseResponseDTO<List<BillResponseDTO>>();
 
         List<BillResponseDTO> bills = billService.getBill(serviceName, status, customerId, sortBy, sortDirection);

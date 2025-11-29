@@ -43,6 +43,9 @@ public class BillServiceImplementation implements BillService {
             .build();
         bill = billRepository.save(bill);
 
+        System.out.println("=================");
+        System.out.println("Creating bill with service " + bill.getServiceName());
+
         return convertToBillResponseDTO(bill, "Bill created successfully");
     }
 
@@ -236,14 +239,22 @@ public class BillServiceImplementation implements BillService {
             return convertToBillResponseDTO(bill, "Bill with id " + billId + " is already paid");
         }
 
-        // cek apakah ordered plan sudah dibayar
+        System.out.println("===============");
+        System.out.println("Nama service: " + bill.getServiceName());
+
+        // cek apakah ordered plan sudah expired
         if (bill.getServiceName().equals("Insurance")) {
             String orderedPlanId = bill.getServiceReferenceId();
             var orderedPlanDetail = externalApiService.getOrderedPlanDetail(orderedPlanId);
+
+            System.out.println("Ordered plan id: " + orderedPlanId);
+            System.out.println("Ordered plan detail: " + orderedPlanDetail);
             if (orderedPlanDetail.getId() == null) {
+                System.out.println("ORDERED PLAN NULL!");
                 return BillResponseDTO.builder().message(orderedPlanDetail.getMessage()).build();
             }
             if (orderedPlanDetail.getStatus().equals("EXPIRED")) {
+                System.out.println("ORDERED PLAN expired!");
                 return BillResponseDTO.builder().message("Ordered plan with id " + orderedPlanId + " is already expired").build();
             }
         }
