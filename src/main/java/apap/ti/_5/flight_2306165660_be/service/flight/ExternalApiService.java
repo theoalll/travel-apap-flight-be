@@ -34,6 +34,12 @@ public class ExternalApiService {
     @Value("${external.tour-service-url}")
     private String tourBeUrl;
 
+    /**
+     * Creates HttpHeaders object with the Authorization header from the current HTTP request
+     * and adds the API-KEY header.
+     *
+     * @return HttpHeaders object with the Authorization and API-KEY headers
+     */
     private HttpHeaders createHeaders() {
         HttpHeaders headers = new HttpHeaders();
 
@@ -53,7 +59,15 @@ public class ExternalApiService {
         return headers;
     }
 
-    public BillResponseDTO createBill(AddBillDTO addBillDTO) {
+    /**
+     * Creates a new bill using the provided AddBillDTO object.
+     * 
+     * @param addBillDTO the request DTO containing the bill's details
+     * @return a response entity containing the created bill's details
+     * @throws Exception if there is an error while creating the bill
+     */
+    @SuppressWarnings("null")
+	public BillResponseDTO createBill(AddBillDTO addBillDTO) {
         try{
             HttpHeaders headers = createHeaders();
             headers.set("Content-Type", "application/json");
@@ -73,7 +87,14 @@ public class ExternalApiService {
         }
     }
 
-    public CustomerResponseDTO getCustomerByEmail(String email) {
+    /**
+     * Retrieves a customer object from the external tour service based on the provided email.
+     * 
+     * @param email the email of the customer to retrieve
+     * @return the retrieved customer object, or null if there is an error
+     */
+    @SuppressWarnings("null")
+	public CustomerResponseDTO getCustomerByEmail(String email) {
         try {
             String url = tourBeUrl + "/api/profile/customers?email=" + email;
             HttpEntity<List<CustomerResponseDTO>> entity = new HttpEntity<>(createHeaders());

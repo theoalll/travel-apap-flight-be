@@ -1,6 +1,8 @@
 package apap.ti._5.flight_2306165660_be.controller.flight;
 
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -19,14 +21,20 @@ import java.util.Date;
 import java.util.List;
 
 @RestController
+@AllArgsConstructor
 @RequestMapping("/api/seat")
 public class SeatController {
     private SeatService seatService;
 
-    public SeatController(SeatService seatService) {
-        this.seatService = seatService;
-    }
-
+    /**
+     * Retrieves a list of seats for a given flight ID.
+     * 
+     * @param flightId The ID of the flight to retrieve seats for.
+     * @param isActive (optional) - filter by seat active status (true/false).
+     * @return ResponseEntity containing BaseResponseDTO with list of SeatResponseDTO.
+     * If the flightId is invalid, return BAD_REQUEST (400) status.
+     * If the flight is not found, return NOT_FOUND (404) status.
+     */
     @GetMapping("/{flightId}")
     public ResponseEntity<BaseResponseDTO<List<SeatResponseDTO>>> getSeatsAtFlight(
             @PathVariable String flightId,
@@ -56,6 +64,16 @@ public class SeatController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    /**
+     * Create a new seat given the AddSeatDTO.
+     * 
+     * @param addSeatDTO The AddSeatDTO containing the class flight ID and passenger ID.
+     * @param bindingResult The binding result containing any errors.
+     * @return ResponseEntity containing BaseResponseDTO with SeatResponseDTO.
+     * If the AddSeatDTO is invalid, return BAD_REQUEST (400) status.
+     * If the class flight is not found, return NOT_FOUND (404) status.
+     * If the seat is successfully created, return CREATED (201) status.
+     */
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<SeatResponseDTO>> createSeat(
         @Valid @RequestBody AddSeatDTO addSeatDTO,
@@ -92,7 +110,13 @@ public class SeatController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
-
+    /**
+     * Update a seat.
+     * 
+     * If the request body contains errors, return BAD_REQUEST (400) status.
+     * If the seat with the given id is not found, return NOT_FOUND (404) status.
+     * If the seat is successfully updated, return OK (200) status.
+     */
     @PutMapping("/update")
     public ResponseEntity<BaseResponseDTO<SeatResponseDTO>> updateSeat(
         @Valid @RequestBody UpdateSeatDTO updateSeatDTO,
@@ -136,6 +160,13 @@ public class SeatController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
+    /**
+     * Delete a seat.
+     * 
+     * If the seat with the given id is not found, return NOT_FOUND (404) status.
+     * If the seat is successfully deleted, return OK (200) status.
+     * If there is an error in the server, return INTERNAL_SERVER_ERROR (500) status.
+     */
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<BaseResponseDTO<SeatResponseDTO>> deleteSeat(
         @PathVariable int id) {

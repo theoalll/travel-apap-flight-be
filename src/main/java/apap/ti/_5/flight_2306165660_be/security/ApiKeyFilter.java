@@ -22,6 +22,19 @@ public class ApiKeyFilter extends OncePerRequestFilter {
             "/api/bill/update/*"
     );
 
+    /**
+     * Filters the incoming request based on the path.
+     * If the path is in the list of protected paths, the filter will check if the request has a valid API key.
+     * If the API key is invalid, the filter will return a 401 Unauthorized status and write "Invalid API Key" to the response.
+     * If the path is not in the list of protected paths, the filter will pass the request to the next filter in the chain.
+     *
+     * @param request the incoming request
+     * @param response the response to be returned
+     * @param filterChain the filter chain to be passed to
+     * @throws ServletException if the filter chain throws an exception
+     * @throws IOException if the filter chain throws an exception
+     */
+    @SuppressWarnings("null")
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {

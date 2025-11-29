@@ -9,6 +9,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtToAuthPrincipalConverter {
 
+    /**
+     * Converts a JWT into an AuthPrincipal object.
+     *
+     * @param jwt the JWT to convert
+     * @return an AuthPrincipal object with the user id, username, email and role from the JWT
+     * @throws NullPointerException if the jwt is null or if the jwt does not contain the required claims
+     */
     public AuthPrincipal convert(Jwt jwt) {
         return AuthPrincipal.builder()
                 .userId(UUID.fromString(jwt.getSubject()))
@@ -18,6 +25,11 @@ public class JwtToAuthPrincipalConverter {
                 .build();
     }
 
+    /**
+     * Get the authenticated principal from the security context.
+     * If the principal is not an instance of AuthPrincipal, return null.
+     * @return The authenticated principal, or null if the principal is not an instance of AuthPrincipal.
+     */
     public AuthPrincipal getAuthenticatedPrincipal() {
         if (SecurityContextHolder.getContext().getAuthentication() != null &&
             SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof AuthPrincipal) {

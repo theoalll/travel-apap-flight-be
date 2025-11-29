@@ -22,7 +22,13 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
 
     int countByFlight_IdAndStatus(String flightId, int status);
 
-    // Menghitung Count Booking dan Sum TotalPrice, Group By Flight
+    /**
+     * Mencari statistik pemesanan per penerbangan berdasarkan periode waktu tertentu.
+     * 
+     * @param start awal periode waktu
+     * @param end akhir periode waktu
+     * @return list of objects containing flight id, count of bookings, and sum of total price
+     */
     @Query("SELECT b.flight, COUNT(b), SUM(b.totalPrice) " +
            "FROM Booking b " +
            "WHERE b.createdAt BETWEEN :start AND :end " +

@@ -69,7 +69,7 @@ public class AirplaneControllerTest {
 
     // ========================== GET ALL AIRPLANES TESTS ==========================
 
-    @Test
+	@Test
     void testGetAllAirplanes_NoParams_ShouldReturnActiveAirplanesByDefault() {
         when(airplaneService.getAllAirplanes()).thenReturn(Arrays.asList(activeAirplane, inactiveAirplane));
 
@@ -82,7 +82,8 @@ public class AirplaneControllerTest {
         assertEquals("Active", response.getBody().getData().get(0).getStatus());
     }
 
-    @Test
+
+	@Test
     void testGetAllAirplanes_IsActiveY_ShouldReturnActiveAirplanes() {
         when(airplaneService.getAllAirplanes()).thenReturn(Arrays.asList(activeAirplane, inactiveAirplane));
 
@@ -94,7 +95,7 @@ public class AirplaneControllerTest {
         assertEquals("Active", response.getBody().getData().get(0).getStatus());
     }
 
-    @Test
+	@Test
     void testGetAllAirplanes_IsActiveN_ShouldReturnInactiveAirplanes() {
         when(airplaneService.getAllAirplanes()).thenReturn(Arrays.asList(activeAirplane, inactiveAirplane));
 
@@ -106,7 +107,7 @@ public class AirplaneControllerTest {
         assertEquals("Inactive", response.getBody().getData().get(0).getStatus());
     }
 
-    @Test
+	@Test
     void testGetAllAirplanes_WithKeyword_ShouldFilterByIdOrAirlineOrModel() {
         when(airplaneService.getAllAirplanes()).thenReturn(Arrays.asList(activeAirplane, inactiveAirplane));
 
@@ -119,7 +120,7 @@ public class AirplaneControllerTest {
         assertEquals("Boeing 737", response.getBody().getData().get(0).getModel());
     }
 
-    @Test
+	@Test
     void testGetAllAirplanes_WithSpecificFilters_ShouldFilterCorrectly() {
         when(airplaneService.getAllAirplanes()).thenReturn(Arrays.asList(activeAirplane));
 
@@ -137,7 +138,7 @@ public class AirplaneControllerTest {
 
     // ========================== SHOW CREATE AIRPLANE TESTS ==========================
 
-    @Test
+	@Test
     void testShowCreateAirplane_ShouldReturnAirlineList() {
         List<AirlineResponseDTO> airlines = List.of(new AirlineResponseDTO());
         when(airlineService.getAllAirlines()).thenReturn(airlines);
@@ -152,7 +153,7 @@ public class AirplaneControllerTest {
 
     // ========================== REVIVE AIRPLANE TESTS ==========================
 
-    @Test
+	@Test
     void testReviveAirplane_Success_ShouldReturnCreated() {
         when(airplaneService.reviveAirplane("AP-002")).thenReturn(activeAirplane);
 
@@ -164,7 +165,7 @@ public class AirplaneControllerTest {
         assertEquals("Airplane revived successfully", response.getBody().getMessage());
     }
 
-    @Test
+	@Test
     void testReviveAirplane_Failure_ShouldReturnBadRequest() {
         AirplaneResponseDTO failedResponse = AirplaneResponseDTO.builder()
                 .id(null)
@@ -182,7 +183,7 @@ public class AirplaneControllerTest {
 
     // ========================== CREATE AIRPLANE TESTS ==========================
 
-    @Test
+	@Test
     void testCreateAirplane_ValidationError_ShouldReturnBadRequest() {
         when(bindingResult.hasFieldErrors()).thenReturn(true);
         FieldError fieldError = new FieldError("addAirplaneDTO", "model", "Model is required");
@@ -197,7 +198,7 @@ public class AirplaneControllerTest {
         verify(airplaneService, never()).createAirplane(any());
     }
 
-    @Test
+	@Test
     void testCreateAirplane_ServiceFailure_ShouldReturnBadRequest() {
         when(bindingResult.hasFieldErrors()).thenReturn(false);
         

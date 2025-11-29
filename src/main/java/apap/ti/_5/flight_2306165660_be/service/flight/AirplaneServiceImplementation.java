@@ -25,16 +25,24 @@ public class AirplaneServiceImplementation implements AirplaneService {
     private AirlineRepository airlineRepository;
     private FlightRepository flightRepository;
 
+    /**
+     * Create a new airplane.
+     * 
+     * @param addAirplaneDTO The new airplane data.
+     * @return ResponseEntity containing BaseResponseDTO with AirplaneResponseDTO.
+     */
     @Override
     public AirplaneResponseDTO createAirplane(AddAirplaneDTO addAirplaneDTO) {
         String airplaneId;
 
         do {
             airplaneId = airplaneIdGenerator(addAirplaneDTO.getAirlineId());
-        } while (airplaneRepository.existsById(airplaneId));
+        } while (airplaneId!= null && airplaneRepository.existsById(airplaneId));
 
-        Airline airline = airlineRepository.findById(addAirplaneDTO.getAirlineId()).orElse(null);
-        if (airline == null) return null;
+        if (airplaneId == null) return AirplaneResponseDTO.builder().message("Failed to create airplane. Airline id is null.").build();
+
+        Airline airline = airlineRepository.findById(airplaneId).orElse(null);
+        if (airline == null) return AirplaneResponseDTO.builder().message("Failed to create airplane. Airline not found.").build();
         
         Airplane airplane = Airplane.builder()
             .id(airplaneId)
@@ -44,12 +52,24 @@ public class AirplaneServiceImplementation implements AirplaneService {
             .manufactureYear(addAirplaneDTO.getManufactureYear())
             .build();
         
+        if (airplane == null) return AirplaneResponseDTO.builder().message("Failed to create airplane. Cannot create new airplane.").build();
+        
         return convertToAirplaneResponseDTO(airplaneRepository.save(airplane));
     }
 
 
+    /**
+     * Revive an airplane by its id.
+     * 
+     * @param id The id of the airplane to be revived.
+     * @return ResponseEntity containing BaseResponseDTO with AirplaneResponseDTO.
+     */
     @Override
     public AirplaneResponseDTO reviveAirplane(String id) {
+        if (id == null) {
+            return AirplaneResponseDTO.builder().message("Failed to revive airplane. Airplane id is null.").build();
+        }
+
         Airplane airplane = airplaneRepository.findById(id).orElse(null);
         if (airplane == null) {
             return AirplaneResponseDTO.builder().message("Failed to revive airplane. Airplane with id " + id + " not found.").build();
@@ -59,9 +79,18 @@ public class AirplaneServiceImplementation implements AirplaneService {
             .isDeleted(false)
             .build();
         
+        if (airplane == null) {
+            return AirplaneResponseDTO.builder().message("Failed to revive airplane. Cannot revive airplane with id " + id + ".").build();
+        }
+        
         return convertToAirplaneResponseDTO(airplaneRepository.save(airplane));
     }
 
+    /**
+     * Retrieve all airplanes data.
+     * 
+     * @return List of AirplaneResponseDTO sorted by id.
+     */
     @Override
     public List<AirplaneResponseDTO> getAllAirplanes(){
         List<Airplane> allAirplanes = airplaneRepository.findAll();
@@ -72,6 +101,11 @@ public class AirplaneServiceImplementation implements AirplaneService {
             .collect(Collectors.toList());
     }
 
+    /**
+     * Retrieve all active airplanes data.
+     * 
+     * @return List of AirplaneResponseDTO sorted by id.
+     */
     @Override
     public List<AirplaneResponseDTO> getActiveAirplanes(){
         List<Airplane> allAirplanes = airplaneRepository.findByIsDeleted(false);
@@ -82,18 +116,37 @@ public class AirplaneServiceImplementation implements AirplaneService {
             .collect(Collectors.toList());
     }
 
+    /**
+     * Retrieve an airplane by its id.
+     * 
+     * @param id The id of the airplane to be retrieved.
+     * @return AirplaneResponseDTO containing the airplane data if found, otherwise null.
+     */
     @Override
     public AirplaneResponseDTO getAirplane(String id){
+        if (id == null) return AirplaneResponseDTO.builder().message("Failed to get airplane. Airplane id is null.").build();
         return convertToAirplaneResponseDTO(airplaneRepository.findById(id).orElse(null));
     }
 
+    /**
+     * Update an existing airplane.
+     * 
+     * @param updateAirplaneDTO The updated airplane data.
+     * @return ResponseEntity containing BaseResponseDTO with AirplaneResponseDTO.
+     */
     @Override
     public AirplaneResponseDTO updateAirplane(UpdateAirplaneDTO updateAirplaneDTO) {
-        Airplane airplane = airplaneRepository.findById(updateAirplaneDTO.getId()).orElse(null);
-        if (airplane == null) return null;
+        String airplaneId = updateAirplaneDTO.getId();
+        String airlineId = updateAirplaneDTO.getAirlineId();
 
-        Airline airline = airlineRepository.findById(updateAirplaneDTO.getAirlineId()).orElse(null);
-        if (airline == null) return null;
+        if (airplaneId == null) return AirplaneResponseDTO.builder().message("Failed to update airplane. Airplane id is null.").build();
+        if (airlineId == null) return AirplaneResponseDTO.builder().message("Failed to update airplane. Airline id is null.").build();
+
+        Airplane airplane = airplaneRepository.findById(airplaneId).orElse(null);
+        if (airplane == null) return AirplaneResponseDTO.builder().message("Failed to update airplane. Airplane with id " + airplaneId + " not found.").build();
+
+        Airline airline = airlineRepository.findById(airlineId).orElse(null);
+        if (airline == null) return AirplaneResponseDTO.builder().message("Failed to update airplane. Airline with id " + airlineId + " not found.").build();
 
         if (airplane.isDeleted()) return null;
 
@@ -105,12 +158,21 @@ public class AirplaneServiceImplementation implements AirplaneService {
             .manufactureYear(updateAirplaneDTO.getManufactureYear())
             .build();
 
+        if (airplane == null) return AirplaneResponseDTO.builder().message("Failed to update airplane. Cannot update airplane with id " + airplaneId + ".").build();
+
         return convertToAirplaneResponseDTO(airplaneRepository.save(airplane));
     }
 
-
+    /**
+     * Delete an existing airplane by its id.
+     * 
+     * @param id The id of the airplane to be deleted.
+     * @return AirplaneResponseDTO containing the deleted airplane data if found, otherwise null.
+     */
     @Override
     public AirplaneResponseDTO deleteAirplane(String id){
+        if (id == null) return AirplaneResponseDTO.builder().message("Failed to delete airplane. Airplane id is null.").build();
+
         Airplane airplane = airplaneRepository.findById(id).orElse(null);
         
         String message = "Failed to delete airplane.\n";
@@ -152,12 +214,21 @@ public class AirplaneServiceImplementation implements AirplaneService {
             flightRepository.save(flight);
         }
 
+        if (flights == null) 
+            return AirplaneResponseDTO.builder().message("Failed to delete airplane. Cannot delete airplane with id " + id + ".").build();
+
         flightRepository.deleteAll(flights);
         airplaneRepository.delete(airplane);
 
         return convertToAirplaneResponseDTO(airplane, "Airplane deleted successfully");
     }
 
+    /**
+     * Generate a random unique id for an airplane.
+     * 
+     * @param airlineId The id of the airplane.
+     * @return A random unique id for the airplane.
+     */
     private String airplaneIdGenerator(String airlineId) {
         Random random = new Random();
         StringBuilder idBuilder = new StringBuilder();
@@ -174,6 +245,13 @@ public class AirplaneServiceImplementation implements AirplaneService {
         return convertToAirplaneResponseDTO(airplane, "");
     }
 
+    /**
+     * Convert an Airplane object to an AirplaneResponseDTO object.
+     * 
+     * @param airplane The Airplane object to be converted.
+     * @param message The message to be returned with the response.
+     * @return The converted AirplaneResponseDTO object.
+     */
     private AirplaneResponseDTO convertToAirplaneResponseDTO(Airplane airplane, String message) {
         if (airplane == null) {
             return null;

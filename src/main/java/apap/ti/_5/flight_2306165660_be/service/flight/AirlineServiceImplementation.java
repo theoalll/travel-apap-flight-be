@@ -22,19 +22,39 @@ public class AirlineServiceImplementation implements AirlineService {
     private FlightRepository flightRepository;
     private AirplaneRepository airplaneRepository;
 
+    /**
+     * Create a new airline.
+     * 
+     * @param addAirlineDTO The new airline data.
+     * @return AirlineResponseDTO containing the created airline data.
+     */
     @Override
     public AirlineResponseDTO createAirline(AddUpdateAirlineDTO addAirlineDTO) {
-        if (airlineRepository.existsById(addAirlineDTO.getId())) return null;
+
+        String airlineId = addAirlineDTO.getId();
+
+        if (airlineId == null)
+            return null;
+
+        if (airlineRepository.existsById(airlineId)) return null;
         
         Airline airline = Airline.builder()
-            .id(addAirlineDTO.getId())
+            .id(airlineId)
             .name(addAirlineDTO.getName())
             .country(addAirlineDTO.getCountry())
             .build();
         
+        if(airline == null) 
+            return null;
+
         return convertToAirlineResponseDTO(airlineRepository.save(airline));
     }
 
+    /**
+     * Retrieve all airlines data.
+     * 
+     * @return List of AirlineResponseDTO containing all airlines data.
+     */
     @Override
     public List<AirlineResponseDTO> getAllAirlines() {
         List<Airline> allAirlines = airlineRepository.findAll();
@@ -44,6 +64,11 @@ public class AirlineServiceImplementation implements AirlineService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Retrieve all active airlines data.
+     * 
+     * @return List of AirlineResponseDTO containing all active airlines data.
+     */
     @Override
     public List<AirlineResponseDTO> getActiveAirlines() {
         List<Airline> allAirlines = airlineRepository.findByIsDeleted(false);
@@ -53,30 +78,63 @@ public class AirlineServiceImplementation implements AirlineService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Retrieve an airline data by its id.
+     * 
+     * @param id The id of the airline to be retrieved.
+     * @return AirlineResponseDTO containing the retrieved airline data if found, null otherwise.
+     */
     @Override
     public AirlineResponseDTO getAirline(String id) {
+        if (id == null)
+            return null;
+
         return convertToAirlineResponseDTO(airlineRepository.findById(id).orElse(null));
     }
 
+    /**
+     * Update an existing airline.
+     * 
+     * @param updateAirlineDTO The updated airline data.
+     * @return AirlineResponseDTO containing the updated airline data if found, null otherwise.
+     */
     @Override
     public AirlineResponseDTO updateAirline(AddUpdateAirlineDTO updateAirlineDTO) {
-        Airline airline = airlineRepository.findById(updateAirlineDTO.getId()).orElse(null);
+        String airlineId = updateAirlineDTO.getId();
+
+        if (airlineId == null)
+            return null;
+
+        Airline airline = airlineRepository.findById(airlineId).orElse(null);
 
         if (airline == null) {
             return null;
         }
 
         airline = airline.toBuilder()
-            .id(updateAirlineDTO.getId())
+            .id(airlineId)
             .name(updateAirlineDTO.getName())
             .country(updateAirlineDTO.getCountry())
             .build();
-        
+
+        if (airline == null) {
+            return null;
+        }
+
         return convertToAirlineResponseDTO(airlineRepository.save(airline));
     }
 
-@Override
+    /**
+     * Delete an airline.
+     * 
+     * @param id The id of the airline to be deleted.
+     * @return AirlineResponseDTO containing the deleted airline data if found, null otherwise.
+     */
+    @Override
     public AirlineResponseDTO deleteAirline(String id) {
+        if (id == null)
+            return null;
+
         Airline airline = airlineRepository.findById(id).orElse(null);
 
         if (airline == null) {
@@ -109,6 +167,13 @@ public class AirlineServiceImplementation implements AirlineService {
 
         return convertToAirlineResponseDTO(airline);
     }
+    
+    /**
+     * Converts an Airline object to an AirlineResponseDTO.
+     * 
+     * @param airline The Airline object to be converted.
+     * @return An AirlineResponseDTO containing the converted data if not null, null otherwise.
+     */
     private AirlineResponseDTO convertToAirlineResponseDTO(Airline airline) {
         if (airline == null) {
             return null;

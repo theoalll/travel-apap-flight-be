@@ -15,6 +15,14 @@ public class CorsConfig {
     @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
+        /**
+         * Method to add CORS mapping.
+         * This method will add CORS mapping for all endpoint with allowed origins, 
+         * allowed methods, allowed headers and exposed headers.
+         * 
+         * @param registry CORS registry
+         */
+            @SuppressWarnings("null")
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 String[] origins    = allowedOrigins.split(",");

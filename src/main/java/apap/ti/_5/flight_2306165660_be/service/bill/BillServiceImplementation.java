@@ -24,6 +24,13 @@ public class BillServiceImplementation implements BillService {
     private ExternalApiService_Bill externalApiService;
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
+    /**
+     * Creates a new bill for the current customer.
+     * 
+     * @param addBillDTO the request DTO containing the bill's details
+     * 
+     * @return a response entity containing the created bill's details
+     */
     public BillResponseDTO createBill(AddBillDTO addBillDTO){
         // cek service name
         String serviceName = addBillDTO.getServiceName();
@@ -41,6 +48,11 @@ public class BillServiceImplementation implements BillService {
             .amount(addBillDTO.getAmount())
             .status(0)
             .build();
+
+        if (bill == null) {
+            return BillResponseDTO.builder().message("Failed to create bill").build();
+        }
+
         bill = billRepository.save(bill);
 
         System.out.println("=================");
@@ -49,6 +61,14 @@ public class BillServiceImplementation implements BillService {
         return convertToBillResponseDTO(bill, "Bill created successfully");
     }
 
+    /**
+     * Updates a bill by its ID.
+     * 
+     * @param billId the ID of the bill to update
+     * @param updateBillDTO the request DTO containing the bill's details to update
+     * 
+     * @return a response entity containing the bill's updated details
+     */
     public BillResponseDTO updateBill(UUID billId, UpdateBillDTO updateBillDTO){
         Bill bill = billRepository.findById(billId).orElse(null);
         
@@ -76,11 +96,21 @@ public class BillServiceImplementation implements BillService {
             .amount(updateBillDTO.getAmount())
             .updatedDate(LocalDateTime.now())
             .build();
+
+        if (updatedBill == null) {
+            return BillResponseDTO.builder().message("Failed to update bill").build();
+        }
+
         updatedBill = billRepository.save(updatedBill);
 
         return convertToBillResponseDTO(updatedBill, "Bill updated successfully");
     }
 
+    /**
+     * Retrieves all unpaid bills.
+     * 
+     * @return a list of bill response DTOs
+     */
     public List<BillResponseDTO> getAllUnpaidBills(){
         List<Bill> bills = billRepository.findByStatus(0);
         List<BillResponseDTO> billDtos = new ArrayList<>();
@@ -90,6 +120,11 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
+    /**
+     * Retrieves all bills.
+     * 
+     * @return a list of bill response DTOs
+     */
     public List<BillResponseDTO> getAllBills(){
         List<Bill> bills = billRepository.findAll();
         List<BillResponseDTO> billDtos = new ArrayList<>();
@@ -99,6 +134,19 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
+    /**
+     * Retrieves all bills based on the given parameters.
+     * 
+     * The method checks the user's role and only returns bills that the user is authorized to access.
+     * 
+     * @param serviceName the name of the service to retrieve bills for
+     * @param status the status of the bills to retrieve
+     * @param customerId the id of the customer to retrieve bills for
+     * @param sortBy the field to sort the bills by
+     * @param sortDirection the direction to sort the bills by
+     * 
+     * @return a list of bill response DTOs
+     */
     public List<BillResponseDTO> getBill(String serviceName, Integer status, UUID customerId, String sortBy, String sortDirection) {
         List<Bill> bills = billRepository.findAllByFilter(customerId, serviceName, status);
         List<BillResponseDTO> billDtos = new ArrayList<>();
@@ -148,6 +196,16 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
+        /**
+         * Retrieves all bills for a given customer ID, status, sorted by, and sorted in the given direction.
+         * 
+         * @param customerId the id of the customer to retrieve bills for
+         * @param status the status of the bills to retrieve
+         * @param sortBy the field to sort the bills by
+         * @param sortDirection the direction to sort the bills by
+         * 
+         * @return a list of bill response DTOs
+         */
     @Override
     public List<BillResponseDTO> getBillsByCustomerId(UUID customerId, Integer status, String sortBy, String sortDirection) {
         String sortField = (sortBy == null || sortBy.isEmpty()) ? "createdDate" : sortBy;
@@ -167,6 +225,14 @@ public class BillServiceImplementation implements BillService {
         return billDtos;
     }
 
+    /**
+     * Retrieves the detail of a bill by its ID.
+     * 
+     * Only the authenticated user and the service provider of the bill can access the bill's details.
+     * 
+     * @param billId the ID of the bill to retrieve
+     * @return a response entity containing the bill's details
+     */
     public BillResponseDTO getDetailBills(UUID billId){
         Bill bill = billRepository.findById(billId).orElse(null);
 
@@ -219,6 +285,14 @@ public class BillServiceImplementation implements BillService {
         return convertToBillResponseDTO(bill);
     }
 
+    /**
+     * Pays a bill by its ID, and an optional coupon code.
+     * 
+     * @param billId the ID of the bill to pay
+     * @param couponCode the coupon code to use when paying the bill
+     * 
+     * @return a response entity containing the bill's payment status
+     */
     public BillResponseDTO payBill(UUID billId, String couponCode){
         UUID customerId = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getUserId();
 
@@ -277,6 +351,11 @@ public class BillServiceImplementation implements BillService {
                 .amount(harga)
                 .updatedDate(java.time.LocalDateTime.now())
                 .build();
+
+            if (bill == null) {
+                return BillResponseDTO.builder().message("Failed to renew customer bill after using coupon").build();
+            }
+
             billRepository.save(bill);
         }
 
@@ -302,10 +381,23 @@ public class BillServiceImplementation implements BillService {
             .status(1)
             .paymentTimestamp(java.time.LocalDateTime.now())
             .build();
+
+        if (bill == null) {
+            return BillResponseDTO.builder().message("Failed to save bill after payment").build();
+        }
+
         billRepository.save(bill);
         return convertToBillResponseDTO(billRepository.save(bill), "Bill paid successfully");
     }
 
+        /**
+         * Sends a callback to the service BE to update the payment status
+         * 
+         * @param billId the ID of the bill to send the callback for
+         * @param amount the amount of the bill
+         * @param serviceName the name of the service to send the callback to
+         * @return the response status of the callback
+         */
     private String callbackPayment(UUID billId, float amount, String serviceName) {
         Bill bill = billRepository.findById(billId).orElse(null);
         return externalApiService.callbackPaymentStatus(serviceName, bill.getServiceReferenceId());
@@ -315,6 +407,14 @@ public class BillServiceImplementation implements BillService {
         return convertToBillResponseDTO(bill, "");
     }
 
+    /**
+     * Converts a Bill object to a BillResponseDTO object
+     * 
+     * @param bill the Bill object to convert
+     * @param message the message to include in the BillResponseDTO object
+     * 
+     * @return the converted BillResponseDTO object
+     */
     private BillResponseDTO convertToBillResponseDTO (Bill bill, String message) {
         if (bill == null) {
             return null;

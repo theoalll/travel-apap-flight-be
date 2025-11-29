@@ -70,7 +70,7 @@ public class MainControllerTest {
         when(bookingService.getBookingCreatedTodayQty()).thenReturn(10);
 
         // Act
-        ResponseEntity<BaseResponseDTO<HomeDTO>> response = mainController.helloWorld();
+        ResponseEntity<BaseResponseDTO<HomeDTO>> response = mainController.getDashboard();
 
         // Assert
         assertNotNull(response);

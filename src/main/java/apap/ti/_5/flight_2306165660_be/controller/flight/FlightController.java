@@ -1,6 +1,8 @@
 package apap.ti._5.flight_2306165660_be.controller.flight;
 
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -25,16 +27,23 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-
 @RestController
+@AllArgsConstructor
 @RequestMapping("/api/flights")
 public class FlightController {
     private FlightService flightService;
 
-    public FlightController(FlightService flightService) {
-        this.flightService = flightService;
-    }
-
+    /**
+     * Retrieve all flights data based on given parameters.
+     *
+     * @param originAirport (optional) - filter by origin airport code
+     * @param destinationAirport (optional) - filter by destination airport code
+     * @param airline (optional) - filter by airline name or id
+     * @param status (optional) - filter by flight status
+     * @param isInactive (optional) - filter by deleted status
+     * @param keyword (optional) - filter by keyword
+     * @return ResponseEntity containing BaseResponseDTO with list of FlightResponseDTO
+     */
     @GetMapping("/all")
     public ResponseEntity<BaseResponseDTO<List<FlightResponseDTO>>> getAllFlights(
         @RequestParam(required = false) String originAirport,
@@ -57,6 +66,14 @@ public class FlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    /**
+     * Retrieve a flight by its ID.
+     * 
+     * @param id The ID of the flight to be retrieved.
+     * @return ResponseEntity containing BaseResponseDTO with FlightResponseDTO. 
+     * If the flight is not found, return NOT_FOUND (404) status.
+     * If the flight is inactive, return BAD_REQUEST (400) status.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> getFlightsById(@PathVariable String id) {
         var baseResponseDTO = new BaseResponseDTO<FlightResponseDTO>();
@@ -83,6 +100,11 @@ public class FlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }    
 
+    /**
+     * Retrieve all active airports data.
+     * 
+     * @return ResponseEntity containing BaseResponseDTO with list of AirportResponseDTO
+     */
     @GetMapping("/airports")
     public ResponseEntity<BaseResponseDTO<List<AirportDTO>>> getAllAirports(){
         var baseResponseDTO = new BaseResponseDTO<List<AirportDTO>>();
@@ -131,11 +153,27 @@ public class FlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    /**
+     * Retrieve an airport by its ID.
+     * 
+     * @param id The ID of the airport to be retrieved.
+     * @return ResponseEntity containing BaseResponseDTO with AirportResponseDTO.
+     * If the airport is not found, return NOT_FOUND (404) status.
+     */
     @GetMapping("/airports/{airportId}")
     public ResponseEntity<BaseResponseDTO<AirportDTO>> getAirport(@PathVariable String id){
         var baseResponseDTO = new BaseResponseDTO<AirportDTO>();
 
-        List<AirportDTO> airports = getAllAirports().getBody().getData().stream()
+        BaseResponseDTO<List<AirportDTO>> baseResponseAirports = getAllAirports().getBody();
+
+        if (baseResponseAirports == null) {
+            baseResponseDTO.setStatus(HttpStatus.NOT_FOUND.value());
+            baseResponseDTO.setMessage("Airports data not found");
+            baseResponseDTO.setTimestamp(new Date());
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.NOT_FOUND);
+        }
+        
+        List<AirportDTO> airports = baseResponseAirports.getData().stream()
                         .filter(airport -> airport.getCode().equals(id))
                         .toList();
 
@@ -145,6 +183,13 @@ public class FlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    /**
+     * Create a new flight.
+     * 
+     * @param addFlightDTO The new flight data.
+     * @param bindingResult The validation result of the request.
+     * @return ResponseEntity containing BaseResponseDTO with FlightResponseDTO
+     */
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> createFlight(
         @Valid @RequestBody AddFlightDTO addFlightDTO,
@@ -182,6 +227,15 @@ public class FlightController {
     }
 
 
+    /**
+     * Update a flight.
+     * 
+     * @param id The ID of the flight to be updated.
+     * @param updateFlightDTO The updated flight data.
+     * @param bindingResult The binding result of the updated flight data.
+     * @return ResponseEntity containing BaseResponseDTO with FlightResponseDTO.
+     * If the flight is not found, return NOT_FOUND (404) status.
+     */
     @PutMapping("/{id}/update")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> updateFlight(
         @PathVariable String id,
@@ -219,6 +273,13 @@ public class FlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
+    /**
+     * Delete a flight.
+     * 
+     * @param id The ID of the flight to be deleted.
+     * @return ResponseEntity containing BaseResponseDTO with FlightResponseDTO.
+     * If the flight is not found, return NOT_FOUND (404) status.
+     */
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<BaseResponseDTO<FlightResponseDTO>> deleteFlight(
         @PathVariable String id) {
@@ -249,6 +310,13 @@ public class FlightController {
         }
     }
 
+    /**
+     * Retrieve upcoming flights based on given interval and customer ID.
+     *
+     * @param interval Interval in hours for which upcoming flights are retrieved.
+     * @param customerId ID of the customer for which upcoming flights are retrieved. If not provided, retrieve upcoming flights for all customers.
+     * @return ResponseEntity containing BaseResponseDTO with data containing list of FlightScheduleReminderDTO. If no flights are found, return OK (200) status with message "No upcoming flights found."
+     */
     @GetMapping("/reminder")
     public ResponseEntity<BaseResponseDTO<List<FlightScheduleReminderDTO>>> getFlightReminder(
         @RequestParam(required = true) Integer interval,

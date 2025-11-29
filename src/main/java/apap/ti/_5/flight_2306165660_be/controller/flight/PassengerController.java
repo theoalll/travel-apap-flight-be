@@ -23,12 +23,11 @@ public class PassengerController {
 
     private PassengerService passengerService;
 
-    public PassengerController(
-            PassengerService passengerService
-        ) {
-        this.passengerService = passengerService;
-    }
-
+    /**
+     * Retrieve all passengers data.
+     * 
+     * @return ResponseEntity containing BaseResponseDTO with List of PassengerResponseDTO
+     */
     @GetMapping("/all")
     public ResponseEntity<BaseResponseDTO<List<PassengerResponseDTO>>> getAllPassengers() {
         var baseResponseDTO = new BaseResponseDTO<List<PassengerResponseDTO>>();
@@ -42,6 +41,16 @@ public class PassengerController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    /**
+     * Create a new passenger
+     * 
+     * @param addPassengerDTO passenger data to be created
+     * @param bindingResult validation result of passenger data
+     * @return ResponseEntity containing BaseResponseDTO with PassengerResponseDTO
+     * 
+     * If the passenger data is invalid, return ResponseEntity with BaseResponseDTO containing error messages
+     * If the passenger data is valid, return ResponseEntity with BaseResponseDTO containing PassengerResponseDTO with id, full name, birth date, gender, passport id, and timestamp
+     */
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<PassengerResponseDTO>> createPassenger(
         @Valid @RequestBody AddPassangerDTO addPassengerDTO,
@@ -79,6 +88,16 @@ public class PassengerController {
     }
 
 
+    /**
+     * Update a passenger
+     * 
+     * @param updatePassengerDTO passenger data to be updated
+     * @param bindingResult validation result of passenger data
+     * @return ResponseEntity containing BaseResponseDTO with PassengerResponseDTO
+     * 
+     * If the passenger data is invalid, return ResponseEntity with BaseResponseDTO containing error messages
+     * If the passenger data is valid, return ResponseEntity with BaseResponseDTO containing PassengerResponseDTO with id, full name, birth date, gender, passport id, and timestamp
+     */
     @PutMapping("/update")
     public ResponseEntity<BaseResponseDTO<PassengerResponseDTO>> updatePassenger(
         @Valid @RequestBody UpdatePassengerDTO updatePassengerDTO,
@@ -115,6 +134,12 @@ public class PassengerController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
+    /**
+     * Delete a passenger by ID.
+     * 
+     * If the passenger with the given id is not found, return ResponseEntity with BaseResponseDTO containing error messages
+     * If the passenger with the given id is found, return ResponseEntity with BaseResponseDTO containing PassengerResponseDTO with id, full name, birth date, gender, passport id, and timestamp
+     */
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<BaseResponseDTO<PassengerResponseDTO>> deletePassenger(
         @PathVariable UUID id) {

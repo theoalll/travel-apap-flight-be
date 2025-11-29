@@ -68,7 +68,16 @@ public class ExternalApiService_Bill {
     }
 
     // ======= GET PROMO FROM COUPONS =======
-    public CouponDTO getPromoFromCoupons(String couponCode) {
+    
+    /**
+     * Fetches a coupon from the vehicle BE by its code.
+     *
+     * @param couponCode the code of the coupon to fetch
+     * @return the coupon fetched from the Vehicle BE, or a CouponDTO with an error message
+     * @throws Exception if there is an error fetching the coupon
+     */
+    @SuppressWarnings("null")
+	public CouponDTO getPromoFromCoupons(String couponCode) {
         try {
             UseCouponRequestDTO useCouponRequestDTO = new UseCouponRequestDTO(couponCode);
 
@@ -100,7 +109,16 @@ public class ExternalApiService_Bill {
     }
 
     // ======== GET SALDO ==========
-    public Long getCustomerSaldo(UUID id) {
+    
+    /**
+     * Fetches a customer's saldo from the tour BE by their ID.
+     * 
+     * @param id the ID of the customer to fetch the saldo for
+     * @return the customer's saldo if found, or -1 if an error occurs
+     * @throws Exception if there is an error fetching the customer's saldo
+     */
+    @SuppressWarnings("null")
+	public Long getCustomerSaldo(UUID id) {
         try {
             String url = tourBeUrl + "/api/profile/customers/" + id;
             HttpEntity<CustomerResponseDTO> entity = new HttpEntity<>(createHeaders());
@@ -124,7 +142,16 @@ public class ExternalApiService_Bill {
         }
     }
 
-    public Long deductCustomerSaldo(UUID id, Long dBalance) {
+    /**
+     * Deducts a customer's saldo from the tour BE by their ID.
+     * 
+     * @param id the ID of the customer to deduct the saldo for
+     * @param dBalance the amount to deduct from the customer's saldo
+     * @return the customer's saldo if found, or -1 if an error occurs
+     * @throws Exception if there is an error deducting the customer's saldo
+     */
+    @SuppressWarnings("null")
+	public Long deductCustomerSaldo(UUID id, Long dBalance) {
         try {
             String url = tourBeUrl + "/api/profile/customers/" + id + "/balance";
 
@@ -157,8 +184,17 @@ public class ExternalApiService_Bill {
         }
     }
 
-    // CEK ORDERED PLAN STATUS
-    public PolicyResponseDTO getPolicy(String policyId) {
+    // CEK POLICY STATUS
+
+    /**
+     * Retrieves a policy by its ID.
+     * 
+     * @param policyId the ID of the policy to retrieve
+     * @return the policy's details if found, or a response DTO with an error message if an error occurs
+     * @throws Exception if there is an error retrieving the policy
+     */
+    @SuppressWarnings("null")
+	public PolicyResponseDTO getPolicy(String policyId) {
         try {
             String url = insuranceBeUrl + "/api/policies/" + policyId;
             HttpEntity<PolicyResponseDTO> entity = new HttpEntity<>(createHeaders());
@@ -182,7 +218,16 @@ public class ExternalApiService_Bill {
         }
     }
     
-    public String callbackPaymentStatus(String serviceName, String serviceReferenceId) {
+    /**
+     * Sends a payment status callback to the relevant service BE.
+     *
+     * @param serviceName the name of the service to send the callback to
+     * @param serviceReferenceId the reference ID of the booking to send the callback for
+     * @return "success" if the callback was sent successfully, or an error message if an error occurs
+     * @throws Exception if there is an error sending the callback
+     */
+    @SuppressWarnings("null")
+	public String callbackPaymentStatus(String serviceName, String serviceReferenceId) {
         try {
             String url = "";
 

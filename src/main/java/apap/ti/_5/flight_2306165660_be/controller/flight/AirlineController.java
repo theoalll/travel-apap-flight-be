@@ -23,6 +23,11 @@ import java.util.List;
 public class AirlineController {
     private AirlineService airlineService;
 
+    /**
+     * Retrieve all active airlines data.
+     * 
+     * @return ResponseEntity containing BaseResponseDTO with List of AirlineResponseDTO
+     */
     @GetMapping("")
     public ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> getAllAirlines() {
         var baseResponseDTO = new BaseResponseDTO<List<AirlineResponseDTO>>();
@@ -36,6 +41,11 @@ public class AirlineController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    /**
+     * Retrieve all active airlines data.
+     * 
+     * @return ResponseEntity containing BaseResponseDTO with List of AirlineResponseDTO
+     */
     @GetMapping("/active")
     public ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> getActiveAirlines() {
         var baseResponseDTO = new BaseResponseDTO<List<AirlineResponseDTO>>();
@@ -49,6 +59,14 @@ public class AirlineController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
     
+
+    /**
+     * Create a new airline.
+     * 
+     * @param addAirlineDTO The new airline data.
+     * @param bindingResult The validation result of the request.
+     * @return ResponseEntity containing BaseResponseDTO with AirlineResponseDTO
+     */
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> createAirline(
         @Valid @RequestBody AddUpdateAirlineDTO addAirlineDTO,
@@ -86,6 +104,13 @@ public class AirlineController {
     }
 
 
+    /**
+     * Update an airline.
+     * 
+     * @param updateAirlineDTO The updated airline data.
+     * @param bindingResult The validation result of the request.
+     * @return ResponseEntity containing BaseResponseDTO with AirlineResponseDTO
+     */
     @PutMapping("/update")
     public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> updateAirline(
         @Valid @RequestBody AddUpdateAirlineDTO updateAirlineDTO,
@@ -122,6 +147,12 @@ public class AirlineController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
+    /**
+     * Delete an airline.
+     * 
+     * @param id The ID of the airline to be deleted.
+     * @return ResponseEntity containing BaseResponseDTO with AirlineResponseDTO
+     */
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<BaseResponseDTO<AirlineResponseDTO>> deleteAirline(
         @PathVariable String id) {

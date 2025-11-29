@@ -18,6 +18,14 @@ public class RemoteJwtKeyProvider {
 
     private PublicKey cachedKey;
 
+    /**
+     * Lazy load public key from auth microservice.
+     * If public key is not cached, fetch it from auth microservice and cache it.
+     * If public key is blank or null, throw IllegalStateException.
+     *
+     * @return public key
+     */
+    @SuppressWarnings("null")
     public PublicKey getPublicKey() {
         // lazy load public key from auth microservice
         if (cachedKey == null) {

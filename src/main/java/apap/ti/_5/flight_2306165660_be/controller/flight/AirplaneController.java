@@ -1,6 +1,8 @@
 package apap.ti._5.flight_2306165660_be.controller.flight;
 
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -21,19 +23,22 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/airplanes")
+@AllArgsConstructor
 public class AirplaneController {
 
     private AirlineService airlineService;
     private AirplaneService airplaneService;
 
-    public AirplaneController(
-            AirplaneService airplaneService,
-            AirlineService airlineService
-        ) {
-        this.airplaneService = airplaneService;
-        this.airlineService = airlineService;
-    }
-
+    /**
+     * Get all airplanes data.
+     * 
+     * @param isActive "y" for active, "n" for inactive, null for all
+     * @param keyword Search by id, airline id, model
+     * @param airline Search by airline id
+     * @param model Search by model
+     * @param year Search by manufacture year
+     * @return ResponseEntity containing BaseResponseDTO with list of AirplaneResponseDTO
+     */
     @GetMapping("/all")
     public ResponseEntity<BaseResponseDTO<List<AirplaneResponseDTO>>> getAllAirplanes(
         @RequestParam(required = false) String isActive,
@@ -70,6 +75,11 @@ public class AirplaneController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    /**
+     * Get all airlines data.
+     * 
+     * @return ResponseEntity containing BaseResponseDTO with list of AirlineResponseDTO
+     */
     @GetMapping("/create")
     public ResponseEntity<BaseResponseDTO<List<AirlineResponseDTO>>> showCreateAirplane(){
         var baseResponseDTO = new BaseResponseDTO<List<AirlineResponseDTO>>();
@@ -84,6 +94,12 @@ public class AirplaneController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
+    /**
+     * Revive an airplane.
+     * 
+     * @param id The id of the airplane to be revived.
+     * @return ResponseEntity containing BaseResponseDTO with AirplaneResponseDTO.
+     */
     @PutMapping("/revive/{id}")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> reviveAirplane(@PathVariable String id) {
         
@@ -105,6 +121,13 @@ public class AirplaneController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
+    /**
+     * Create a new airplane.
+     * 
+     * @param addAirplaneDTO The new airplane data.
+     * @param bindingResult The validation result of the request.
+     * @return ResponseEntity containing BaseResponseDTO with AirplaneResponseDTO.
+     */
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> createAirplane(
         @Valid @RequestBody AddAirplaneDTO addAirplaneDTO,
@@ -142,6 +165,13 @@ public class AirplaneController {
     }
 
 
+    /**
+     * Update an existing airplane.
+     * 
+     * @param updateAirplaneDTO The updated airplane data.
+     * @param bindingResult The validation result of the request.
+     * @return ResponseEntity containing BaseResponseDTO with AirplaneResponseDTO.
+     */
     @PutMapping("/update")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> updateAirplane(
         @Valid @RequestBody UpdateAirplaneDTO updateAirplaneDTO,
@@ -178,6 +208,12 @@ public class AirplaneController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
+    /**
+     * Delete an existing airplane by its ID.
+     * 
+     * @param id The ID of the airplane to be deleted.
+     * @return ResponseEntity containing BaseResponseDTO with AirplaneResponseDTO.
+     */
     @DeleteMapping("/{id}/delete")
     public ResponseEntity<BaseResponseDTO<AirplaneResponseDTO>> deleteAirplane(
         @PathVariable String id) {

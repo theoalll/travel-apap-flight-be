@@ -58,7 +58,7 @@ public class AirlineControllerTest {
 
     // ========================== GET ALL AIRLINES ==========================
 
-    @Test
+	@Test
     void testGetAllAirlines_Success() {
         // Arrange
         List<AirlineResponseDTO> airlineList = new ArrayList<>();
@@ -81,7 +81,7 @@ public class AirlineControllerTest {
 
     // ========================== GET ACTIVE AIRLINES ==========================
 
-    @Test
+	@Test
     void testGetActiveAirlines_Success() {
         // Arrange
         List<AirlineResponseDTO> airlineList = new ArrayList<>();
@@ -101,7 +101,7 @@ public class AirlineControllerTest {
 
     // ========================== CREATE AIRLINE ==========================
 
-    @Test
+	@Test
     void testCreateAirline_Success() {
         // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(false);
@@ -119,7 +119,7 @@ public class AirlineControllerTest {
         assertEquals(airlineResponseDTO, response.getBody().getData());
     }
 
-    @Test
+	@Test
     void testCreateAirline_ValidationError() {
         // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(true);
@@ -138,7 +138,7 @@ public class AirlineControllerTest {
         verify(airlineService, never()).createAirline(any());
     }
 
-    @Test
+	@Test
     void testCreateAirline_AlreadyExists_ReturnsNull() {
         // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(false);
@@ -157,7 +157,7 @@ public class AirlineControllerTest {
 
     // ========================== UPDATE AIRLINE ==========================
 
-    @Test
+	@Test
     void testUpdateAirline_Success() {
         // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(false);
@@ -175,7 +175,7 @@ public class AirlineControllerTest {
         assertEquals(airlineResponseDTO, response.getBody().getData());
     }
 
-    @Test
+	@Test
     void testUpdateAirline_ValidationError() {
         // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(true);
@@ -193,7 +193,7 @@ public class AirlineControllerTest {
         verify(airlineService, never()).updateAirline(any());
     }
 
-    @Test
+	@Test
     void testUpdateAirline_NotFound_ReturnsNull() {
         // Arrange
         when(bindingResult.hasFieldErrors()).thenReturn(false);
@@ -211,7 +211,7 @@ public class AirlineControllerTest {
 
     // ========================== DELETE AIRLINE ==========================
 
-    @Test
+	@Test
     void testDeleteAirline_Success() {
         // Arrange
         String airlineId = "GA";
@@ -229,7 +229,7 @@ public class AirlineControllerTest {
         assertEquals(airlineResponseDTO, response.getBody().getData());
     }
 
-    @Test
+	@Test
     void testDeleteAirline_NotFound() {
         // Arrange
         String airlineId = "XX";
@@ -246,7 +246,7 @@ public class AirlineControllerTest {
         assertTrue(response.getBody().getMessage().contains("Failed to delete airline. Airline with ID " + airlineId + " does not exists."));
     }
 
-    @Test
+	@Test
     void testDeleteAirline_Exception() {
         // Arrange
         String airlineId = "GA";

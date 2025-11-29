@@ -41,10 +41,27 @@ public class FlightServiceImplementation implements FlightService {
     private ClassFlightService classFlightService;
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
+    /**
+     * Create a new flight
+     * 
+     * @param addFlightDTO The new flight data
+     * @return ResponseEntity containing BaseResponseDTO with FlightResponseDTO
+     */
     @Override
     public FlightResponseDTO createFlight(AddFlightDTO addFlightDTO){
-        Airline airline = airlineRepository.findById(addFlightDTO.getAirlineId()).orElse(null);
-        Airplane airplane = airplaneRepository.findById(addFlightDTO.getAirplaneId()).orElse(null);
+        String airlineId = addFlightDTO.getAirlineId();
+        String airplaneId = addFlightDTO.getAirplaneId();
+
+        if (airlineId == null) {
+            return FlightResponseDTO.builder().message("Failed to create flight. Airline associated with this flight is not found.").build();
+        }
+        if (airplaneId == null) {
+            return FlightResponseDTO.builder().message("Failed to create flight. Airplane associated with this flight is not found.").build();
+        }
+
+
+        Airline airline = airlineRepository.findById(airlineId).orElse(null);
+        Airplane airplane = airplaneRepository.findById(airplaneId).orElse(null);
 
         if (airline == null || airplane == null) {
             return FlightResponseDTO.builder().message("Failed to create flight. Airplane associated with this flight is not found.").build();
@@ -127,6 +144,10 @@ public class FlightServiceImplementation implements FlightService {
             .status(addFlightDTO.getStatus())
             .classes(new ArrayList<>())
             .build();
+
+        if (flight == null) {
+            return FlightResponseDTO.builder().message("Failed to create flight.").build();
+        }
         
         return convertToFlightResponseDTO(flightRepository.save(flight));
     }
@@ -186,9 +207,22 @@ public class FlightServiceImplementation implements FlightService {
             .toList();
     }
 
-
+    /**
+     * Retrieves a flight with the given id from the database.
+     * 
+     * @param id the id of the flight to retrieve
+     * @return A FlightResponseDTO object containing the flight, or null if not found.
+     * If the flight is not found, return NOT_FOUND (404) status.
+     * If the flight is inactive, return BAD_REQUEST (400) status.
+    */
     @Override
     public FlightResponseDTO getFlight(String id) {
+        if (id == null) {
+            return FlightResponseDTO.builder()
+                    .message("Failed to get flight. Flight id cannot be null.")
+                    .build();
+        }
+        
         Flight flight = flightRepository.findById(id).orElse(null);
         if (flight == null) {
             return FlightResponseDTO.builder()
@@ -216,20 +250,34 @@ public class FlightServiceImplementation implements FlightService {
     }
 
 
+    /**
+     * Update a flight.
+     * 
+     * @param updateFlightDTO The updated flight data.
+     * @return ResponseEntity containing BaseResponseDTO with FlightResponseDTO.
+     * If the flight is not found, return NOT_FOUND (404) status.
+     * If the flight is inactive, return BAD_REQUEST (400) status.
+     */
     @Override
     public FlightResponseDTO updateFlight(UpdateFlightDTO updateFlightDTO){
-        Flight flight = flightRepository.findById(updateFlightDTO.getId()).orElse(null);
+        String flightId = updateFlightDTO.getId();
+
+        if (flightId == null) {
+            return FlightResponseDTO.builder().message("Failed to update flight. Flight id cannot be null.").build();
+        }
+        
+        Flight flight = flightRepository.findById(flightId).orElse(null);
 
         if (flight == null) {
-            return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is not found.").build();
+            return FlightResponseDTO.builder().message("Failed to update flight. Flight " + flightId + " is not found.").build();
         }
 
         if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
-            return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is not scheduled/delayed.").build();
+            return FlightResponseDTO.builder().message("Failed to update flight. Flight " + flightId + " is not scheduled/delayed.").build();
         }
 
         if (flight.isDeleted()) {
-            return FlightResponseDTO.builder().message("Failed to update flight. Flight " + updateFlightDTO.getId() + " is deleted/cancelled.").build();
+            return FlightResponseDTO.builder().message("Failed to update flight. Flight " + flightId + " is deleted/cancelled.").build();
         }
 
         if (updateFlightDTO.getDepartureTime().isAfter(updateFlightDTO.getArrivalTime()) || updateFlightDTO.getDepartureTime().isEqual(updateFlightDTO.getArrivalTime())) {
@@ -276,11 +324,27 @@ public class FlightServiceImplementation implements FlightService {
             .status(flight.getStatus()) // Status yang sudah diupdate logika di atas
             .build();
 
+        if (flight == null) {
+            return FlightResponseDTO.builder().message("Failed to update flight. Check your input.").build();
+        }
+
         return convertToFlightResponseDTO(flightRepository.save(flight));
     }
 
+    /**
+     * Delete a flight.
+     * 
+     * @param id The ID of the flight to be deleted.
+     * @return ResponseEntity containing BaseResponseDTO with FlightResponseDTO.
+     * If the flight is not found, return NOT_FOUND (404) status.
+     * If the flight is inactive, return BAD_REQUEST (400) status.
+     */
     @Override
     public FlightResponseDTO deleteFlight(String id){
+        if (id == null) {
+            return FlightResponseDTO.builder().message("Failed to delete flight. Flight id cannot be null.").build();
+        }
+        
         Flight flight = flightRepository.findById(id).orElse(null);
 
         if (flight == null) {

@@ -1,6 +1,8 @@
 package apap.ti._5.flight_2306165660_be.controller.flight;
 
 import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -17,14 +19,16 @@ import java.util.Date;
 import java.util.List;
 
 @RestController
+@AllArgsConstructor
 @RequestMapping("/api/class-flight")
 public class ClassFlightController {
     private ClassFlightService classFlightService;
 
-    public ClassFlightController(ClassFlightService classFlightService) {
-        this.classFlightService = classFlightService;
-    }
-
+    /**
+     * Retrieve all class flights.
+     *
+     * @return ResponseEntity containing BaseResponseDTO with data containing list of ClassFlightResponseDTO
+     */
     @GetMapping("")
     public ResponseEntity<BaseResponseDTO<List<ClassFlightResponseDTO>>> getAllClassFlights() {
         var baseResponseDTO = new BaseResponseDTO<List<ClassFlightResponseDTO>>();
@@ -38,6 +42,13 @@ public class ClassFlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
     
+    /**
+     * Create a new class flight.
+     * 
+     * @param addClassFlightDTO - Add class flight DTO containing required information for creating a new class flight.
+     * @param bindingResult - Binding result containing validation errors
+     * @return ResponseEntity containing BaseResponseDTO with ClassFlightResponseDTO
+     */
     @PostMapping("/create")
     public ResponseEntity<BaseResponseDTO<ClassFlightResponseDTO>> createClassFlight(
         @Valid @RequestBody AddClassFlightDTO addClassFlightDTO,
@@ -75,6 +86,13 @@ public class ClassFlightController {
     }
 
 
+    /**
+     * Update an existing class flight.
+     * 
+     * @param updateClassFlightDTO The updated class flight data.
+     * @param bindingResult The validation result of the request.
+     * @return ResponseEntity containing BaseResponseDTO with ClassFlightResponseDTO.
+     */
     @PutMapping("/update")
     public ResponseEntity<BaseResponseDTO<ClassFlightResponseDTO>> updateClassFlight(
         @Valid @RequestBody UpdateClassFlightDTO updateClassFlightDTO,
@@ -111,6 +129,12 @@ public class ClassFlightController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.CREATED);
     }
 
+    /**
+     * Delete an existing class flight by ID.
+     * 
+     * @param id - ID of the class flight to be deleted
+     * @return ResponseEntity containing BaseResponseDTO with ClassFlightResponseDTO
+     */
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<BaseResponseDTO<ClassFlightResponseDTO>> deleteClassFlight(
         @PathVariable int id) {

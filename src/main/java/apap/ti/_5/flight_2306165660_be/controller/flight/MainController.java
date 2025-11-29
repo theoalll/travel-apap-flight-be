@@ -29,8 +29,13 @@ public class MainController {
     private AirlineService airlineService;
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
+    /**
+     * API endpoint to retrieve the dashboard data.
+     *
+     * @return ResponseEntity containing BaseResponseDTO with HomeDTO data.
+     */
     @GetMapping({"/api"})
-    public ResponseEntity<BaseResponseDTO<HomeDTO>> helloWorld() {
+    public ResponseEntity<BaseResponseDTO<HomeDTO>> getDashboard() {
         var baseResponseDTO = new BaseResponseDTO<HomeDTO>();
         
         List<AirlineResponseDTO> airlines = airlineService.getAllAirlines();
@@ -48,6 +53,11 @@ public class MainController {
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
     
+    /**
+     * Get the current user information.
+     * 
+     * @return ResponseEntity containing the user information in a string format.
+     */
     @GetMapping("/api/user")
     public ResponseEntity<String> getUser() {
         String response = "";

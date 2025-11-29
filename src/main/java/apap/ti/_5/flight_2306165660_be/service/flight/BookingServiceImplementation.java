@@ -49,6 +49,12 @@ public class BookingServiceImplementation implements BookingService {
     private ExternalApiService externalApiService;
     private JwtToAuthPrincipalConverter jwtToAuthPrincipalConverter;
 
+    /**
+     * Create a new booking.
+     *
+     * @param addBookingDTO contains the necessary information to create a new booking
+     * @return a BookingResponseDTO containing the result of the booking creation
+     */
     public BookingResponseDTO createBooking(AddBookingDTO addBookingDTO){
         // validasi customer
         CustomerResponseDTO customer = externalApiService.getCustomerByEmail(addBookingDTO.getContactEmail());
@@ -56,15 +62,20 @@ public class BookingServiceImplementation implements BookingService {
         if (customer == null) {
             return BookingResponseDTO.builder().message("Failed to create booking. Customer associated with this booking (" + addBookingDTO.getContactEmail() + " not found in profile Service.").build();
         }
+
+        String flightId = addBookingDTO.getFlightId();
+        if (flightId == null) {
+            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " not found.").build();
+        }
         
         // validasi flight
-        Flight flight = flightRepository.findById(addBookingDTO.getFlightId()).orElse(null);
+        Flight flight = flightRepository.findById(flightId).orElse(null);
         if (flight == null) {
-            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " not found.").build();
+            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + flightId + " not found.").build();
         } else if (! (flight.getStatus() == 1 || flight.getStatus() == 4)) { // scheduled or delayed, sesuai backlog 186
-            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " is not scheduled.").build();
+            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + flightId + " is not scheduled.").build();
         } else if (flight.isDeleted()) {
-            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + addBookingDTO.getFlightId() + " is cancelled/deleted.").build();
+            return BookingResponseDTO.builder().message("Failed to create booking. Flight associated with this booking (" + flightId + " is cancelled/deleted.").build();
         }
 
         // validasi classFlight
@@ -85,8 +96,12 @@ public class BookingServiceImplementation implements BookingService {
         }
 
         // validasi passenger
-        for (UUID passengerId : addBookingDTO.getPassangerSeatList().stream()
+        for (UUID passengerId: addBookingDTO.getPassangerSeatList().stream()
                 .map(ps -> ps.getPassengerId()).toArray(UUID[]::new)) {
+            if (passengerId == null) {
+                return BookingResponseDTO.builder().message("Failed to create booking. Passenger associated with this booking (" + passengerId + " not found.").build();
+            }
+
             Passenger passenger = passengerRepository.findById(passengerId).orElse(null);
 
             if (passenger == null) {
@@ -109,7 +124,13 @@ public class BookingServiceImplementation implements BookingService {
         for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
             int seatId = pair.getSeatId();
             Seat seat = seatRepository.findById(seatId).orElse(null);
-            Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);
+
+            UUID passengerId = pair.getPassengerId();
+            if (passengerId == null) {
+                return BookingResponseDTO.builder().message("Failed to create booking. Passenger associated with this booking (" + passengerId + " not found.").build();
+            }
+
+            Passenger passenger = passengerRepository.findById(passengerId).orElse(null);
             seat.setBooked(true);
             seat.setPassenger(passenger);
             seatRepository.save(seat);
@@ -155,6 +176,11 @@ public class BookingServiceImplementation implements BookingService {
                     .status(1)
                     .totalPrice(classFlight.getPrice()*addBookingDTO.getPassengerCount())
                     .build();
+
+        if (booking == null) {
+            return BookingResponseDTO.builder().message("Failed to create booking.").build();
+        }
+        
         Booking bookingSaved = bookingRepository.save(booking);
 
         AddBillDTO addBillDTO = AddBillDTO.builder()
@@ -187,16 +213,33 @@ public class BookingServiceImplementation implements BookingService {
 
         // buat booking passenger
         for (PassengerSeatDTO pair: addBookingDTO.getPassangerSeatList()) {
-            Passenger passenger = passengerRepository.findById(pair.getPassengerId()).orElse(null);
+            UUID passengerId = pair.getPassengerId();
+            if (passengerId == null) {
+                return BookingResponseDTO.builder().message("Failed to create booking. Passenger associated with this booking (" + passengerId + " not found.").build();
+            }
+
+            Passenger passenger = passengerRepository.findById(passengerId).orElse(null);
             BookingPassenger bookingPassenger = BookingPassenger.builder()
                         .booking(bookingSaved)
                         .passenger(passenger)
                         .build();
+            if (bookingPassenger == null) {
+                return BookingResponseDTO.builder().message("Failed to create booking. Error creating booking passenger.").build();
+            }
+
             bookingPassengerRepository.save(bookingPassenger);
         }
         return convertToBookingResponseDTO(bookingSaved, "Successfully create a new booking.");
     }
 
+    /**
+     * Get all bookings data.
+     * 
+     * This method will return all bookings data if the user is an admin.
+     * If the user is a customer, it will return all bookings data associated with the customer's email.
+     * 
+     * @return List of BookingResponseDTO containing all bookings data
+     */
     public List<BookingResponseDTO> getAllBooking(){
         String role = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getRole();
         String email = jwtToAuthPrincipalConverter.getAuthenticatedPrincipal().getEmail();
@@ -212,7 +255,17 @@ public class BookingServiceImplementation implements BookingService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Get a booking by id.
+     * 
+     * @param id - ID of the booking to be retrieved
+     * @return ResponseEntity of BaseResponseDTO containing booking response DTO
+     */
     public BookingResponseDTO getBooking(String id){
+        if (id == null) {
+            return BookingResponseDTO.builder().message("Failed to find booking. ID is null.").build();
+        }
+
         Booking booking = bookingRepository.findById(id).orElse(null);
         
         if (booking == null) {
@@ -222,19 +275,30 @@ public class BookingServiceImplementation implements BookingService {
         return convertToBookingResponseDTO(booking, "Booking data retrieved successfully");
     }
 
+    /**
+     * Update a booking.
+     * 
+     * @param updateBookingDTO - The updated booking data
+     * @return ResponseEntity of BaseResponseDTO containing booking response DTO
+     */
     public BookingResponseDTO updateBooking(UpdateBookingDTO updateBookingDTO){
+        String bookingId = updateBookingDTO.getId();
+        if (bookingId == null) {
+            return BookingResponseDTO.builder().message("Failed to update booking. ID is null.").build();
+        }
+
         // cek booking
-        Booking booking = bookingRepository.findById(updateBookingDTO.getId()).orElse(null);
+        Booking booking = bookingRepository.findById(bookingId).orElse(null);
         if (booking == null) {
             return BookingResponseDTO.builder()
-                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is not found.")
+                .message("Failed to update booking. Booking with id " + bookingId + " is not found.")
                 .build();
         }
 
         // cek status booking
         if (!(booking.getStatus() == 1 || booking.getStatus() == 2)) {
             return BookingResponseDTO.builder()
-                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is cancelled/rescheduled.")
+                .message("Failed to update booking. Booking with id " + bookingId + " is cancelled/rescheduled.")
                 .build();
         }
 
@@ -242,7 +306,7 @@ public class BookingServiceImplementation implements BookingService {
         Flight flight = booking.getFlight();
         if (!(flight.getStatus() == 1 || flight.getStatus() == 4)) {
             return BookingResponseDTO.builder()
-                .message("Failed to update booking. Booking with id " + updateBookingDTO.getId() + " is already in flight/finished/cancelled.")
+                .message("Failed to update booking. Booking with id " + bookingId + " is already in flight/finished/cancelled.")
                 .build();
         }
 
@@ -276,6 +340,12 @@ public class BookingServiceImplementation implements BookingService {
 
         // cek semua passenger ada
         for (UUID passengerId : updateBookingDTO.getPassangerSeatList().stream().map(PassengerSeatDTO::getPassengerId).toList()) {
+            if (passengerId == null) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Passenger id is null.")
+                    .build();
+            }
+
             if (!passengerRepository.existsById(passengerId)) {
                 return BookingResponseDTO.builder()
                     .message("Failed to update booking. Passenger with id " + passengerId + " not found.")
@@ -304,7 +374,14 @@ public class BookingServiceImplementation implements BookingService {
         // mark kursi baru
         for (PassengerSeatDTO psd : updateBookingDTO.getPassangerSeatList()) {
             Seat seat = seatRepository.findById(psd.getSeatId()).orElse(null);
-            Passenger passenger = passengerRepository.findById(psd.getPassengerId()).orElse(null);
+
+            UUID passengerId = psd.getPassengerId();
+            if (passengerId == null) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Passenger id is null.")
+                    .build();
+            }
+            Passenger passenger = passengerRepository.findById(passengerId).orElse(null);
 
             if (seat == null) {
                 return BookingResponseDTO.builder()
@@ -324,11 +401,17 @@ public class BookingServiceImplementation implements BookingService {
             passenger.getSeatList().add(seat);
             passengerRepository.save(passenger);
 
-            BookingPassenger newBp = BookingPassenger.builder()
+            BookingPassenger newBookingPassenger = BookingPassenger.builder()
                                         .booking(booking)
                                         .passenger(passenger)
                                         .build();
-            bookingPassengerRepository.save(newBp);
+            if (newBookingPassenger == null) {
+                return BookingResponseDTO.builder()
+                    .message("Failed to update booking. Booking passenger is null.")
+                    .build();
+            }
+            
+            bookingPassengerRepository.save(newBookingPassenger);
         }
 
         // update booking
@@ -342,7 +425,20 @@ public class BookingServiceImplementation implements BookingService {
         return convertToBookingResponseDTO(updatedBooking, "Successfully updated booking with id " + booking.getId());
     }
 
+    /**
+     * Delete a booking.
+     * 
+     * @param id - ID of the booking to be deleted
+     * @return ResponseEntity containing BaseResponseDTO with Booking response DTO
+     * @throws Exception - If there is an error in the server
+     */
     public BookingResponseDTO deleteBooking(String id) {
+        if (id == null) {
+            return BookingResponseDTO.builder()
+                .message("Failed to delete booking. Booking id is null.")
+                .build();
+        }
+
         try {
             Booking booking = bookingRepository.findById(id).orElse(null);
             if (booking == null) {
@@ -383,8 +479,6 @@ public class BookingServiceImplementation implements BookingService {
                 bookingPassengerRepository.delete(bp);
             }
 
-
-
             booking.setStatus(3);
             booking.setDeleted(true);
             bookingRepository.save(booking);
@@ -401,7 +495,14 @@ public class BookingServiceImplementation implements BookingService {
     }
 
 
-@Override
+    /**
+     * Retrieve chart statistics for a given month and year.
+     * 
+     * @param month - Month of the year (1-12)
+     * @param year - Year of the statistics (2000-2100)
+     * @return ResponseEntity containing BaseResponseDTO with booking chart response DTO
+     */
+    @Override
     public BookingChartResponseDTO getBookingChartData(int month, int year) {
         LocalDateTime start = LocalDateTime.of(year, month, 1, 0, 0);
         LocalDateTime end = start.plusMonths(1).minusNanos(1);
@@ -453,8 +554,18 @@ public class BookingServiceImplementation implements BookingService {
             .build();
     }
     
+        /**
+         * Process payment callback for a booking.
+         * 
+         * @param id - ID of the booking to process payment callback for
+         * @return ResponseEntity containing BaseResponseDTO with booking response DTO
+         */
     @Override
     public BookingResponseDTO paymentCallback(String id) {
+        if (id == null) {
+            return BookingResponseDTO.builder().message("Failed to process payment callback. Booking id is null.").build();
+        }
+        
         Booking booking = bookingRepository.findById(id).orElse(null);
         if (booking == null) {
             return BookingResponseDTO.builder().message("Failed to process payment callback. Booking with id " + id + " is not found.").build();
@@ -464,6 +575,11 @@ public class BookingServiceImplementation implements BookingService {
         return convertToBookingResponseDTO(updatedBooking, "Payment callback processed successfully.");
     }
 
+    /**
+     * Get the number of bookings created today.
+     * 
+     * @return Number of bookings created today.
+     */
     @Override
     public int getBookingCreatedTodayQty() {
         LocalDate today = LocalDate.now();
@@ -478,6 +594,13 @@ public class BookingServiceImplementation implements BookingService {
         return convertToBookingResponseDTO(booking, "");
     }
 
+    /**
+     * Convert a booking to a booking response DTO.
+     * 
+     * @param booking The booking to be converted
+     * @param message The message to be included in the booking response DTO
+     * @return The converted booking response DTO
+     */
     private BookingResponseDTO convertToBookingResponseDTO(Booking booking, String message) {
         if (booking == null) {
             return null;
