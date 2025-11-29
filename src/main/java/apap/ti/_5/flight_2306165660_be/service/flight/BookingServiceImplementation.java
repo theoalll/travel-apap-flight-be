@@ -351,9 +351,9 @@ public class BookingServiceImplementation implements BookingService {
                     .build();
             }
 
-            if (!(booking.getStatus() == 1 || booking.getStatus() == 2)) {
+            if (booking.getStatus() != 1) {
                 return BookingResponseDTO.builder()
-                    .message("Failed to delete booking. Booking is cancelled/rescheduled.")
+                    .message("Failed to delete booking. Booking is already paid or cancelled/rescheduled.")
                     .build();
             }
 
