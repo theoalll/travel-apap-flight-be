@@ -236,7 +236,7 @@ public class ExternalApiService_Bill {
                     url = flightBeUrl + "/api/bookings/" + serviceReferenceId + "/payment-callback";
                     break;
                 case "Accommodation":
-                    url = accommodationBeUrl + "/api/accommodations/bookings/" + serviceReferenceId + "/payment-callback";
+                    url = accommodationBeUrl + "/api/bookings/" + serviceReferenceId + "/pay";
                     break;
                 case "Insurance":
                     url = insuranceBeUrl + "/api/policies/" + serviceReferenceId + "/payment-callback";
@@ -252,6 +252,13 @@ public class ExternalApiService_Bill {
             }
 
             HttpEntity<?> entity = new HttpEntity<>(createHeaders());
+
+            if (serviceName.equals("Accommodation")) {
+                HttpHeaders headers = entity.getHeaders();
+                headers.set("API-KEY", "APIKEYBOOKINGCALLBACK");
+                
+                entity = new HttpEntity<>(entity.getBody(), headers);
+            }
 
             ResponseEntity<BaseResponseDTO<?>> response = restTemplate.exchange(
                 url,
