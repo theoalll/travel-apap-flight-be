@@ -3,6 +3,7 @@ package apap.ti._5.flight_2306165660_be.service.flight;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -230,7 +231,7 @@ public class FlightServiceImplementation implements FlightService {
                     .build();
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Jakarta"));
 
         if (flight.getStatus() == 4 && now.isAfter(flight.getDepartureTime()) && now.isBefore(flight.getArrivalTime())) {
             // delayed -> in flight
@@ -284,7 +285,7 @@ public class FlightServiceImplementation implements FlightService {
             return FlightResponseDTO.builder().message("Failed to update flight. Departure time must be before arrival time.").build();
         }
         
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Jakarta"));
         LocalDateTime departureOld = flight.getDepartureTime();
         LocalDateTime departureNew = updateFlightDTO.getDepartureTime();
         LocalDateTime arrivalNew = updateFlightDTO.getArrivalTime();
@@ -413,7 +414,7 @@ public class FlightServiceImplementation implements FlightService {
 
     @Override
     public List<FlightScheduleReminderDTO> getFlightReminder(Integer interval, UUID customerId) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Jakarta"));
 
         System.out.println("Localdatetime now : " + now);
 
@@ -467,7 +468,7 @@ public class FlightServiceImplementation implements FlightService {
         int status = flight.getStatus();
         String statusInString;
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Jakarta"));
         LocalDateTime departure = flight.getDepartureTime();
         LocalDateTime arrival = flight.getArrivalTime();
 
