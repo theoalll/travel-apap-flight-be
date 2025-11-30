@@ -242,7 +242,7 @@ public class ExternalApiService_Bill {
                     url = insuranceBeUrl + "/api/policies/" + serviceReferenceId + "/payment-callback";
                     break;
                 case "VehicleRental":
-                    url = vehicleBeUrl + "/api/vehicles/rentals/" + serviceReferenceId + "/payment-callback";
+                    url = vehicleBeUrl + "/api/bookings/" + serviceReferenceId + "/payment-callback";
                     break;
                 case "TourPackage":
                     url = tourBeUrl + "/api/tours/bookings/" + serviceReferenceId + "/payment-callback";
