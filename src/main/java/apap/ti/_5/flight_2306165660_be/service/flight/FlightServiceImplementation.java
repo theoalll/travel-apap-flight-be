@@ -414,6 +414,9 @@ public class FlightServiceImplementation implements FlightService {
     @Override
     public List<FlightScheduleReminderDTO> getFlightReminder(Integer interval, UUID customerId) {
         LocalDateTime now = LocalDateTime.now();
+
+        System.out.println("Localdatetime now : " + now);
+
         int intervalComputed = interval;
         
         if (interval < 0) {
@@ -447,6 +450,7 @@ public class FlightServiceImplementation implements FlightService {
                 .status(flight.getStatus())
                 .build())
             .collect(Collectors.toList());
+        reminders.sort(Comparator.comparing(FlightScheduleReminderDTO::getRemainingTime));
 
         return reminders;
     }
