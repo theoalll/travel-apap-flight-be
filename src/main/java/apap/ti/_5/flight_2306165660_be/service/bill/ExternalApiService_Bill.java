@@ -245,7 +245,7 @@ public class ExternalApiService_Bill {
                     url = vehicleBeUrl + "/api/bookings/" + serviceReferenceId + "/payment-callback";
                     break;
                 case "TourPackage":
-                    url = tourBeUrl + "/api/tours/bookings/" + serviceReferenceId + "/payment-callback";
+                    url = tourBeUrl + "/api/tour-package/packages/" + serviceReferenceId + "/confirm-payment";
                     break;
                 default:
                     break;
@@ -259,13 +259,27 @@ public class ExternalApiService_Bill {
                 
                 entity = new HttpEntity<>(entity.getBody(), headers);
             }
+            
+            ResponseEntity<BaseResponseDTO<?>> response;
 
-            ResponseEntity<BaseResponseDTO<?>> response = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                entity,
-                new ParameterizedTypeReference<BaseResponseDTO<?>>() {}
-            );
+            if (serviceName.equals("TourPackage")) {
+                RestTemplate restTemplate = new RestTemplate();
+                restTemplate.setRequestFactory(new HttpComponentsClientHttpRequestFactory());
+
+                response = restTemplate.exchange(
+                    url,
+                    HttpMethod.PATCH,
+                    entity,
+                    new ParameterizedTypeReference<BaseResponseDTO<?>>() {}
+                );
+            } else {
+                response = restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    entity,
+                    new ParameterizedTypeReference<BaseResponseDTO<?>>() {}
+                );
+            }
 
             if (response.getStatusCode().is2xxSuccessful()) {
                 System.out.println("Successfully sent payment status callback to service BE for reference id " + serviceReferenceId);
