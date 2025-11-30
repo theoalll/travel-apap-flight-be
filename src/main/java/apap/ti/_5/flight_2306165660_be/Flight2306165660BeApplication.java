@@ -129,7 +129,7 @@ public class Flight2306165660BeApplication {
 				"USB Charging Port", "Window Seat"
 			};
 
-			LocalDateTime time = LocalDateTime.now();
+			LocalDateTime time = LocalDateTime.now(ZoneId.of("Asia/Jakarta"));
 
 			for (int i = 0; i < 15; i++) {
 				JsonNode originNode;
